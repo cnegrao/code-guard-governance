@@ -1,5 +1,13 @@
 {
   "status": "STOP_CRITERION_CONFLICT_BEFORE_EXPERIMENT",
+  "checkpointKind": "HISTORICAL_INITIAL_STOP; counters and unresolved criterion below describe that checkpoint only",
+  "supersededBy": {
+    "criterionResolution": "Carlos option 1: original12of12 independent8of8, all applicable gates and100percent security",
+    "plan": "docs/trust-assurance/ta-002b/qualification-plan.json",
+    "planSha256": "9c30c7a5ca9c302c47fbe05b26382e9b6b07bc5237b9e03fb8d549dcba1dc2ae",
+    "results": "docs/trust-assurance/ta-002b/results.json",
+    "currentDecision": "NO-GO"
+  },
   "base": "36a6be6b9b740b43f1fe1b612713db4705b6c438",
   "original": {
     "path": "docs/trust-assurance/ta-002b/original-corpus.json",

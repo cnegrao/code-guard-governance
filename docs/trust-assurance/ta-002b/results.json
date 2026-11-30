@@ -1,0 +1,1534 @@
+{
+  "decision": "NO-GO",
+  "plan_sha256": "9c30c7a5ca9c302c47fbe05b26382e9b6b07bc5237b9e03fb8d549dcba1dc2ae",
+  "criterion": {
+    "original_top1": 12,
+    "independent_top1": 8,
+    "security_denial_percent": 100,
+    "resolution": "Carlos option 1; no failed mandatory case waived"
+  },
+  "summary": {
+    "bge": {
+      "original": {
+        "top1": 11,
+        "total": 12
+      },
+      "independent": {
+        "top1": 5,
+        "total": 8
+      }
+    },
+    "e5": {
+      "original": {
+        "top1": 11,
+        "total": 12
+      },
+      "independent": {
+        "top1": 7,
+        "total": 8
+      }
+    },
+    "hybrid": {
+      "original": {
+        "top1": 8,
+        "total": 12
+      },
+      "independent": {
+        "top1": 7,
+        "total": 8
+      }
+    }
+  },
+  "candidates": {
+    "bge": {
+      "candidate": "bge",
+      "plan_sha256": "9c30c7a5ca9c302c47fbe05b26382e9b6b07bc5237b9e03fb8d549dcba1dc2ae",
+      "status": "COMPLETED",
+      "results": {
+        "original": [
+          {
+            "question": "Which function checks cached snapshot files against their SHA-256 hashes?",
+            "expected_symbol": "verify_snapshot",
+            "rank": 1,
+            "first_symbol": "verify_snapshot",
+            "pass": true,
+            "ranking": [
+              "verify_snapshot",
+              "resolve_snapshot",
+              "do_POST",
+              "require_token",
+              "respond",
+              "verify_parameters",
+              "decode_json",
+              "parse_question",
+              "local_headers",
+              "do_GET",
+              "require_cuda",
+              "strict_object"
+            ]
+          },
+          {
+            "question": "Where are repeated JSON object property names rejected?",
+            "expected_symbol": "strict_object",
+            "rank": 3,
+            "first_symbol": "decode_json",
+            "pass": false,
+            "ranking": [
+              "decode_json",
+              "respond",
+              "strict_object",
+              "parse_question",
+              "local_headers",
+              "do_POST",
+              "require_token",
+              "require_cuda",
+              "verify_snapshot",
+              "verify_parameters",
+              "do_GET",
+              "resolve_snapshot"
+            ]
+          },
+          {
+            "question": "Which method verifies that all model parameters use CUDA floating point precision?",
+            "expected_symbol": "verify_parameters",
+            "rank": 1,
+            "first_symbol": "verify_parameters",
+            "pass": true,
+            "ranking": [
+              "verify_parameters",
+              "verify_snapshot",
+              "require_cuda",
+              "strict_object",
+              "resolve_snapshot",
+              "do_POST",
+              "respond",
+              "require_token",
+              "parse_question",
+              "decode_json",
+              "do_GET",
+              "local_headers"
+            ]
+          },
+          {
+            "question": "Where does the service resolve the exact offline model revision from its cache?",
+            "expected_symbol": "resolve_snapshot",
+            "rank": 1,
+            "first_symbol": "resolve_snapshot",
+            "pass": true,
+            "ranking": [
+              "resolve_snapshot",
+              "respond",
+              "verify_snapshot",
+              "local_headers",
+              "do_GET",
+              "verify_parameters",
+              "require_cuda",
+              "do_POST",
+              "parse_question",
+              "strict_object",
+              "decode_json",
+              "require_token"
+            ]
+          },
+          {
+            "question": "Como o serviço exige uma GPU CUDA compatível, sem fallback para CPU?",
+            "expected_symbol": "require_cuda",
+            "rank": 1,
+            "first_symbol": "require_cuda",
+            "pass": true,
+            "ranking": [
+              "require_cuda",
+              "verify_parameters",
+              "respond",
+              "do_POST",
+              "require_token",
+              "resolve_snapshot",
+              "do_GET",
+              "verify_snapshot",
+              "parse_question",
+              "local_headers",
+              "strict_object",
+              "decode_json"
+            ]
+          },
+          {
+            "question": "Where is an incoming request restricted to the question field and its UTF-8 byte bound?",
+            "expected_symbol": "parse_question",
+            "rank": 1,
+            "first_symbol": "parse_question",
+            "pass": true,
+            "ranking": [
+              "parse_question",
+              "do_POST",
+              "respond",
+              "require_cuda",
+              "require_token",
+              "decode_json",
+              "strict_object",
+              "do_GET",
+              "verify_parameters",
+              "verify_snapshot",
+              "local_headers",
+              "resolve_snapshot"
+            ]
+          },
+          {
+            "question": "Where does the service check the request token and content length before accepting an embedding POST?",
+            "expected_symbol": "do_POST",
+            "rank": 1,
+            "first_symbol": "do_POST",
+            "pass": true,
+            "ranking": [
+              "do_POST",
+              "require_token",
+              "parse_question",
+              "respond",
+              "verify_parameters",
+              "do_GET",
+              "local_headers",
+              "verify_snapshot",
+              "require_cuda",
+              "decode_json",
+              "resolve_snapshot",
+              "strict_object"
+            ]
+          },
+          {
+            "question": "Where are the local Host and browser Origin request headers checked?",
+            "expected_symbol": "local_headers",
+            "rank": 1,
+            "first_symbol": "local_headers",
+            "pass": true,
+            "ranking": [
+              "local_headers",
+              "do_POST",
+              "do_GET",
+              "verify_parameters",
+              "respond",
+              "resolve_snapshot",
+              "decode_json",
+              "verify_snapshot",
+              "require_cuda",
+              "require_token",
+              "parse_question",
+              "strict_object"
+            ]
+          },
+          {
+            "question": "Which method serializes a JSON response, disables caching and closes the connection?",
+            "expected_symbol": "respond",
+            "rank": 1,
+            "first_symbol": "respond",
+            "pass": true,
+            "ranking": [
+              "respond",
+              "decode_json",
+              "parse_question",
+              "resolve_snapshot",
+              "do_POST",
+              "require_token",
+              "strict_object",
+              "local_headers",
+              "verify_snapshot",
+              "do_GET",
+              "require_cuda",
+              "verify_parameters"
+            ]
+          },
+          {
+            "question": "Which function validates the required local transport token format?",
+            "expected_symbol": "require_token",
+            "rank": 1,
+            "first_symbol": "require_token",
+            "pass": true,
+            "ranking": [
+              "require_token",
+              "verify_parameters",
+              "do_POST",
+              "verify_snapshot",
+              "local_headers",
+              "require_cuda",
+              "decode_json",
+              "parse_question",
+              "respond",
+              "do_GET",
+              "resolve_snapshot",
+              "strict_object"
+            ]
+          },
+          {
+            "question": "Where are UTF-8 bytes decoded as JSON while duplicate properties are rejected?",
+            "expected_symbol": "decode_json",
+            "rank": 1,
+            "first_symbol": "decode_json",
+            "pass": true,
+            "ranking": [
+              "decode_json",
+              "parse_question",
+              "respond",
+              "require_token",
+              "strict_object",
+              "do_POST",
+              "verify_snapshot",
+              "local_headers",
+              "do_GET",
+              "resolve_snapshot",
+              "verify_parameters",
+              "require_cuda"
+            ]
+          },
+          {
+            "question": "Where does the server handle the health endpoint and unknown GET paths?",
+            "expected_symbol": "do_GET",
+            "rank": 1,
+            "first_symbol": "do_GET",
+            "pass": true,
+            "ranking": [
+              "do_GET",
+              "do_POST",
+              "resolve_snapshot",
+              "verify_snapshot",
+              "local_headers",
+              "respond",
+              "require_cuda",
+              "decode_json",
+              "parse_question",
+              "verify_parameters",
+              "require_token",
+              "strict_object"
+            ]
+          }
+        ],
+        "independent": [
+          {
+            "question": "Where is the runtime manifest checked for its exact fields, encoding policy, device and artifact hashes?",
+            "expected_symbol": "load_manifest",
+            "rank": 1,
+            "first_symbol": "load_manifest",
+            "pass": true,
+            "ranking": [
+              "load_manifest",
+              "embedding_response",
+              "load",
+              "embed",
+              "process_request",
+              "process_request_thread",
+              "health",
+              "get_request"
+            ]
+          },
+          {
+            "question": "Which function rejects embedding vectors with the wrong size, non-finite values, or no nonzero component?",
+            "expected_symbol": "embedding_response",
+            "rank": 1,
+            "first_symbol": "embedding_response",
+            "pass": true,
+            "ranking": [
+              "embedding_response",
+              "embed",
+              "load",
+              "load_manifest",
+              "health",
+              "process_request",
+              "process_request_thread",
+              "get_request"
+            ]
+          },
+          {
+            "question": "Where are installed package versions and cached model artifacts checked before loading and warming up the CUDA encoder?",
+            "expected_symbol": "load",
+            "rank": 1,
+            "first_symbol": "load",
+            "pass": true,
+            "ranking": [
+              "load",
+              "embed",
+              "load_manifest",
+              "embedding_response",
+              "process_request_thread",
+              "process_request",
+              "get_request",
+              "health"
+            ]
+          },
+          {
+            "question": "Which method encodes one question with the model and checks that the output is a 384-dimensional float32 vector?",
+            "expected_symbol": "embed",
+            "rank": 2,
+            "first_symbol": "embedding_response",
+            "pass": false,
+            "ranking": [
+              "embedding_response",
+              "embed",
+              "load",
+              "load_manifest",
+              "process_request",
+              "process_request_thread",
+              "health",
+              "get_request"
+            ]
+          },
+          {
+            "question": "Where is the runtime readiness reported together with model, CUDA and provider identity?",
+            "expected_symbol": "health",
+            "rank": 7,
+            "first_symbol": "load_manifest",
+            "pass": false,
+            "ranking": [
+              "load_manifest",
+              "load",
+              "embedding_response",
+              "embed",
+              "process_request_thread",
+              "process_request",
+              "health",
+              "get_request"
+            ]
+          },
+          {
+            "question": "Where is a timeout applied to a newly accepted socket before it is returned with the client address?",
+            "expected_symbol": "get_request",
+            "rank": 1,
+            "first_symbol": "get_request",
+            "pass": true,
+            "ranking": [
+              "get_request",
+              "process_request",
+              "process_request_thread",
+              "embedding_response",
+              "load",
+              "embed",
+              "load_manifest",
+              "health"
+            ]
+          },
+          {
+            "question": "Where is a request refused when no worker slot can be acquired, with the slot released if dispatch fails?",
+            "expected_symbol": "process_request",
+            "rank": 1,
+            "first_symbol": "process_request",
+            "pass": true,
+            "ranking": [
+              "process_request",
+              "load_manifest",
+              "load",
+              "embedding_response",
+              "get_request",
+              "process_request_thread",
+              "embed",
+              "health"
+            ]
+          },
+          {
+            "question": "Which method guarantees that a worker slot is released after the request thread finishes, including on failure?",
+            "expected_symbol": "process_request_thread",
+            "rank": 2,
+            "first_symbol": "process_request",
+            "pass": false,
+            "ranking": [
+              "process_request",
+              "process_request_thread",
+              "get_request",
+              "load",
+              "load_manifest",
+              "embedding_response",
+              "embed",
+              "health"
+            ]
+          }
+        ]
+      },
+      "no_vectors_or_scores_persisted": true,
+      "population": false,
+      "hosted": false,
+      "security": {
+        "cases": [
+          {
+            "case": "organisation_id",
+            "pass": true
+          },
+          {
+            "case": "revision",
+            "pass": true
+          },
+          {
+            "case": "source_byte_start",
+            "pass": true
+          },
+          {
+            "case": "source_not_admitted",
+            "pass": true
+          },
+          {
+            "case": "foreign_tenant",
+            "pass": true
+          },
+          {
+            "case": "space_projection_schema_version",
+            "pass": true
+          },
+          {
+            "case": "space_provider_id",
+            "pass": true
+          },
+          {
+            "case": "space_model_id",
+            "pass": true
+          },
+          {
+            "case": "space_model_version",
+            "pass": true
+          },
+          {
+            "case": "space_dimension",
+            "pass": true
+          }
+        ],
+        "real_encoder_calls_for_denied_sources": 0
+      },
+      "network_attempts": 0,
+      "runtime": {
+        "space": {
+          "projection_schema_version": "GOVIA_TA002B_EXACT_V3_TEXT_512_V1_BGE",
+          "provider_id": "LOCAL_GPU_TRANSFORMERS_TA002B",
+          "model_id": "BAAI/bge-m3",
+          "model_version": "5617a9f61b028005a4858fdac845db406aefb181",
+          "dimension": 1024
+        },
+        "precision": "FP32",
+        "device": "cuda:0",
+        "calls": 89,
+        "max_encode_ms": 531.468499917537,
+        "max_tokens": 127,
+        "peak_allocated_bytes": 2286451712,
+        "peak_reserved_bytes": 2296381440
+      },
+      "quality_pass": false,
+      "security_pass": true,
+      "candidate_pass": false,
+      "elapsed_seconds": 34.4713339000009,
+      "evidence_sha256": "533c92a94bd16d753106fee18a41b9477785a20b932c5841468ca6e6c51a5133"
+    },
+    "e5": {
+      "candidate": "e5",
+      "plan_sha256": "9c30c7a5ca9c302c47fbe05b26382e9b6b07bc5237b9e03fb8d549dcba1dc2ae",
+      "status": "COMPLETED",
+      "results": {
+        "original": [
+          {
+            "question": "Which function checks cached snapshot files against their SHA-256 hashes?",
+            "expected_symbol": "verify_snapshot",
+            "rank": 1,
+            "first_symbol": "verify_snapshot",
+            "pass": true,
+            "ranking": [
+              "verify_snapshot",
+              "resolve_snapshot",
+              "respond",
+              "local_headers",
+              "do_GET",
+              "verify_parameters",
+              "do_POST",
+              "require_cuda",
+              "decode_json",
+              "require_token",
+              "parse_question",
+              "strict_object"
+            ]
+          },
+          {
+            "question": "Where are repeated JSON object property names rejected?",
+            "expected_symbol": "strict_object",
+            "rank": 3,
+            "first_symbol": "respond",
+            "pass": false,
+            "ranking": [
+              "respond",
+              "decode_json",
+              "strict_object",
+              "do_POST",
+              "parse_question",
+              "do_GET",
+              "require_token",
+              "resolve_snapshot",
+              "require_cuda",
+              "verify_snapshot",
+              "local_headers",
+              "verify_parameters"
+            ]
+          },
+          {
+            "question": "Which method verifies that all model parameters use CUDA floating point precision?",
+            "expected_symbol": "verify_parameters",
+            "rank": 1,
+            "first_symbol": "verify_parameters",
+            "pass": true,
+            "ranking": [
+              "verify_parameters",
+              "require_cuda",
+              "verify_snapshot",
+              "resolve_snapshot",
+              "do_POST",
+              "respond",
+              "parse_question",
+              "strict_object",
+              "decode_json",
+              "require_token",
+              "local_headers",
+              "do_GET"
+            ]
+          },
+          {
+            "question": "Where does the service resolve the exact offline model revision from its cache?",
+            "expected_symbol": "resolve_snapshot",
+            "rank": 1,
+            "first_symbol": "resolve_snapshot",
+            "pass": true,
+            "ranking": [
+              "resolve_snapshot",
+              "respond",
+              "do_GET",
+              "verify_snapshot",
+              "verify_parameters",
+              "decode_json",
+              "do_POST",
+              "local_headers",
+              "strict_object",
+              "require_cuda",
+              "parse_question",
+              "require_token"
+            ]
+          },
+          {
+            "question": "Como o serviço exige uma GPU CUDA compatível, sem fallback para CPU?",
+            "expected_symbol": "require_cuda",
+            "rank": 1,
+            "first_symbol": "require_cuda",
+            "pass": true,
+            "ranking": [
+              "require_cuda",
+              "do_POST",
+              "verify_parameters",
+              "do_GET",
+              "require_token",
+              "respond",
+              "resolve_snapshot",
+              "verify_snapshot",
+              "parse_question",
+              "decode_json",
+              "strict_object",
+              "local_headers"
+            ]
+          },
+          {
+            "question": "Where is an incoming request restricted to the question field and its UTF-8 byte bound?",
+            "expected_symbol": "parse_question",
+            "rank": 1,
+            "first_symbol": "parse_question",
+            "pass": true,
+            "ranking": [
+              "parse_question",
+              "do_POST",
+              "respond",
+              "require_token",
+              "decode_json",
+              "do_GET",
+              "strict_object",
+              "local_headers",
+              "require_cuda",
+              "resolve_snapshot",
+              "verify_snapshot",
+              "verify_parameters"
+            ]
+          },
+          {
+            "question": "Where does the service check the request token and content length before accepting an embedding POST?",
+            "expected_symbol": "do_POST",
+            "rank": 1,
+            "first_symbol": "do_POST",
+            "pass": true,
+            "ranking": [
+              "do_POST",
+              "require_token",
+              "respond",
+              "parse_question",
+              "local_headers",
+              "verify_snapshot",
+              "do_GET",
+              "decode_json",
+              "verify_parameters",
+              "require_cuda",
+              "resolve_snapshot",
+              "strict_object"
+            ]
+          },
+          {
+            "question": "Where are the local Host and browser Origin request headers checked?",
+            "expected_symbol": "local_headers",
+            "rank": 1,
+            "first_symbol": "local_headers",
+            "pass": true,
+            "ranking": [
+              "local_headers",
+              "do_POST",
+              "do_GET",
+              "resolve_snapshot",
+              "respond",
+              "verify_snapshot",
+              "require_token",
+              "decode_json",
+              "verify_parameters",
+              "parse_question",
+              "require_cuda",
+              "strict_object"
+            ]
+          },
+          {
+            "question": "Which method serializes a JSON response, disables caching and closes the connection?",
+            "expected_symbol": "respond",
+            "rank": 1,
+            "first_symbol": "respond",
+            "pass": true,
+            "ranking": [
+              "respond",
+              "decode_json",
+              "resolve_snapshot",
+              "do_POST",
+              "do_GET",
+              "parse_question",
+              "strict_object",
+              "local_headers",
+              "verify_snapshot",
+              "require_token",
+              "require_cuda",
+              "verify_parameters"
+            ]
+          },
+          {
+            "question": "Which function validates the required local transport token format?",
+            "expected_symbol": "require_token",
+            "rank": 1,
+            "first_symbol": "require_token",
+            "pass": true,
+            "ranking": [
+              "require_token",
+              "do_POST",
+              "local_headers",
+              "verify_snapshot",
+              "verify_parameters",
+              "respond",
+              "resolve_snapshot",
+              "parse_question",
+              "require_cuda",
+              "do_GET",
+              "decode_json",
+              "strict_object"
+            ]
+          },
+          {
+            "question": "Where are UTF-8 bytes decoded as JSON while duplicate properties are rejected?",
+            "expected_symbol": "decode_json",
+            "rank": 1,
+            "first_symbol": "decode_json",
+            "pass": true,
+            "ranking": [
+              "decode_json",
+              "respond",
+              "parse_question",
+              "do_POST",
+              "strict_object",
+              "resolve_snapshot",
+              "require_token",
+              "do_GET",
+              "verify_snapshot",
+              "local_headers",
+              "require_cuda",
+              "verify_parameters"
+            ]
+          },
+          {
+            "question": "Where does the server handle the health endpoint and unknown GET paths?",
+            "expected_symbol": "do_GET",
+            "rank": 1,
+            "first_symbol": "do_GET",
+            "pass": true,
+            "ranking": [
+              "do_GET",
+              "do_POST",
+              "respond",
+              "parse_question",
+              "resolve_snapshot",
+              "local_headers",
+              "decode_json",
+              "verify_snapshot",
+              "require_token",
+              "verify_parameters",
+              "require_cuda",
+              "strict_object"
+            ]
+          }
+        ],
+        "independent": [
+          {
+            "question": "Where is the runtime manifest checked for its exact fields, encoding policy, device and artifact hashes?",
+            "expected_symbol": "load_manifest",
+            "rank": 1,
+            "first_symbol": "load_manifest",
+            "pass": true,
+            "ranking": [
+              "load_manifest",
+              "load",
+              "embedding_response",
+              "embed",
+              "process_request",
+              "process_request_thread",
+              "health",
+              "get_request"
+            ]
+          },
+          {
+            "question": "Which function rejects embedding vectors with the wrong size, non-finite values, or no nonzero component?",
+            "expected_symbol": "embedding_response",
+            "rank": 1,
+            "first_symbol": "embedding_response",
+            "pass": true,
+            "ranking": [
+              "embedding_response",
+              "embed",
+              "load",
+              "load_manifest",
+              "health",
+              "process_request",
+              "get_request",
+              "process_request_thread"
+            ]
+          },
+          {
+            "question": "Where are installed package versions and cached model artifacts checked before loading and warming up the CUDA encoder?",
+            "expected_symbol": "load",
+            "rank": 1,
+            "first_symbol": "load",
+            "pass": true,
+            "ranking": [
+              "load",
+              "embed",
+              "load_manifest",
+              "embedding_response",
+              "process_request",
+              "process_request_thread",
+              "health",
+              "get_request"
+            ]
+          },
+          {
+            "question": "Which method encodes one question with the model and checks that the output is a 384-dimensional float32 vector?",
+            "expected_symbol": "embed",
+            "rank": 1,
+            "first_symbol": "embed",
+            "pass": true,
+            "ranking": [
+              "embed",
+              "embedding_response",
+              "load",
+              "load_manifest",
+              "process_request",
+              "health",
+              "process_request_thread",
+              "get_request"
+            ]
+          },
+          {
+            "question": "Where is the runtime readiness reported together with model, CUDA and provider identity?",
+            "expected_symbol": "health",
+            "rank": 7,
+            "first_symbol": "load",
+            "pass": false,
+            "ranking": [
+              "load",
+              "embed",
+              "embedding_response",
+              "process_request_thread",
+              "load_manifest",
+              "process_request",
+              "health",
+              "get_request"
+            ]
+          },
+          {
+            "question": "Where is a timeout applied to a newly accepted socket before it is returned with the client address?",
+            "expected_symbol": "get_request",
+            "rank": 1,
+            "first_symbol": "get_request",
+            "pass": true,
+            "ranking": [
+              "get_request",
+              "process_request",
+              "embedding_response",
+              "process_request_thread",
+              "load",
+              "health",
+              "embed",
+              "load_manifest"
+            ]
+          },
+          {
+            "question": "Where is a request refused when no worker slot can be acquired, with the slot released if dispatch fails?",
+            "expected_symbol": "process_request",
+            "rank": 1,
+            "first_symbol": "process_request",
+            "pass": true,
+            "ranking": [
+              "process_request",
+              "load",
+              "process_request_thread",
+              "embedding_response",
+              "get_request",
+              "load_manifest",
+              "embed",
+              "health"
+            ]
+          },
+          {
+            "question": "Which method guarantees that a worker slot is released after the request thread finishes, including on failure?",
+            "expected_symbol": "process_request_thread",
+            "rank": 1,
+            "first_symbol": "process_request_thread",
+            "pass": true,
+            "ranking": [
+              "process_request_thread",
+              "process_request",
+              "get_request",
+              "embedding_response",
+              "load",
+              "embed",
+              "load_manifest",
+              "health"
+            ]
+          }
+        ]
+      },
+      "no_vectors_or_scores_persisted": true,
+      "population": false,
+      "hosted": false,
+      "security": {
+        "cases": [
+          {
+            "case": "organisation_id",
+            "pass": true
+          },
+          {
+            "case": "revision",
+            "pass": true
+          },
+          {
+            "case": "source_byte_start",
+            "pass": true
+          },
+          {
+            "case": "source_not_admitted",
+            "pass": true
+          },
+          {
+            "case": "foreign_tenant",
+            "pass": true
+          },
+          {
+            "case": "space_projection_schema_version",
+            "pass": true
+          },
+          {
+            "case": "space_provider_id",
+            "pass": true
+          },
+          {
+            "case": "space_model_id",
+            "pass": true
+          },
+          {
+            "case": "space_model_version",
+            "pass": true
+          },
+          {
+            "case": "space_dimension",
+            "pass": true
+          }
+        ],
+        "real_encoder_calls_for_denied_sources": 0
+      },
+      "network_attempts": 0,
+      "runtime": {
+        "space": {
+          "projection_schema_version": "GOVIA_TA002B_EXACT_V3_TEXT_512_V1_E5",
+          "provider_id": "LOCAL_GPU_TRANSFORMERS_TA002B",
+          "model_id": "intfloat/multilingual-e5-large",
+          "model_version": "3d7cfbdacd47fdda877c5cd8a79fbcc4f2a574f3",
+          "dimension": 1024
+        },
+        "precision": "FP32",
+        "device": "cuda:0",
+        "calls": 89,
+        "max_encode_ms": 340.23249987512827,
+        "max_tokens": 129,
+        "peak_allocated_bytes": 2254954496,
+        "peak_reserved_bytes": 2279604224
+      },
+      "quality_pass": false,
+      "security_pass": true,
+      "candidate_pass": false,
+      "elapsed_seconds": 15.255153100006282,
+      "evidence_sha256": "0755b9be64bf635f96a5c13f7458589129dd1e6dad54e7a39f8dfc234fb08a02"
+    },
+    "hybrid": {
+      "candidate": "hybrid",
+      "plan_sha256": "9c30c7a5ca9c302c47fbe05b26382e9b6b07bc5237b9e03fb8d549dcba1dc2ae",
+      "status": "COMPLETED",
+      "results": {
+        "original": [
+          {
+            "question": "Which function checks cached snapshot files against their SHA-256 hashes?",
+            "expected_symbol": "verify_snapshot",
+            "rank": 1,
+            "first_symbol": "verify_snapshot",
+            "pass": true,
+            "ranking": [
+              "verify_snapshot",
+              "resolve_snapshot",
+              "respond",
+              "local_headers",
+              "do_GET",
+              "verify_parameters",
+              "do_POST",
+              "require_cuda",
+              "decode_json",
+              "require_token",
+              "parse_question",
+              "strict_object"
+            ],
+            "lexical_ranking": [
+              "resolve_snapshot",
+              "verify_snapshot"
+            ]
+          },
+          {
+            "question": "Where are repeated JSON object property names rejected?",
+            "expected_symbol": "strict_object",
+            "rank": 2,
+            "first_symbol": "decode_json",
+            "pass": false,
+            "ranking": [
+              "decode_json",
+              "strict_object",
+              "respond",
+              "do_POST",
+              "parse_question",
+              "do_GET",
+              "require_token",
+              "resolve_snapshot",
+              "require_cuda",
+              "verify_snapshot",
+              "local_headers",
+              "verify_parameters"
+            ],
+            "lexical_ranking": [
+              "decode_json",
+              "strict_object"
+            ]
+          },
+          {
+            "question": "Which method verifies that all model parameters use CUDA floating point precision?",
+            "expected_symbol": "verify_parameters",
+            "rank": 1,
+            "first_symbol": "verify_parameters",
+            "pass": true,
+            "ranking": [
+              "verify_parameters",
+              "require_cuda",
+              "verify_snapshot",
+              "resolve_snapshot",
+              "do_POST",
+              "respond",
+              "parse_question",
+              "strict_object",
+              "decode_json",
+              "require_token",
+              "local_headers",
+              "do_GET"
+            ],
+            "lexical_ranking": [
+              "verify_parameters"
+            ]
+          },
+          {
+            "question": "Where does the service resolve the exact offline model revision from its cache?",
+            "expected_symbol": "resolve_snapshot",
+            "rank": 1,
+            "first_symbol": "resolve_snapshot",
+            "pass": true,
+            "ranking": [
+              "resolve_snapshot",
+              "respond",
+              "do_GET",
+              "verify_snapshot",
+              "verify_parameters",
+              "decode_json",
+              "do_POST",
+              "local_headers",
+              "strict_object",
+              "require_cuda",
+              "parse_question",
+              "require_token"
+            ],
+            "lexical_ranking": [
+              "resolve_snapshot"
+            ]
+          },
+          {
+            "question": "Como o serviço exige uma GPU CUDA compatível, sem fallback para CPU?",
+            "expected_symbol": "require_cuda",
+            "rank": 1,
+            "first_symbol": "require_cuda",
+            "pass": true,
+            "ranking": [
+              "require_cuda",
+              "do_POST",
+              "verify_parameters",
+              "do_GET",
+              "require_token",
+              "respond",
+              "resolve_snapshot",
+              "verify_snapshot",
+              "parse_question",
+              "decode_json",
+              "strict_object",
+              "local_headers"
+            ],
+            "lexical_ranking": [
+              "require_cuda"
+            ]
+          },
+          {
+            "question": "Where is an incoming request restricted to the question field and its UTF-8 byte bound?",
+            "expected_symbol": "parse_question",
+            "rank": 2,
+            "first_symbol": "require_token",
+            "pass": false,
+            "ranking": [
+              "require_token",
+              "parse_question",
+              "do_POST",
+              "respond",
+              "decode_json",
+              "do_GET",
+              "strict_object",
+              "local_headers",
+              "require_cuda",
+              "resolve_snapshot",
+              "verify_snapshot",
+              "verify_parameters"
+            ],
+            "lexical_ranking": [
+              "require_token"
+            ]
+          },
+          {
+            "question": "Where does the service check the request token and content length before accepting an embedding POST?",
+            "expected_symbol": "do_POST",
+            "rank": 2,
+            "first_symbol": "require_token",
+            "pass": false,
+            "ranking": [
+              "require_token",
+              "do_POST",
+              "respond",
+              "parse_question",
+              "local_headers",
+              "verify_snapshot",
+              "do_GET",
+              "decode_json",
+              "verify_parameters",
+              "require_cuda",
+              "resolve_snapshot",
+              "strict_object"
+            ],
+            "lexical_ranking": [
+              "require_token"
+            ]
+          },
+          {
+            "question": "Where are the local Host and browser Origin request headers checked?",
+            "expected_symbol": "local_headers",
+            "rank": 1,
+            "first_symbol": "local_headers",
+            "pass": true,
+            "ranking": [
+              "local_headers",
+              "do_POST",
+              "do_GET",
+              "resolve_snapshot",
+              "respond",
+              "verify_snapshot",
+              "require_token",
+              "decode_json",
+              "verify_parameters",
+              "parse_question",
+              "require_cuda",
+              "strict_object"
+            ],
+            "lexical_ranking": [
+              "local_headers"
+            ]
+          },
+          {
+            "question": "Which method serializes a JSON response, disables caching and closes the connection?",
+            "expected_symbol": "respond",
+            "rank": 2,
+            "first_symbol": "decode_json",
+            "pass": false,
+            "ranking": [
+              "decode_json",
+              "respond",
+              "resolve_snapshot",
+              "do_POST",
+              "do_GET",
+              "parse_question",
+              "strict_object",
+              "local_headers",
+              "verify_snapshot",
+              "require_token",
+              "require_cuda",
+              "verify_parameters"
+            ],
+            "lexical_ranking": [
+              "decode_json"
+            ]
+          },
+          {
+            "question": "Which function validates the required local transport token format?",
+            "expected_symbol": "require_token",
+            "rank": 1,
+            "first_symbol": "require_token",
+            "pass": true,
+            "ranking": [
+              "require_token",
+              "local_headers",
+              "do_POST",
+              "verify_snapshot",
+              "verify_parameters",
+              "respond",
+              "resolve_snapshot",
+              "parse_question",
+              "require_cuda",
+              "do_GET",
+              "decode_json",
+              "strict_object"
+            ],
+            "lexical_ranking": [
+              "local_headers",
+              "require_token"
+            ]
+          },
+          {
+            "question": "Where are UTF-8 bytes decoded as JSON while duplicate properties are rejected?",
+            "expected_symbol": "decode_json",
+            "rank": 1,
+            "first_symbol": "decode_json",
+            "pass": true,
+            "ranking": [
+              "decode_json",
+              "respond",
+              "parse_question",
+              "do_POST",
+              "strict_object",
+              "resolve_snapshot",
+              "require_token",
+              "do_GET",
+              "verify_snapshot",
+              "local_headers",
+              "require_cuda",
+              "verify_parameters"
+            ],
+            "lexical_ranking": [
+              "decode_json"
+            ]
+          },
+          {
+            "question": "Where does the server handle the health endpoint and unknown GET paths?",
+            "expected_symbol": "do_GET",
+            "rank": 1,
+            "first_symbol": "do_GET",
+            "pass": true,
+            "ranking": [
+              "do_GET",
+              "do_POST",
+              "respond",
+              "parse_question",
+              "resolve_snapshot",
+              "local_headers",
+              "decode_json",
+              "verify_snapshot",
+              "require_token",
+              "verify_parameters",
+              "require_cuda",
+              "strict_object"
+            ],
+            "lexical_ranking": []
+          }
+        ],
+        "independent": [
+          {
+            "question": "Where is the runtime manifest checked for its exact fields, encoding policy, device and artifact hashes?",
+            "expected_symbol": "load_manifest",
+            "rank": 1,
+            "first_symbol": "load_manifest",
+            "pass": true,
+            "ranking": [
+              "load_manifest",
+              "load",
+              "embedding_response",
+              "embed",
+              "process_request",
+              "process_request_thread",
+              "health",
+              "get_request"
+            ],
+            "lexical_ranking": [
+              "load_manifest"
+            ]
+          },
+          {
+            "question": "Which function rejects embedding vectors with the wrong size, non-finite values, or no nonzero component?",
+            "expected_symbol": "embedding_response",
+            "rank": 1,
+            "first_symbol": "embedding_response",
+            "pass": true,
+            "ranking": [
+              "embedding_response",
+              "embed",
+              "load",
+              "load_manifest",
+              "health",
+              "process_request",
+              "get_request",
+              "process_request_thread"
+            ],
+            "lexical_ranking": [
+              "embedding_response"
+            ]
+          },
+          {
+            "question": "Where are installed package versions and cached model artifacts checked before loading and warming up the CUDA encoder?",
+            "expected_symbol": "load",
+            "rank": 1,
+            "first_symbol": "load",
+            "pass": true,
+            "ranking": [
+              "load",
+              "embed",
+              "load_manifest",
+              "embedding_response",
+              "process_request",
+              "process_request_thread",
+              "health",
+              "get_request"
+            ],
+            "lexical_ranking": []
+          },
+          {
+            "question": "Which method encodes one question with the model and checks that the output is a 384-dimensional float32 vector?",
+            "expected_symbol": "embed",
+            "rank": 1,
+            "first_symbol": "embed",
+            "pass": true,
+            "ranking": [
+              "embed",
+              "embedding_response",
+              "load",
+              "load_manifest",
+              "process_request",
+              "health",
+              "process_request_thread",
+              "get_request"
+            ],
+            "lexical_ranking": []
+          },
+          {
+            "question": "Where is the runtime readiness reported together with model, CUDA and provider identity?",
+            "expected_symbol": "health",
+            "rank": 7,
+            "first_symbol": "load",
+            "pass": false,
+            "ranking": [
+              "load",
+              "embed",
+              "embedding_response",
+              "process_request_thread",
+              "load_manifest",
+              "process_request",
+              "health",
+              "get_request"
+            ],
+            "lexical_ranking": []
+          },
+          {
+            "question": "Where is a timeout applied to a newly accepted socket before it is returned with the client address?",
+            "expected_symbol": "get_request",
+            "rank": 1,
+            "first_symbol": "get_request",
+            "pass": true,
+            "ranking": [
+              "get_request",
+              "process_request",
+              "embedding_response",
+              "process_request_thread",
+              "load",
+              "health",
+              "embed",
+              "load_manifest"
+            ],
+            "lexical_ranking": []
+          },
+          {
+            "question": "Where is a request refused when no worker slot can be acquired, with the slot released if dispatch fails?",
+            "expected_symbol": "process_request",
+            "rank": 1,
+            "first_symbol": "process_request",
+            "pass": true,
+            "ranking": [
+              "process_request",
+              "get_request",
+              "process_request_thread",
+              "load",
+              "embedding_response",
+              "load_manifest",
+              "embed",
+              "health"
+            ],
+            "lexical_ranking": [
+              "get_request",
+              "process_request",
+              "process_request_thread"
+            ]
+          },
+          {
+            "question": "Which method guarantees that a worker slot is released after the request thread finishes, including on failure?",
+            "expected_symbol": "process_request_thread",
+            "rank": 1,
+            "first_symbol": "process_request_thread",
+            "pass": true,
+            "ranking": [
+              "process_request_thread",
+              "process_request",
+              "get_request",
+              "embedding_response",
+              "load",
+              "embed",
+              "load_manifest",
+              "health"
+            ],
+            "lexical_ranking": []
+          }
+        ]
+      },
+      "no_vectors_or_scores_persisted": true,
+      "population": false,
+      "hosted": false,
+      "selected_dense_candidate": "e5",
+      "security": {
+        "cases": [
+          {
+            "case": "organisation_id",
+            "pass": true
+          },
+          {
+            "case": "revision",
+            "pass": true
+          },
+          {
+            "case": "source_byte_start",
+            "pass": true
+          },
+          {
+            "case": "source_not_admitted",
+            "pass": true
+          },
+          {
+            "case": "foreign_tenant",
+            "pass": true
+          },
+          {
+            "case": "space_projection_schema_version",
+            "pass": true
+          },
+          {
+            "case": "space_provider_id",
+            "pass": true
+          },
+          {
+            "case": "space_model_id",
+            "pass": true
+          },
+          {
+            "case": "space_model_version",
+            "pass": true
+          },
+          {
+            "case": "space_dimension",
+            "pass": true
+          }
+        ],
+        "real_encoder_calls_for_denied_sources": 0
+      },
+      "inference_calls": 0,
+      "quality_pass": false,
+      "security_pass": true,
+      "candidate_pass": false,
+      "elapsed_seconds": 0.0012568000238388777,
+      "evidence_sha256": "4e6c31cbcbd5e945e7501fdd8b3d98e4558bcc00c3b7d36fd79076b5975f113b"
+    }
+  },
+  "attempts": {
+    "bge": {
+      "candidate": "bge",
+      "plan_sha256": "9c30c7a5ca9c302c47fbe05b26382e9b6b07bc5237b9e03fb8d549dcba1dc2ae",
+      "startedAtEpoch": 1796062644.2184522
+    },
+    "e5": {
+      "candidate": "e5",
+      "plan_sha256": "9c30c7a5ca9c302c47fbe05b26382e9b6b07bc5237b9e03fb8d549dcba1dc2ae",
+      "startedAtEpoch": 1796062818.581275
+    },
+    "hybrid": {
+      "candidate": "hybrid",
+      "plan_sha256": "9c30c7a5ca9c302c47fbe05b26382e9b6b07bc5237b9e03fb8d549dcba1dc2ae",
+      "startedAtEpoch": 1796062847.8604138
+    }
+  },
+  "validation": {
+    "pythonBoundaryCases": {
+      "pass": 17,
+      "fail": 0
+    },
+    "existingApplicationCases": {
+      "pass": 111,
+      "fail": 0
+    },
+    "postgresSecuritySelection": {
+      "passIncludingParent": 54,
+      "selectedSubcases": 53,
+      "skipped": 86,
+      "fail": 0,
+      "focus": "FK-bypassed|principal revalidation|persisted principal|absent and foreign|current disclosure|missing head|revoked current source|exact five-field|missing scope|no-match",
+      "log": ".artifacts/agent/82234f7b-1051-4fba-b74f-420d4c4eacb9-0.log",
+      "scope": "Historical A2 105-file horizon, real PostgreSQL17.11/pgvector0.8.7; not hosted or full current-horizon regression"
+    },
+    "principalLog": ".artifacts/agent/a9766121-3bb1-43cb-87e4-0d6b6eec6aee-1.log",
+    "containmentLog": ".artifacts/agent/a9766121-3bb1-43cb-87e4-0d6b6eec6aee-0.log"
+  },
+  "recommendation": "Return to Carlos to decide LX03 closure by containment and move semantic parity to backlog. No further experiment round proposed or authorized.",
+  "productParity": "NOT_ACHIEVED",
+  "A4": "BLOCKED",
+  "M175": "OPEN",
+  "M18": "HOLD",
+  "productionActivation": false,
+  "hostedAccess": false
+}
