@@ -1,0 +1,42 @@
+{
+  "id": "GOVIA_A4_INDEPENDENT_CODE_8_V1",
+  "revision": "fad55c937667f036cc7af5b21d45efd8db1ed049",
+  "relative_path": "services/semantic-gpu/app.py",
+  "criterion": "Every fixed question must retrieve its primary function at rank 1",
+  "rejection": "Reject candidate on any worse source rank versus V2 in either corpus; no criteria or questions may change after inference",
+  "scope": "Eight production functions not used as documents or expected answers in V1/V2 quality; held-out from candidate rule design; same repository/file, not a cross-repository generalization claim",
+  "cases": [
+    {
+      "question": "Where is the runtime manifest checked for its exact fields, encoding policy, device and artifact hashes?",
+      "expected_symbol": "load_manifest"
+    },
+    {
+      "question": "Which function rejects embedding vectors with the wrong size, non-finite values, or no nonzero component?",
+      "expected_symbol": "embedding_response"
+    },
+    {
+      "question": "Where are installed package versions and cached model artifacts checked before loading and warming up the CUDA encoder?",
+      "expected_symbol": "load"
+    },
+    {
+      "question": "Which method encodes one question with the model and checks that the output is a 384-dimensional float32 vector?",
+      "expected_symbol": "embed"
+    },
+    {
+      "question": "Where is the runtime readiness reported together with model, CUDA and provider identity?",
+      "expected_symbol": "health"
+    },
+    {
+      "question": "Where is a timeout applied to a newly accepted socket before it is returned with the client address?",
+      "expected_symbol": "get_request"
+    },
+    {
+      "question": "Where is a request refused when no worker slot can be acquired, with the slot released if dispatch fails?",
+      "expected_symbol": "process_request"
+    },
+    {
+      "question": "Which method guarantees that a worker slot is released after the request thread finishes, including on failure?",
+      "expected_symbol": "process_request_thread"
+    }
+  ]
+}

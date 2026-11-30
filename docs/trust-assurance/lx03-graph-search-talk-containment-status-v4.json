@@ -1,0 +1,102 @@
+{
+  "record_type": "ADDITIVE_OWNER_CONTAINMENT_CLOSURE_STATUS",
+  "recorded_date": "2026-11-30",
+  "timezone": "America/Sao_Paulo",
+  "checkpoint": "LX03 owner close by containment; Talk semantic parity moved to backlog",
+  "decision": "DEC-TA-002-LX03-CLOSE",
+  "decision_owner": "Carlos",
+  "decision_date": "2026-11-30",
+  "starting_head": "2578632e15d8204133844c25bb97a7756c14d13d",
+  "branch": "ta-002b-a4-multilingual",
+  "pull_request": "https://github.com/cnegrao/code-guard-governance/pull/106",
+  "predecessor": "docs/trust-assurance/lx03-graph-search-talk-containment-status-v3.json",
+  "slice_status": "OWNER_CLOSED_BY_CONTAINMENT",
+  "lx03_status": "CLOSED_BY_CONTAINMENT",
+  "closure_basis": {
+    "application": {
+      "status": "MERGED_PR_104",
+      "pull_request": "https://github.com/cnegrao/code-guard-governance/pull/104",
+      "evidence": "docs/codex/evidence/2026-11-27-ta-002a-lx03-containment.md"
+    },
+    "canonical_catalog": {
+      "status": "MERGED_PR_105",
+      "pull_request": "https://github.com/cnegrao/code-guard-governance/pull/105",
+      "evidence": "docs/codex/evidence/2026-11-30-ta-002a-2-legacy-rpc-catalog.md"
+    },
+    "test": {
+      "evidence_id": "EV-TA-002A-TEST",
+      "source": "GOVIA_MASTER.md",
+      "project_ref": "zkqfvqwqdypgpzauzinw",
+      "observed_date": "2026-11-30",
+      "reported_by": "Carlos",
+      "method": "OWNER_REPORTED_READ_ONLY_QUERY",
+      "independently_queried_by_executor": false,
+      "agent_semantic_search_execute": {
+        "anon": false,
+        "authenticated": false,
+        "service_role": true
+      },
+      "coding_memory_search": "ABSENT"
+    }
+  },
+  "blockers": [
+    {
+      "id": "B1",
+      "status": "CONTAINED",
+      "scope": ["APPLICATION_PR_104", "CANONICAL_CATALOG_PR_105", "TEST_EV_TA_002A_TEST"],
+      "disposition": "Legacy agent vector RPC disconnected from application callers; canonical exposed-role denial and Carlos-reported TEST denial, with existing service_role retained."
+    },
+    {
+      "id": "B2",
+      "status": "CONTAINED",
+      "scope": ["APPLICATION_PR_104", "CANONICAL_CATALOG_PR_105", "TEST_EV_TA_002A_TEST"],
+      "disposition": "Legacy coding RPC dependency disconnected from application callers; coding_memory_search absent in canonical catalog and Carlos-reported TEST."
+    }
+  ],
+  "application_legacy_rpc_call_sites": 0,
+  "agent_semantic_search_service_role": "PRESERVED_PER_M16",
+  "coding_memory_search_canonical": "ABSENT_REQUIRED_BY_M16",
+  "hosted_test_state": "CONTAINMENT_REPORTED_BY_CARLOS_EV_TA_002A_TEST",
+  "talk_semantic_parity": "NOT_ACHIEVED",
+  "talk_semantic_parity_disposition": "BACKLOG",
+  "semantic_parity_backlog": {
+    "baseline": "TA-002b NO-GO",
+    "results": "docs/trust-assurance/ta-002b/results.json",
+    "results_sha256": "9078835f9e014a479a044016f32a073cfb0e1a66756550d55d3f3235f8131619",
+    "report": "docs/codex/evidence/2026-11-30-ta-002b-a4-multilingual-no-go.md",
+    "criterion": { "original_top1": 12, "independent_top1": 8, "security_denial_percent": 100 },
+    "summary": {
+      "bge": { "original": { "top1": 11, "total": 12 }, "independent": { "top1": 5, "total": 8 } },
+      "e5": { "original": { "top1": 11, "total": 12 }, "independent": { "top1": 7, "total": 8 } },
+      "hybrid": { "original": { "top1": 8, "total": 12 }, "independent": { "top1": 7, "total": 8 } }
+    },
+    "new_round_authorized": false,
+    "experimental_resumption_authorized": false
+  },
+  "a4_status": "BLOCKED",
+  "ta_002b_status": "NO_GO",
+  "ta_002_status": "OPEN",
+  "v1_s1b_status": "OPEN",
+  "m17_5_status": "OPEN",
+  "other_c3_and_s1b_gates": "NOT_CLOSED_BY_THIS_DECISION",
+  "readiness": {
+    "CONTROLLED_DEMO_READINESS": "HOLD",
+    "EXTERNAL_PUBLICATION_READINESS": "HOLD",
+    "TENANT_ASSURANCE_READINESS": "HOLD",
+    "CERTIFICATION_READINESS": "HOLD",
+    "M18": "HOLD"
+  },
+  "application_delta": 0,
+  "database_delta": 0,
+  "migration_delta": 0,
+  "hosted_delta": 0,
+  "new_experiment_count": 0,
+  "merge_authorized": false,
+  "limitations": [
+    "Owner closure is by containment; Talk semantic parity remains unachieved and is moved to backlog, with the unchanged TA-002b results as baseline.",
+    "TEST evidence is Carlos's read-only query reported in EV-TA-002A-TEST; this follow-up performs no hosted query or mutation.",
+    "Existing service_role execution is preserved; privileged legacy body safety and complete RPC retirement are not claimed.",
+    "TA-002, S1B and M17.5 remain OPEN; other C3/S1B gates and all readiness/M18 HOLDs remain unchanged.",
+    "Historical v1-v3 status files, frozen A4 code/corpora/plan/results and earlier evidence are preserved."
+  ]
+}

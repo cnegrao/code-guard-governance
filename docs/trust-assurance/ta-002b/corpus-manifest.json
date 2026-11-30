@@ -1,0 +1,49 @@
+{
+  "status": "STOP_CRITERION_CONFLICT_BEFORE_EXPERIMENT",
+  "checkpointKind": "HISTORICAL_INITIAL_STOP; counters and unresolved criterion below describe that checkpoint only",
+  "supersededBy": {
+    "criterionResolution": "Carlos option 1: original12of12 independent8of8, all applicable gates and100percent security",
+    "plan": "docs/trust-assurance/ta-002b/qualification-plan.json",
+    "planSha256": "9c30c7a5ca9c302c47fbe05b26382e9b6b07bc5237b9e03fb8d549dcba1dc2ae",
+    "results": "docs/trust-assurance/ta-002b/results.json",
+    "currentDecision": "NO-GO"
+  },
+  "base": "36a6be6b9b740b43f1fe1b612713db4705b6c438",
+  "original": {
+    "path": "docs/trust-assurance/ta-002b/original-corpus.json",
+    "sha256": "0aac47ee823574d19475f89795407989976033b1ae7845736b4271e59e4cc09c",
+    "cases": 12,
+    "encoding": "UTF-8; JSON list reserialized from historical frozen.corpora.original; unchanged questions/order/expected symbols"
+  },
+  "independent": {
+    "path": "docs/trust-assurance/ta-002b/independent-corpus.json",
+    "sha256": "4188ead79f32e46c801a69d2869bfe8172816af0fbf33148b0baa234f7534c7d",
+    "cases": 8,
+    "encoding": "Byte-for-byte historical file, including historical criterion metadata"
+  },
+  "historicalFreeze": {
+    "path": ".worktrees/m175-sr2-a4-projection-v3-20261113/.artifacts/agent/a4-projection-v3-qualification.frozen.json",
+    "sha256": "19c1d34e0ef4643c035e71038eb3b4573386c8725bbdd04fd83b22c5f0bf206c"
+  },
+  "source": {
+    "repository": "cnegrao/code-guard-governance",
+    "revision": "fad55c937667f036cc7af5b21d45efd8db1ed049",
+    "path": "services/semantic-gpu/app.py",
+    "blob": "2b66a6e7a046a2dc57b07cc21019578b47135733",
+    "sha256": "d8433c35c3188111878f2853fd81c30949ea850849fed6b217b44aae27278d9d"
+  },
+  "criterionRequested": {
+    "originalTop1": 12,
+    "originalTotal": 12,
+    "independentTop1Minimum": 7,
+    "independentTotal": 8,
+    "securityDenialPassPercent": 100,
+    "applicableGates": "ADR SR2 P01-P11"
+  },
+  "criterionFrozen": false,
+  "criterionBlocker": "ADR SR2 section 12: Every mandatory case must pass; requested >=7/8 permits a failed case. Carlos must resolve applicability or amend the gate before a final criterion/configuration freeze.",
+  "modelRevisionsFrozen": false,
+  "experimentsExecuted": 0,
+  "inferenceCalls": 0,
+  "modelDownloads": 0
+}
