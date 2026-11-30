@@ -1,0 +1,65 @@
+{
+  "record_type": "ADDITIVE_LOCAL_CONTAINMENT_STATUS",
+  "recorded_date": "2026-11-30",
+  "timezone": "America/Sao_Paulo",
+  "checkpoint": "TA-002a-2 / LX03 B1-B2 canonical catalog verification",
+  "decision": "DEC-TA-002-ROUTE / Carlos revised TA-002a-2 authorization 2026-11-30",
+  "starting_head": "6bfbc570826190d77e38ca705f1fc9c4652f8cb9",
+  "branch": "ta-002a-2-revoke-legacy-rpcs",
+  "predecessor": "docs/trust-assurance/lx03-graph-search-talk-containment-status-v2.json",
+  "slice_status": "LOCAL_CANONICAL_CATALOG_CONTAINMENT_TESTED_CI_GATED",
+  "application_containment": "MERGED_PR_104",
+  "blockers": [
+    {
+      "id": "B1",
+      "status": "CONTAINED",
+      "scope": ["APPLICATION_CALLERS_PR_104", "CANONICAL_DATABASE_EXPOSED_ROLES_LOCAL_CI_GATE"],
+      "disposition": "Legacy vector RPC disconnected in PR #104. Canonical M16 already denies PUBLIC/anon/authenticated; real PG17 calls confirm permission denial. Original service_role execution and NOLOGIN owner preserved."
+    },
+    {
+      "id": "B2",
+      "status": "CONTAINED",
+      "scope": ["APPLICATION_CALLERS_PR_104", "CANONICAL_DATABASE_ABSENCE_LOCAL_CI_GATE"],
+      "disposition": "Legacy coding paths disconnected in PR #104. Zero coding_memory_search overloads after canonical replay; calls fail with undefined_function. Unchanged M16 guard rejects presence in an isolated historical attack catalog."
+    }
+  ],
+  "application_legacy_rpc_call_sites": 0,
+  "database_rpc_retirement": "NO_NEW_CHANGE_CANONICAL_M16_BOUNDARY_VERIFIED",
+  "agent_semantic_search_service_role": "PRESERVED_PER_M16",
+  "coding_memory_search_canonical": "ABSENT_REQUIRED_BY_M16",
+  "canonical_replay": {
+    "migration_count": 112,
+    "postgres_version": "17.11",
+    "pgvector_version": "0.8.7",
+    "local_result": "PASS"
+  },
+  "historical_migration_paths_preserved": 134,
+  "static_regression_guard": "PASS_EXISTING_CLOSED_MIGRATION_ADMISSION",
+  "ci_verification": "PENDING_PR_CHECKS",
+  "ci_gate": ".github/workflows/m16-postgres17-security.yml",
+  "hosted_test_state": "NOT_EVIDENCED",
+  "hosted_verification": "NOT_EVIDENCED_REQUIRES_SEPARATE_READ_ONLY_AUTHORIZATION",
+  "talk_semantic_parity": "NOT_ACHIEVED",
+  "a4_status": "BLOCKED",
+  "ta_002b_status": "NOT_STARTED_SEPARATE_TASK",
+  "lx03_status": "NEEDS_CONTAINMENT_REMAINING_C3_GATES_OPEN",
+  "v1_s1b_status": "OPEN",
+  "ta_002_status": "OPEN",
+  "m17_5_status": "OPEN",
+  "readiness": {
+    "CONTROLLED_DEMO_READINESS": "HOLD",
+    "EXTERNAL_PUBLICATION_READINESS": "HOLD",
+    "TENANT_ASSURANCE_READINESS": "HOLD",
+    "CERTIFICATION_READINESS": "HOLD",
+    "M18": "HOLD"
+  },
+  "database_delta": 0,
+  "migration_delta": 0,
+  "hosted_delta": 0,
+  "evidence": "docs/codex/evidence/2026-11-30-ta-002a-2-legacy-rpc-catalog.md",
+  "limitations": [
+    "Local canonical replay and CI gate do not establish hosted TEST or any noncanonical target state.",
+    "Existing service_role execution of agent_semantic_search is preserved; privileged legacy body safety and full RPC retirement are not claimed.",
+    "Remaining graph/search/answer-authority, LX01/LX06 and C3 gates remain open; semantic parity and A4 are not closed."
+  ]
+}

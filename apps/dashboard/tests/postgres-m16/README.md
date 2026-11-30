@@ -1,5 +1,27 @@
 # M16 credential + eligibility security — disposable PostgreSQL 17
 
+## TA-002a-2 — legacy LX03 RPC catalog regression
+
+`ta-002a-2-legacy-rpc-catalog.test.ts` replays every canonical migration verbatim
+on a pristine cluster with real pgvector, then proves `agent_semantic_search`
+denies anon/authenticated (42501), has no PUBLIC EXECUTE and retains a working
+service_role call. `coding_memory_search` has no overload; calls fail with
+undefined_function (42883). A separate historical cluster re-executes the unchanged
+M16 postflight against injected coding invoker/definer functions. Hostile DDL stays
+outside pristine replay because rolled-back CREATE consumes OIDs used by later
+frozen machine attestations.
+
+`ta-002a-2-legacy-rpc-static.test.ts` reuses immutable migration admission to reject
+appended/backdated recreations or regrants, including dynamic SQL, broad grants,
+defaults and role inheritance. Legitimate future migrations still require explicit
+owner admission. Existing M16 CI discovers both files; no hosted access or migration.
+
+Run just this selection from `apps/dashboard`:
+
+```sh
+node --conditions=react-server --import tsx --test tests/postgres-m16/ta-002a-2-legacy-rpc-*.test.ts
+```
+
 From `apps/dashboard` with Node 24+ and workspace dependencies installed:
 
 ```sh
