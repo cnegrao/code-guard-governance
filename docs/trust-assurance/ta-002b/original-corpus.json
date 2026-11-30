@@ -1,0 +1,50 @@
+[
+  {
+    "question": "Which function checks cached snapshot files against their SHA-256 hashes?",
+    "expected_symbol": "verify_snapshot"
+  },
+  {
+    "question": "Where are repeated JSON object property names rejected?",
+    "expected_symbol": "strict_object"
+  },
+  {
+    "question": "Which method verifies that all model parameters use CUDA floating point precision?",
+    "expected_symbol": "verify_parameters"
+  },
+  {
+    "question": "Where does the service resolve the exact offline model revision from its cache?",
+    "expected_symbol": "resolve_snapshot"
+  },
+  {
+    "question": "Como o serviço exige uma GPU CUDA compatível, sem fallback para CPU?",
+    "expected_symbol": "require_cuda"
+  },
+  {
+    "question": "Where is an incoming request restricted to the question field and its UTF-8 byte bound?",
+    "expected_symbol": "parse_question"
+  },
+  {
+    "question": "Where does the service check the request token and content length before accepting an embedding POST?",
+    "expected_symbol": "do_POST"
+  },
+  {
+    "question": "Where are the local Host and browser Origin request headers checked?",
+    "expected_symbol": "local_headers"
+  },
+  {
+    "question": "Which method serializes a JSON response, disables caching and closes the connection?",
+    "expected_symbol": "respond"
+  },
+  {
+    "question": "Which function validates the required local transport token format?",
+    "expected_symbol": "require_token"
+  },
+  {
+    "question": "Where are UTF-8 bytes decoded as JSON while duplicate properties are rejected?",
+    "expected_symbol": "decode_json"
+  },
+  {
+    "question": "Where does the server handle the health endpoint and unknown GET paths?",
+    "expected_symbol": "do_GET"
+  }
+]

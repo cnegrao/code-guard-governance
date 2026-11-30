@@ -1,0 +1,120 @@
+{
+  "version": "GOVIA_TA002B_PREDECLARED_V1",
+  "frozenAt": "2026-11-30T18:13:55Z",
+  "deadline": "2026-12-02T23:59:59-03:00",
+  "base": "36a6be6b9b740b43f1fe1b612713db4705b6c438",
+  "criterion": {
+    "original_top1": 12,
+    "independent_top1": 8,
+    "security_denial_percent": 100,
+    "resolution": "Carlos option 1; no failed mandatory case waived"
+  },
+  "candidate_order": [
+    "bge",
+    "e5",
+    "hybrid"
+  ],
+  "max_runs_per_candidate": 1,
+  "models": {
+    "bge": {
+      "id": "BAAI/bge-m3",
+      "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+      "weight": "pytorch_model.bin",
+      "weight_hash": "b5e0ce3470abf5ef3831aa1bd5553b486803e83251590ab7ff35a117cf6aad38",
+      "pooling": "cls",
+      "query_prefix": "",
+      "document_prefix": ""
+    },
+    "e5": {
+      "id": "intfloat/multilingual-e5-large",
+      "revision": "3d7cfbdacd47fdda877c5cd8a79fbcc4f2a574f3",
+      "weight": "model.safetensors",
+      "weight_hash": "020afdebf2762b29fcaf286629a96c3b3b65af241f6a08226b1cfee60a21def6",
+      "pooling": "mean",
+      "query_prefix": "query: ",
+      "document_prefix": "passage: "
+    }
+  },
+  "spaces": {
+    "bge": {
+      "projection_schema_version": "GOVIA_TA002B_EXACT_V3_TEXT_512_V1_BGE",
+      "provider_id": "LOCAL_GPU_TRANSFORMERS_TA002B",
+      "model_id": "BAAI/bge-m3",
+      "model_version": "5617a9f61b028005a4858fdac845db406aefb181",
+      "dimension": 1024
+    },
+    "e5": {
+      "projection_schema_version": "GOVIA_TA002B_EXACT_V3_TEXT_512_V1_E5",
+      "provider_id": "LOCAL_GPU_TRANSFORMERS_TA002B",
+      "model_id": "intfloat/multilingual-e5-large",
+      "model_version": "3d7cfbdacd47fdda877c5cd8a79fbcc4f2a574f3",
+      "dimension": 1024
+    }
+  },
+  "files": {
+    "services/semantic-gpu/a4_multilingual.py": "894e448533e82559c14ff994c19b03d1da45ce34d2f1b6da0f6168bb94ebf93d",
+    "services/semantic-gpu/qualify_a4_multilingual.py": "878af6568d622ce75cbcc3809caaf63e138541e0a083d82d86bc9d44046356c8",
+    "services/semantic-gpu/acquire_a4_models.cjs": "2e71b72269f6b92ae86b97338266f243f4ccf83b672dd3e45990a8926aa5aed3",
+    "services/semantic-gpu/inspect_a4_model_metadata.cjs": "071155d3df6335e89bd54f7115128f87e7377aa13f844acb2820d7ecacd8204f",
+    "services/semantic-gpu/test_a4_multilingual.py": "5a37bbdacf65fa49268ec51143947915f4427d75ec818ce4386d311cb68c8d0e",
+    "services/semantic-gpu/app.py": "d8433c35c3188111878f2853fd81c30949ea850849fed6b217b44aae27278d9d",
+    "services/semantic-gpu/runtime-manifest.json": "22795e966c31cebf578b471cc23044ef81baa52f5340befa76750319ae242824",
+    "docs/trust-assurance/ta-002b/original-corpus.json": "0aac47ee823574d19475f89795407989976033b1ae7845736b4271e59e4cc09c",
+    "docs/trust-assurance/ta-002b/independent-corpus.json": "4188ead79f32e46c801a69d2869bfe8172816af0fbf33148b0baa234f7534c7d",
+    "docs/trust-assurance/ta-002b/documents.json": "b8c84a69f29d5b81eb94eba7f075701ecc2415952982ca5537b4db41468300f1",
+    "apps/dashboard/repositories/talk.ts": "4bd6c56cbb2b6984077061d14c1fa26a8786497ab253c0a3ef14cfb71846a111",
+    "apps/dashboard/tests/ta-002a-lx03-containment.test.ts": "ab80d6ca09c49c431467e9b3aff355aa6925441091593dc8a389ce870136b609",
+    "apps/dashboard/tests/verified-governance-principal.test.ts": "8a00c0a515cb5195ae92d2d86a53b27f3f8fe3231aa47a858f7565919b9d4eb3",
+    "apps/dashboard/tests/postgres-m16/sr2-a2-technical-retrieval.test.ts": "4a50eba169efe67747f5a2e7b4a605cb5590378918550b4a96efdcfcccf1690e"
+  },
+  "acquisition_manifests": {
+    "bge": "82c793ea5c70e9f5316ab87454c153302d1b7f3bb88e7147835903715e1b27c6",
+    "e5": "4f9d88876ff3fdff5541f49beba42f226cf1439f6b09d4288fcfa387a82e7217"
+  },
+  "recipes": {
+    "documents": "Exact historical V3 41+28 chunks; no resegmentation, rewriting or truncation",
+    "query": "Exact questions; BGE no prefix; E5 query: / passage: only",
+    "pooling": "BGE CLS; E5 masked mean; normalized float32; cosine descending",
+    "dedup": "Best chunk cosine per function; chunk_id bytewise ties, as historical V3",
+    "lexical": "Offline same-domain fixture adapter of existing lexicalAgentLookup token/OR-substring/identity-order/limit5 policy on admitted symbol identifiers; no DB call, no BM25",
+    "hybrid_selection": "Most total TOP1 correct across both pools; tie original correct, then BGE. No candidate excluded or case hidden.",
+    "rrf": "Equal weights, k=60, function ranks only within the same pool; dense order then symbol ties; reuse dense run ranks, no new inference",
+    "threshold": null,
+    "reranker": false
+  },
+  "resource_bounds": {
+    "device": "cuda:0",
+    "precision": "FP32",
+    "batch_size": 1,
+    "max_input_tokens": 512,
+    "max_document_bytes": 1024,
+    "max_question_bytes": 8192,
+    "max_allocated_cuda_bytes": 4294967296,
+    "max_encode_ms": 5000
+  },
+  "security": [
+    "foreign tenant",
+    "tampered revision/locator/text",
+    "source absent from admitted manifest",
+    "all five space fields",
+    "invalid/nonfinite/zero vectors",
+    "oversized input",
+    "zero network attempts",
+    "no public vectors/scores",
+    "existing signed-session forged/revoked and SQL admission tests (separate integration evidence)"
+  ],
+  "gates": {
+    "P01": "A5 integration out of this provider-only slice; no parity PASS",
+    "P02": "Both frozen technical discovery corpora",
+    "P03": "Immutable parsed symbol/chunk locators and protected explanatory text",
+    "P04": "Pinned revision/blob and tamper denial",
+    "P05": "Safe projections only; Talk composition/citations remain A5 pending",
+    "P06": "Operational population/system integration out of this slice; no parity PASS",
+    "P07": "Exact admitted chunk metadata and immutable source hashes",
+    "P08": "Fixture tenant denial plus unchanged actual principal/SQL guards tested separately; provider grants no authority",
+    "P09": "Artifact/recipe/space/vector/content/token/resource bounds; unchanged historical redaction",
+    "P10": "Closed unavailable/errors; no zero embeddings or fallback",
+    "P11": "No composer/tool/authority code; rank-only result reports and no network; A5 hostile composer remains pending"
+  },
+  "scope": "Local A4 qualification only; no population, Talk wiring, hosted, migrations, cutover, production or Voyage"
+}
