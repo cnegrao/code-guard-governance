@@ -1,0 +1,351 @@
+{
+  "bge": {
+    "model_id": "BAAI/bge-m3",
+    "model_version": "5617a9f61b028005a4858fdac845db406aefb181",
+    "dimension": 1024,
+    "license": "MIT",
+    "artifacts": [
+      {
+        "name": "README.md",
+        "bytes": 15822,
+        "sha256": "0b81ccf9134e5874d620a86e6905062ea999e779c34eb1a7e65eaeb7fe00e450",
+        "gitBlob": "e5a320176edd6ee1cfb256e68ee5ac0004de9447",
+        "expectedLfsSHA256": null
+      },
+      {
+        "name": "config.json",
+        "bytes": 687,
+        "sha256": "26159e7ad065073448460117eb24b7a4572f6f4e78eadff65dc0a11c052449fa",
+        "gitBlob": "e6eda1c72da8f9dc30fdd9b69c73d35af3b7a7ad",
+        "expectedLfsSHA256": null
+      },
+      {
+        "name": "modules.json",
+        "bytes": 349,
+        "sha256": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf",
+        "gitBlob": "952a9b81c0bfd99800fabf352f69c7ccd46c5e43",
+        "expectedLfsSHA256": null
+      },
+      {
+        "name": "sentence_bert_config.json",
+        "bytes": 54,
+        "sha256": "eb9b44b13c0f52a3b3685c3b1cbdea1ba8b04bea123b98f61610048940776eb1",
+        "gitBlob": "0140ba1eac83a3c9b857d64baba91969d988624b",
+        "expectedLfsSHA256": null
+      },
+      {
+        "name": "tokenizer_config.json",
+        "bytes": 444,
+        "sha256": "a62b2b6784f990259fddef5f16388693a8043be4f69179e6a5257eeb3f9abac4",
+        "gitBlob": "dc69ac559dcba2694012009aaa108c614541789a",
+        "expectedLfsSHA256": null
+      },
+      {
+        "name": "special_tokens_map.json",
+        "bytes": 964,
+        "sha256": "8c785abebea9ae3257b61681b4e6fd8365ceafde980c21970d001e834cf10835",
+        "gitBlob": "b1879d702821e753ffe4245048eee415d54a9385",
+        "expectedLfsSHA256": null
+      },
+      {
+        "name": "1_Pooling/config.json",
+        "bytes": 191,
+        "sha256": "e54c164a07274f2eb45bb724f54a79d1efcc90c41573887cd9a29aeee0597352",
+        "gitBlob": "9bd85925f325e25246d94c4918dc02ab98f2a1b7",
+        "expectedLfsSHA256": null
+      },
+      {
+        "name": "tokenizer.json",
+        "bytes": 17098108,
+        "sha256": "21106b6d7dab2952c1d496fb21d5dc9db75c28ed361a05f5020bbba27810dd08",
+        "gitBlob": "c8fd8778874b9aa8bdafaa3bbd760f236d237dd6",
+        "expectedLfsSHA256": "21106b6d7dab2952c1d496fb21d5dc9db75c28ed361a05f5020bbba27810dd08"
+      },
+      {
+        "name": "sentencepiece.bpe.model",
+        "bytes": 5069051,
+        "sha256": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+        "gitBlob": "7a3f40a75f870bc1f21700cd414dc2acc431583c",
+        "expectedLfsSHA256": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"
+      },
+      {
+        "name": "config_sentence_transformers.json",
+        "bytes": 123,
+        "sha256": "1eef72430e7194a1e59680e635aed81ffa083f05668dbc5bb1c56c04c0999c38",
+        "gitBlob": "1fba91c78a6c8e17227058ab6d4d3acb5d8630a9",
+        "expectedLfsSHA256": null
+      },
+      {
+        "name": "pytorch_model.bin",
+        "bytes": 2271145830,
+        "sha256": "b5e0ce3470abf5ef3831aa1bd5553b486803e83251590ab7ff35a117cf6aad38",
+        "gitBlob": "88e71f33b1af45aa960f3fbf6883edc6f014452a",
+        "expectedLfsSHA256": "b5e0ce3470abf5ef3831aa1bd5553b486803e83251590ab7ff35a117cf6aad38"
+      }
+    ],
+    "config": {
+      "_name_or_path": "",
+      "architectures": [
+        "XLMRobertaModel"
+      ],
+      "attention_probs_dropout_prob": 0.1,
+      "bos_token_id": 0,
+      "classifier_dropout": null,
+      "eos_token_id": 2,
+      "hidden_act": "gelu",
+      "hidden_dropout_prob": 0.1,
+      "hidden_size": 1024,
+      "initializer_range": 0.02,
+      "intermediate_size": 4096,
+      "layer_norm_eps": 0.00001,
+      "max_position_embeddings": 8194,
+      "model_type": "xlm-roberta",
+      "num_attention_heads": 16,
+      "num_hidden_layers": 24,
+      "output_past": true,
+      "pad_token_id": 1,
+      "position_embedding_type": "absolute",
+      "torch_dtype": "float32",
+      "transformers_version": "4.33.0",
+      "type_vocab_size": 1,
+      "use_cache": true,
+      "vocab_size": 250002
+    },
+    "pooling": {
+      "word_embedding_dimension": 1024,
+      "pooling_mode_cls_token": true,
+      "pooling_mode_mean_tokens": false,
+      "pooling_mode_max_tokens": false,
+      "pooling_mode_mean_sqrt_len_tokens": false
+    },
+    "sentenceConfig": {
+      "max_seq_length": 8192,
+      "do_lower_case": false
+    },
+    "redirects": [
+      {
+        "fromHost": "huggingface.co",
+        "toHost": "huggingface.co"
+      },
+      {
+        "fromHost": "huggingface.co",
+        "toHost": "huggingface.co"
+      },
+      {
+        "fromHost": "huggingface.co",
+        "toHost": "huggingface.co"
+      },
+      {
+        "fromHost": "huggingface.co",
+        "toHost": "huggingface.co"
+      },
+      {
+        "fromHost": "huggingface.co",
+        "toHost": "huggingface.co"
+      },
+      {
+        "fromHost": "huggingface.co",
+        "toHost": "huggingface.co"
+      },
+      {
+        "fromHost": "huggingface.co",
+        "toHost": "huggingface.co"
+      },
+      {
+        "fromHost": "huggingface.co",
+        "toHost": "us.aws.cdn.hf.co"
+      },
+      {
+        "fromHost": "huggingface.co",
+        "toHost": "us.aws.cdn.hf.co"
+      },
+      {
+        "fromHost": "huggingface.co",
+        "toHost": "huggingface.co"
+      },
+      {
+        "fromHost": "huggingface.co",
+        "toHost": "us.aws.cdn.hf.co"
+      }
+    ],
+    "acquiredAt": "2026-11-30T18:07:46.466Z",
+    "egress": "PUBLIC_ARTIFACT_GET_ONLY_NO_AUTH_NO_CORPUS",
+    "excluded": [
+      "remote code",
+      "colbert_linear.pt",
+      "sparse_linear.pt",
+      "onnx",
+      "openvino",
+      "alternative weights"
+    ]
+  },
+  "e5": {
+    "model_id": "intfloat/multilingual-e5-large",
+    "model_version": "3d7cfbdacd47fdda877c5cd8a79fbcc4f2a574f3",
+    "dimension": 1024,
+    "license": "MIT",
+    "artifacts": [
+      {
+        "name": "README.md",
+        "bytes": 160024,
+        "sha256": "7d7af14813a22388e183b0ac3276e13887c7eb644d0a13af7c6252217066e43f",
+        "gitBlob": "c0b23a5bdab73fb2c6ee05d6f767f26a6039343b",
+        "expectedLfsSHA256": null
+      },
+      {
+        "name": "config.json",
+        "bytes": 690,
+        "sha256": "e42d98d0c211928d788467aa951000391017f647c76ca8ce2ef6dd8d0c9ce5ca",
+        "gitBlob": "fc68c8c9ccbe4af4c95b6c9f8d4a3b8d6c790768",
+        "expectedLfsSHA256": null
+      },
+      {
+        "name": "modules.json",
+        "bytes": 387,
+        "sha256": "c6e29747481e8b5dd2b58401966aeac910de39092f90cda9a704b1545f902b04",
+        "gitBlob": "ac2039abdf6ff023b27c919bb9675cfe378cb10f",
+        "expectedLfsSHA256": null
+      },
+      {
+        "name": "sentence_bert_config.json",
+        "bytes": 57,
+        "sha256": "948201d8329907aae938fa62f9ceeed53f5694dacc2b87b9f3b78b37ee986529",
+        "gitBlob": "4eca68d85ecd3034cf4174d8a4033a75344ea62d",
+        "expectedLfsSHA256": null
+      },
+      {
+        "name": "tokenizer_config.json",
+        "bytes": 418,
+        "sha256": "efb5c0d09722e5fe59a462cd2a9976ee216d55b037597d997cd3fe833216da15",
+        "gitBlob": "6de1940d16d38be9877bf7cc228c9377841b311f",
+        "expectedLfsSHA256": null
+      },
+      {
+        "name": "special_tokens_map.json",
+        "bytes": 280,
+        "sha256": "06e405a36dfe4b9604f484f6a1e619af1a7f7d09e34a8555eb0b77b66318067f",
+        "gitBlob": "d5698132694f4f1bcff08fa7d937b1701812598e",
+        "expectedLfsSHA256": null
+      },
+      {
+        "name": "1_Pooling/config.json",
+        "bytes": 201,
+        "sha256": "56c469dba9e31869bb7dfceb9b3d76ac06549d1ba869509d8eb4e8aeb31d62d1",
+        "gitBlob": "63d473457c905564c8f818cff50a22e144b45f7b",
+        "expectedLfsSHA256": null
+      },
+      {
+        "name": "tokenizer.json",
+        "bytes": 17082660,
+        "sha256": "62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626",
+        "gitBlob": "b77624b6c85b399b6d11c581617e579ce832af28",
+        "expectedLfsSHA256": "62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626"
+      },
+      {
+        "name": "sentencepiece.bpe.model",
+        "bytes": 5069051,
+        "sha256": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+        "gitBlob": "7a3f40a75f870bc1f21700cd414dc2acc431583c",
+        "expectedLfsSHA256": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"
+      },
+      {
+        "name": "model.safetensors",
+        "bytes": 2239611368,
+        "sha256": "020afdebf2762b29fcaf286629a96c3b3b65af241f6a08226b1cfee60a21def6",
+        "gitBlob": "373a5462dc5e7851a014ec3159956d8449535b64",
+        "expectedLfsSHA256": "020afdebf2762b29fcaf286629a96c3b3b65af241f6a08226b1cfee60a21def6"
+      }
+    ],
+    "config": {
+      "_name_or_path": "tmp/",
+      "architectures": [
+        "XLMRobertaModel"
+      ],
+      "attention_probs_dropout_prob": 0.1,
+      "bos_token_id": 0,
+      "classifier_dropout": null,
+      "eos_token_id": 2,
+      "hidden_act": "gelu",
+      "hidden_dropout_prob": 0.1,
+      "hidden_size": 1024,
+      "initializer_range": 0.02,
+      "intermediate_size": 4096,
+      "layer_norm_eps": 0.00001,
+      "max_position_embeddings": 514,
+      "model_type": "xlm-roberta",
+      "num_attention_heads": 16,
+      "num_hidden_layers": 24,
+      "output_past": true,
+      "pad_token_id": 1,
+      "position_embedding_type": "absolute",
+      "torch_dtype": "float32",
+      "transformers_version": "4.29.0",
+      "type_vocab_size": 1,
+      "use_cache": true,
+      "vocab_size": 250002
+    },
+    "pooling": {
+      "word_embedding_dimension": 1024,
+      "pooling_mode_cls_token": false,
+      "pooling_mode_mean_tokens": true,
+      "pooling_mode_max_tokens": false,
+      "pooling_mode_mean_sqrt_len_tokens": false
+    },
+    "sentenceConfig": {
+      "max_seq_length": 512,
+      "do_lower_case": false
+    },
+    "redirects": [
+      {
+        "fromHost": "huggingface.co",
+        "toHost": "huggingface.co"
+      },
+      {
+        "fromHost": "huggingface.co",
+        "toHost": "huggingface.co"
+      },
+      {
+        "fromHost": "huggingface.co",
+        "toHost": "huggingface.co"
+      },
+      {
+        "fromHost": "huggingface.co",
+        "toHost": "huggingface.co"
+      },
+      {
+        "fromHost": "huggingface.co",
+        "toHost": "huggingface.co"
+      },
+      {
+        "fromHost": "huggingface.co",
+        "toHost": "huggingface.co"
+      },
+      {
+        "fromHost": "huggingface.co",
+        "toHost": "huggingface.co"
+      },
+      {
+        "fromHost": "huggingface.co",
+        "toHost": "us.aws.cdn.hf.co"
+      },
+      {
+        "fromHost": "huggingface.co",
+        "toHost": "us.aws.cdn.hf.co"
+      },
+      {
+        "fromHost": "huggingface.co",
+        "toHost": "us.aws.cdn.hf.co"
+      }
+    ],
+    "acquiredAt": "2026-11-30T18:08:19.465Z",
+    "egress": "PUBLIC_ARTIFACT_GET_ONLY_NO_AUTH_NO_CORPUS",
+    "excluded": [
+      "remote code",
+      "colbert_linear.pt",
+      "sparse_linear.pt",
+      "onnx",
+      "openvino",
+      "alternative weights"
+    ]
+  }
+}
