@@ -1,0 +1,18 @@
+{
+  "base": "fb35033ed5b8e4ba8ab0e80a41ce84d76d28f26b",
+  "normalization": "UTF-8 LF",
+  "files": {
+    "apps/dashboard/lib/legacy-subject.ts": "125bf2afc59ba87fb9029e17c7168759f9ce8ba29e3fd30a3bc7eed1501affdb",
+    "apps/dashboard/lib/legacy-control-dto.ts": "e827c14bca664df7d03d11b8476463538f6f0317d15bc4643355789d85de838b",
+    "apps/dashboard/repositories/agents.ts": "67935878ca749f923b9f644416fc07940ccad53fb476e678de8f774034e2d0f8",
+    "apps/dashboard/repositories/systems.ts": "91f9cd632c6c9a4219480df09d51a9588a111c819e8437029dca668f13e2e3b0",
+    "apps/dashboard/repositories/search.ts": "aed37e1770948679a9446363173c974bb2c9e163a29333b76951eb8bc5d8f4bd",
+    "apps/dashboard/repositories/talk.ts": "86b10f639541a1cdc263938ed2c60eddfdd9551624eb71a81dbc99a51766f599",
+    "apps/dashboard/services/agents.ts": "6d10f121f2528c90450f7a533a216ea5249a21b97cefda5590c4123834efce60",
+    "apps/dashboard/services/systems.ts": "51e93ebee66623f921e1e01cf7eb98e855086b65b874e7357f41472a2a3ffbdf",
+    "apps/dashboard/services/knowledge-graph.ts": "19fdd6e0c1e9a5e47c68ea9ff30554797d3d96403794368e1d78ba420650687c",
+    "apps/dashboard/services/talk.ts": "02e3ed0e766dede3671fde56834f38e29de908507c1e50812a46127736377d45",
+    "apps/dashboard/tests/ta-002-c1-lx01.test.ts": "e94db55dd833995dc0cc962acf05ed138ecb6ac0e403fd0f0b5973a1426699fd",
+    "apps/dashboard/tests/ta-002-c1-static.test.ts": "c31837f582e69546b16aacb186aef6e1f672725d5a581c5d625688d675b26775"
+  }
+}

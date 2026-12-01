@@ -1,10 +1,11 @@
 import { db } from "@/lib/db";
+import { legacySubject, type LegacySubjectBoundary } from "@/lib/legacy-subject";
 import type { AgentRecord, AgentFilters, ComplianceFlags, ControlState } from "@/types/agents";
 
 export async function getAgents(
   orgId: string,
   filters?: AgentFilters
-): Promise<{ agents: AgentRecord[]; total: number }> {
+): Promise<{ agents: (AgentRecord & LegacySubjectBoundary)[]; total: number; count_population: "LEGACY_INVENTORY" }> {
   const page = filters?.page ?? 1;
   const limit = filters?.limit ?? 20;
   const offset = (page - 1) * limit;
@@ -23,13 +24,13 @@ export async function getAgents(
     .order("created_at", { ascending: false })
     .range(offset, offset + limit - 1);
 
-  return { agents: (data as AgentRecord[]) ?? [], total: count ?? 0 };
+  return { agents: ((data as AgentRecord[]) ?? []).map(legacySubject), total: count ?? 0, count_population: "LEGACY_INVENTORY" };
 }
 
 export async function getAgentById(
   orgId: string,
   agentId: string
-): Promise<AgentRecord | null> {
+): Promise<(AgentRecord & LegacySubjectBoundary) | null> {
   const { data } = await db.write
     .from("agents")
     .select("*")
@@ -37,7 +38,7 @@ export async function getAgentById(
     .eq("agent_id", agentId)
     .throwOnError().maybeSingle();
 
-  return (data as AgentRecord) ?? null;
+  return data ? legacySubject(data as AgentRecord) : null;
 }
 
 export async function getAgentWithOwner(
@@ -94,7 +95,7 @@ export async function createAgent(
     .single();
 
   if (error) throw new Error(`Failed to create agent: ${error.message}`);
-  return data as AgentRecord;
+  return legacySubject(data as AgentRecord);
 }
 
 export async function updateAgent(
@@ -111,7 +112,7 @@ export async function updateAgent(
     .single();
 
   if (error) throw new Error(`Failed to update agent: ${error.message}`);
-  return data as AgentRecord;
+  return legacySubject(data as AgentRecord);
 }
 
 /** Resolve a recorded legacy state; a false/missing flag is not a recorded failure. */

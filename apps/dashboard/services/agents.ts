@@ -11,9 +11,9 @@ import { assertTransition } from "@/lib/lifecycle";
 export async function listAgents(
   orgId: string,
   filters?: AgentFilters
-): Promise<{ agents: AgentDetailAgent[]; total: number }> {
+): Promise<{ agents: AgentDetailAgent[]; total: number; count_population: "LEGACY_INVENTORY" }> {
   const result = await agentRepo.getAgents(orgId, filters);
-  return { agents: result.agents.map(projectAgentDetail), total: result.total };
+  return { ...result, agents: result.agents.map(projectAgentDetail) };
 }
 
 export async function getAgent(

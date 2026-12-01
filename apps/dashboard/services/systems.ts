@@ -9,9 +9,9 @@ import { db } from "@/lib/db";
 export async function listSystems(
   orgId: string,
   filters?: SystemFilters
-): Promise<{ systems: AISystem[]; total: number }> {
+): Promise<{ systems: AISystem[]; total: number; count_population: "LEGACY_INVENTORY" }> {
   const result = await systemRepo.getSystems(orgId, filters);
-  return { systems: result.systems.map(projectSystem), total: result.total };
+  return { ...result, systems: result.systems.map(projectSystem) };
 }
 
 export async function getSystem(

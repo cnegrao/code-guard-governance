@@ -1,0 +1,195 @@
+c2f395f7-1a47-4adb-b96e-7c901627470b-0.log
+(node:4020) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4020) DeprecationWarning: mock.module(): options.namedExports is deprecated. Use options.exports instead.
+✔ LX01: public agent/system DTOs cannot present a legacy identity as canonical (196.2776ms)
+✔ LX01: list/detail repository reads label inventory and preserve tenant, IDs and storage (1.3396ms)
+✔ LX01: search by name remains legacy text lookup, with no canonical resolution (0.7749ms)
+✔ LX01: graph labels nodes/edges/count population as legacy; no canonical population inferred (1.4707ms)
+✔ LX01: Talk overview never calls legacy counts a governed estate (1.8343ms)
+✔ LX01: Talk agent/system context and direct text lookup carry the identity boundary (0.9767ms)
+✔ LX01: same-name legacy inventory does not contribute to existing canonical counts (2.2854ms)
+✔ LX01: denied reads fail rather than inventing an empty canonical population (0.6291ms)
+✔ LX01: Talk model output cannot promote same-name legacy inventory to canonical subjects (1.3209ms)
+✔ LX01 static: transitive legacy readers cannot acquire canonical data or introduce a name bridge (59.9747ms)
+✔ LX01 static guard rejects representative name joins, aliases, nested selects and dynamic bridges (0.8103ms)
+✔ LX01 static: canonical Executive acquisition retains its canonical-only RPC and no legacy import/fallback (2.1897ms)
+✔ LX07 auxiliary: list every direct/aliased/namespace projection caller and report residuals without repair (481.8775ms)
+ℹ LX07_PROJECTION_CALLERS=[{"file":"apps/dashboard/lib/agent-detail-dto.ts","line":9,"projection":"projectAgentOversight","disposition":"#85"},{"file":"apps/dashboard/repositories/talk.ts","line":15,"projection":"projectAgentDetail","disposition":"#87"},{"file":"apps/dashboard/services/agents.ts","line":16,"projection":"projectAgentDetail","disposition":"#85/#86"},{"file":"apps/dashboard/services/agents.ts","line":26,"projection":"projectAgentDetail","disposition":"#85/#86"},{"file":"apps/dashboard/services/agents.ts","line":49,"projection":"projectAgentDetail","disposition":"#85/#86"},{"file":"apps/dashboard/services/agents.ts","line":85,"projection":"projectAgentDetail","disposition":"#85/#86"},{"file":"apps/dashboard/services/knowledge-graph.ts","line":359,"projection":"projectAgentOversight","disposition":"#87"},{"file":"apps/dashboard/services/reports.ts","line":74,"projection":"oversightNotice","disposition":"#84"},{"file":"apps/dashboard/services/reports.ts","line":192,"projection":"oversightNotice","disposition":"#84"},{"file":"apps/dashboard/services/reports.ts","line":271,"projection":"oversightNotice","disposition":"#84"},{"file":"packages/scanner/src/codeguard/classifier.ts","line":42,"projection":"projectCodeguardOversight","disposition":"#84"},{"file":"packages/scanner/src/core/classifier.ts","line":72,"projection":"projectScannerOversight","disposition":"#84"},{"file":"packages/scanner/src/unified.ts","line":212,"projection":"projectScannerOversight","disposition":"#84"}]
+ℹ LX07_RESIDUAL_CALLERS=[]
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1900.6819
+c2f395f7-1a47-4adb-b96e-7c901627470b-1.log
+(node:39736) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:39736) DeprecationWarning: mock.module(): options.namedExports is deprecated. Use options.exports instead.
+✔ Knowledge Graph / estate API projects every historical label, manual flag and nested payload without mutating storage (133.9779ms)
+✔ Knowledge Graph contains historical supervision relationships and failed manual control metadata (1.4107ms)
+✔ F1 recorded control states take precedence consistently in agent/system nodes, derived edges and Talk payloads (20.9222ms)
+✔ derived graph evidence text and Talk evidence responses cannot repeat a historical oversight claim as proof (1.1504ms)
+✔ Talk high-risk and autonomous answers, citations and supporting data never promote L1-L4 or governed flags (7.5547ms)
+✔ Talk routes supervision questions deterministically including mixed high-risk questions and Portuguese (1.3846ms)
+✔ Talk indirect Discovery payloads and compliance-gap flags do not expose nested historical supervision (1.0045ms)
+✔ Talk fallback context and supporting data preserve the exact recorded level and verified organisation (1.9577ms)
+✔ Talk semantic and coding-memory context cannot upgrade supervision; model claims are contained on output (1.4703ms)
+✔ model paraphrases and Portuguese supervision claims are bounded while unrelated model answers remain compatible (1.9873ms)
+✔ empty, denied and unauthenticated reads never manufacture positive supervision or query another tenant (0.7418ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 906.5277
+c2f395f7-1a47-4adb-b96e-7c901627470b-2.log
+(node:20244) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20244) DeprecationWarning: mock.module(): options.namedExports is deprecated. Use options.exports instead.
+✔ GET contains all historical variants and favourable/injected evidence, without changing history (4.8691ms)
+✔ GET preserves pagination/count/filters, empty results and verified tenant scope for same-name agents (1.0564ms)
+✔ POST preserves each explicitly selected legacy level in storage but responds UNKNOWN with exact provenance (3.6067ms)
+✔ POST cannot rely on database defaults: absent, empty, unknown and invalid levels fail before persistence (2.0771ms)
+✔ authentication, owner admission and read/write failures remain fail closed (1.2252ms)
+✔ service and hook contracts expose only UNKNOWN effective oversight (0.1169ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1332.1359
+c2f395f7-1a47-4adb-b96e-7c901627470b-3.log
+(node:37352) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:37352) DeprecationWarning: mock.module(): options.namedExports is deprecated. Use options.exports instead.
+✔ DTO rejects injected evidence and isolates repeated projections without mutating history (2.0092ms)
+✔ GET preserves L1-L4/missing/unknown history but favourable manual flags and payloads never prove supervision (7.3602ms)
+✔ verified organisation and exact agent identity survive same-name tenants and spoofed request scope (0.6691ms)
+✔ unauthenticated requests make no queries; missing and denied reads never fabricate detail (0.6342ms)
+✔ PUT response also contains effective UNKNOWN while preserving the recorded label and unrelated history (1.7297ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1293.3832
+c2f395f7-1a47-4adb-b96e-7c901627470b-4.log
+(node:31172) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:31172) DeprecationWarning: mock.module(): options.namedExports is deprecated. Use options.exports instead.
+✔ forged principal: invalid signature denies before reads, RPC or embedding (102.2753ms)
+✔ revoked principal: persisted gate denies before enrichment, RPC fallback or embedding (3.5349ms)
+✔ cross tenant: request principal overrides and foreign embedding/source cannot enter context (3.3853ms)
+✔ unadmitted source: legacy snippets/code never enter prompt; unavailable is explicit (1.6069ms)
+✔ failure: denied lexical source is unavailable, without legacy/provider fallback or false no-match (1.5524ms)
+✔ valid empty lexical selection differs from unavailable coding memory (1.5635ms)
+✔ lexical filter metacharacters never become caller-supplied PostgREST expressions (1.5937ms)
+✔ memory API search and adjacent repo path cannot bypass admission or disguise unavailability as empty (1.951ms)
+✔ static: application code cannot name either legacy RPC or fetch vectors as fallback (22.2222ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1196.7158
+c2f395f7-1a47-4adb-b96e-7c901627470b-5.log
+✔ one POST binds all five verified principal fields, including empty estates; no independent privileged reads (5.6354ms)
+✔ the complete model remains withheld while transaction completion is pending (9.2643ms)
+✔ explicit GV001 refusal aborts instead of returning UNKNOWN or counts (2.3382ms)
+✔ explicit GV002 refusal aborts instead of returning UNKNOWN or counts (3.6919ms)
+✔ explicit GV003 refusal aborts instead of returning UNKNOWN or counts (0.8448ms)
+✔ explicit GV004 refusal aborts instead of returning UNKNOWN or counts (0.5168ms)
+✔ explicit GV005 refusal aborts instead of returning UNKNOWN or counts (0.4555ms)
+✔ explicit GV010 refusal aborts instead of returning UNKNOWN or counts (0.35ms)
+✔ explicit 42501 refusal aborts instead of returning UNKNOWN or counts (0.4021ms)
+✔ explicit 28000 refusal aborts instead of returning UNKNOWN or counts (0.4985ms)
+✔ explicit 28P01 refusal aborts instead of returning UNKNOWN or counts (0.3386ms)
+✔ explicit PGRST301 refusal aborts instead of returning UNKNOWN or counts (0.3153ms)
+✔ HTTP 401 with no SQLSTATE is explicit refusal (0.2732ms)
+✔ HTTP 403 with no SQLSTATE is explicit refusal (0.2865ms)
+✔ 55P03 transaction failure discards all data (0.4278ms)
+✔ 40001 transaction failure discards all data (0.2678ms)
+✔ 40P01 transaction failure discards all data (0.1883ms)
+✔ 57014 transaction failure discards all data (0.1854ms)
+✔ 08006 transaction failure discards all data (0.2173ms)
+✔ XX000 transaction failure discards all data (0.193ms)
+✔ successful empty projections retain business UNKNOWN, while Agent counts are known (0.9248ms)
+✔ page membership uses byte ordering, clamps in transaction, and validates the exact returned page (0.7577ms)
+✔ invalid page 0 defaults before the RPC (0.3564ms)
+✔ invalid page -1 defaults before the RPC (0.4536ms)
+✔ invalid page 1.5 defaults before the RPC (0.265ms)
+✔ invalid page 1;select defaults before the RPC (0.2638ms)
+✔ invalid page 10000000 defaults before the RPC (0.3035ms)
+✔ invalid page 2 defaults before the RPC (0.2873ms)
+✔ invalid page undefined defaults before the RPC (0.3074ms)
+✔ tenant contract violation rejects the whole model (0.3604ms)
+✔ rowTenant contract violation rejects the whole model (0.2744ms)
+✔ duplicate contract violation rejects the whole model (0.2643ms)
+✔ kind contract violation rejects the whole model (0.2548ms)
+✔ missing contract violation rejects the whole model (0.2913ms)
+✔ foreignSubject contract violation rejects the whole model (0.2425ms)
+✔ page contract violation rejects the whole model (0.225ms)
+✔ pageSize contract violation rejects the whole model (0.4522ms)
+✔ facts contract violation rejects the whole model (0.4658ms)
+✔ risks contract violation rejects the whole model (0.3322ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 39
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1125.1927
+c2f395f7-1a47-4adb-b96e-7c901627470b-6.log
+✔ counts canonical identities without collapsing versions; missing ratings never become zero (1.7493ms)
+✔ empty, unavailable, failed and successful unknown reads remain distinct (0.2571ms)
+✔ assessment never transfers to a successor applicability state or another target/control version (0.3759ms)
+✔ explicit negative applicability stays separate; duplicate assessments fail closed (0.1725ms)
+✔ evidence references do not establish availability or sufficiency; support absent is NOT EVIDENCED (0.1335ms)
+✔ priority uses only recorded bands; closed risks and foreign targets cannot create attention (0.2349ms)
+✔ F1: page-local observations carry their exact page scope; Agent 13 facts surface only on page 2 (7.3011ms)
+✔ F2: UNKNOWN assessments and SUPPORT_NONE become explicit gaps, never failures or severities (0.7308ms)
+✔ F2: an empty governed result stays distinct from an unavailable read (0.3601ms)
+✔ F3: ordering uses the current residual where recorded, else inherent; acceptance stays distinct (0.407ms)
+✔ F4: current risk counts exclude CLOSED states, which are counted separately and raise no attention (0.1665ms)
+✔ R-03: only open states are current risk coverage; CLOSED-only history stays UNKNOWN and is never modified (0.899ms)
+✔ R-04: attention coverage separates no governed information, partial coverage and an evaluated page (0.8593ms)
+✔ F8: duplicate canonical identities never double count, repeat rows, repeat risks or collide React keys (0.2505ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 820.1
+c2f395f7-1a47-4adb-b96e-7c901627470b-7.log
+(node:20060) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20060) DeprecationWarning: mock.module(): options.namedExports is deprecated. Use options.exports instead.
+✔ Talk uses lexical context without embeddings; existing trimming, confidence and citations remain (283.6382ms)
+✔ Talk empty OpenAI answer uses the existing fallback without exposing the empty provider result (3.1976ms)
+✔ confident intent-router answer makes no OpenAI call or runtime observation (0.4235ms)
+✔ Talk provider transport failure keeps the existing fallback and safe error observations (2.6354ms)
+✔ Talk never swallows a failed retained response capture on router, fallback or LLM paths (3.9591ms)
+✔ concurrent Talk invocations keep tenant, source, producer and trace mapping isolated under overlapping persistence (4.8823ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1863.3847

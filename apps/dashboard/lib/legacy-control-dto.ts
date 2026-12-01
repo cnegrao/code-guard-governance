@@ -1,5 +1,6 @@
 import type { Agent, ComplianceFlags, ControlState } from "@/types/agents";
 import type { AISystem } from "@/types/systems";
+import { legacySubject, type LegacySubjectBoundary } from "@/lib/legacy-subject";
 
 export const LEGACY_CONTROL_AUTHORITY = "LEGACY_NON_AUTHORITATIVE" as const;
 export const LEGACY_CONTROL_LIMITATION = "Legacy/manual records - not a compliance or assurance determination." as const;
@@ -42,8 +43,8 @@ const AGENT_PUBLIC_FIELDS = [
   "updated_at",
 ] as const satisfies readonly (keyof Agent)[];
 
-export function projectAgent(record: Agent): Agent {
-  return Object.fromEntries(AGENT_PUBLIC_FIELDS.map(key => [key, record[key]])) as unknown as Agent;
+export function projectAgent(record: Agent): Agent & LegacySubjectBoundary {
+  return legacySubject(Object.fromEntries(AGENT_PUBLIC_FIELDS.map(key => [key, record[key]])) as unknown as Agent);
 }
 
 // Explicit public allowlist: new database fields cannot silently become API fields.
@@ -88,8 +89,8 @@ const SYSTEM_PUBLIC_FIELDS = [
   "updated_at",
 ] as const satisfies readonly (keyof AISystem)[];
 
-export function projectSystem(record: AISystem): AISystem {
-  return Object.fromEntries(SYSTEM_PUBLIC_FIELDS.map(key => [key, record[key]])) as unknown as AISystem;
+export function projectSystem(record: AISystem): AISystem & LegacySubjectBoundary {
+  return legacySubject(Object.fromEntries(SYSTEM_PUBLIC_FIELDS.map(key => [key, record[key]])) as unknown as AISystem);
 }
 
 export function legacyControlEnvelope(

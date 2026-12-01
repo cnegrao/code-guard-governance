@@ -6,6 +6,7 @@ import { generateGovernanceAnswer } from "@/lib/runtime/openai-governance-answer
 import { CODING_MEMORY_UNAVAILABLE, type TalkRetrievalState } from "@/lib/talk-retrieval-state";
 import type { GovernanceAnswer } from "@/repositories/talk";
 import { mentionsOversight, OVERSIGHT_LIMITATION } from "@/lib/agent-detail-dto";
+import { LEGACY_SUBJECT_BOUNDARY, LEGACY_SUBJECT_LIMITATION, containLegacySubjectText } from "@/lib/legacy-subject";
 
 const MEMORY: Map<string, Array<{ query: string; answer: string }>> = new Map();
 
@@ -53,7 +54,7 @@ export async function ask(principal: GovernanceWritePrincipal, query: string): P
       llm_used: false,
     });
 
-    return { ...match, retrieval, evidence_count: match.citations.length };
+    return { ...match, ...LEGACY_SUBJECT_BOUNDARY, retrieval, evidence_count: match.citations.length };
   }
 
   const evidence = await talkRepo.buildGovernanceContext(orgId);
@@ -75,7 +76,7 @@ export async function ask(principal: GovernanceWritePrincipal, query: string): P
 
     try {
       const llmAnswer = await generateGovernanceAnswer(llm, orgId,
-        `${GOVERNANCE_SYSTEM_PROMPT}\n${OVERSIGHT_LIMITATION}\nNever infer effective supervision from historical labels, manual flags, semantic snippets or coding memory.`,
+        `${GOVERNANCE_SYSTEM_PROMPT}\n${LEGACY_SUBJECT_LIMITATION}\n${OVERSIGHT_LIMITATION}\nNever infer effective supervision from historical labels, manual flags, semantic snippets or coding memory.`,
         enhancedContext, query);
 
       if (llmAnswer.trim()) {
@@ -88,7 +89,7 @@ export async function ask(principal: GovernanceWritePrincipal, query: string): P
         const answer: GovernanceAnswer = {
           // Model prose is not an admitted oversight input. Keep this deterministic
           // boundary on the returned answer as well as on retrieval and the prompt.
-          answer: mentionsOversight(llmAnswer) ? OVERSIGHT_LIMITATION : llmAnswer.trim(),
+          answer: mentionsOversight(llmAnswer) ? OVERSIGHT_LIMITATION : containLegacySubjectText(llmAnswer),
           confidence: 78,
           citations,
           supportingData: evidence.map((e) => e.fields),
@@ -118,7 +119,7 @@ export async function ask(principal: GovernanceWritePrincipal, query: string): P
           llm_provider: llm.name,
         });
 
-        return answer;
+        return { ...answer, ...LEGACY_SUBJECT_BOUNDARY };
       }
     } catch (error) {
       if (error instanceof LedgerWriteUnavailableError) throw error;
@@ -165,7 +166,7 @@ export async function ask(principal: GovernanceWritePrincipal, query: string): P
     llm_used: false,
   });
 
-  return answer;
+  return { ...answer, ...LEGACY_SUBJECT_BOUNDARY };
 }
 
 export function getHistory(): Array<{ query: string; answer: string }> {

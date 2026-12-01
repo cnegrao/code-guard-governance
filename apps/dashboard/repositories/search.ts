@@ -1,7 +1,8 @@
 import { db } from "@/lib/db";
 import { LEGACY_RISK_LABEL } from "@/lib/legacy-risk";
+import { LEGACY_SUBJECT_BOUNDARY, type LegacySubjectBoundary } from "@/lib/legacy-subject";
 
-export interface SearchResult {
+export interface SearchResult extends Partial<LegacySubjectBoundary> {
   id: string;
   type: "agent" | "system" | "incident" | "finding";
   title: string;
@@ -51,8 +52,9 @@ export async function searchAll(
     results.push({
       id: a.agent_id,
       type: "agent",
+      ...LEGACY_SUBJECT_BOUNDARY,
       title: a.name,
-      subtitle: `${a.agent_code} · ${a.status}`,
+      subtitle: `${a.agent_code} · ${a.status} · LEGACY_NON_AUTHORITATIVE`,
       risk_level: a.risk_level,
       risk_level_authority: LEGACY_RISK_LABEL,
       status: a.status,
@@ -64,8 +66,9 @@ export async function searchAll(
     results.push({
       id: s.system_id,
       type: "system",
+      ...LEGACY_SUBJECT_BOUNDARY,
       title: s.name,
-      subtitle: `${s.system_code} · ${s.status}`,
+      subtitle: `${s.system_code} · ${s.status} · LEGACY_NON_AUTHORITATIVE`,
       risk_level: s.risk_class,
       risk_level_authority: LEGACY_RISK_LABEL,
       status: s.status,
