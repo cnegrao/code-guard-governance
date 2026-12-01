@@ -24,10 +24,10 @@ test at tests\ta-002-c1-lx01.test.ts:2:4234
 ✖ LX01: public agent/system DTOs cannot present a legacy identity as canonical (76.918ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   + actual - expected
-  
+
   + undefined
   - 'LEGACY_NON_AUTHORITATIVE'
-  
+
       at boundary (D:\code-guard-governance\.worktrees\ta-002-c1-lx01\apps\dashboard\tests\ta-002-c1-lx01.test.ts:63:10)
       at TestContext.<anonymous> (D:\code-guard-governance\.worktrees\ta-002-c1-lx01\apps\dashboard\tests\ta-002-c1-lx01.test.ts:68:3)
       at Test.runInAsyncScope (node:async_hooks:227:14)
@@ -45,10 +45,10 @@ test at tests\ta-002-c1-lx01.test.ts:2:4480
 ✖ LX01: list/detail repository reads label inventory and preserve tenant, IDs and storage (0.9321ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   + actual - expected
-  
+
   + 'AUTHORITATIVE'
   - 'LEGACY_NON_AUTHORITATIVE'
-  
+
       at boundary (D:\code-guard-governance\.worktrees\ta-002-c1-lx01\apps\dashboard\tests\ta-002-c1-lx01.test.ts:63:10)
       at TestContext.<anonymous> (D:\code-guard-governance\.worktrees\ta-002-c1-lx01\apps\dashboard\tests\ta-002-c1-lx01.test.ts:74:3)
       at async Test.run (node:internal/test_runner/test:1389:7)
@@ -65,10 +65,10 @@ test at tests\ta-002-c1-lx01.test.ts:2:5086
 ✖ LX01: search by name remains legacy text lookup, with no canonical resolution (0.6477ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   + actual - expected
-  
+
   + undefined
   - 'LEGACY_NON_AUTHORITATIVE'
-  
+
       at boundary (D:\code-guard-governance\.worktrees\ta-002-c1-lx01\apps\dashboard\tests\ta-002-c1-lx01.test.ts:63:10)
       at TestContext.<anonymous> (D:\code-guard-governance\.worktrees\ta-002-c1-lx01\apps\dashboard\tests\ta-002-c1-lx01.test.ts:83:29)
       at async Test.run (node:internal/test_runner/test:1389:7)
@@ -85,10 +85,10 @@ test at tests\ta-002-c1-lx01.test.ts:2:5554
 ✖ LX01: graph labels nodes/edges/count population as legacy; no canonical population inferred (3.2561ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   + actual - expected
-  
+
   + undefined
   - 'LEGACY_NON_AUTHORITATIVE'
-  
+
       at boundary (D:\code-guard-governance\.worktrees\ta-002-c1-lx01\apps\dashboard\tests\ta-002-c1-lx01.test.ts:63:10)
       at TestContext.<anonymous> (D:\code-guard-governance\.worktrees\ta-002-c1-lx01\apps\dashboard\tests\ta-002-c1-lx01.test.ts:90:3)
       at async Test.run (node:internal/test_runner/test:1389:7)
@@ -104,9 +104,9 @@ test at tests\ta-002-c1-lx01.test.ts:2:5554
 test at tests\ta-002-c1-lx01.test.ts:2:6296
 ✖ LX01: Talk overview never calls legacy counts a governed estate (2.1978ms)
   AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /AI Governance Estate/. Input:
-  
+
   'AI Governance Estate: 1 agents, 1 systems, 0 open incidents.'
-  
+
       at TestContext.<anonymous> (D:\code-guard-governance\.worktrees\ta-002-c1-lx01\apps\dashboard\tests\ta-002-c1-lx01.test.ts:99:10)
       at async Test.run (node:internal/test_runner/test:1389:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
@@ -122,10 +122,10 @@ test at tests\ta-002-c1-lx01.test.ts:2:6700
 ✖ LX01: Talk agent/system context and direct text lookup carry the identity boundary (0.5646ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   + actual - expected
-  
+
   + undefined
   - 'LEGACY_NON_AUTHORITATIVE'
-  
+
       at boundary (D:\code-guard-governance\.worktrees\ta-002-c1-lx01\apps\dashboard\tests\ta-002-c1-lx01.test.ts:63:10)
       at TestContext.<anonymous> (D:\code-guard-governance\.worktrees\ta-002-c1-lx01\apps\dashboard\tests\ta-002-c1-lx01.test.ts:106:80)
       at async Test.run (node:internal/test_runner/test:1389:7)

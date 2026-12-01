@@ -1,0 +1,12 @@
+{
+  "head": "fb35033ed5b8e4ba8ab0e80a41ce84d76d28f26b",
+  "command": "npm run typecheck:dashboard",
+  "before": "clean",
+  "attempts": 1,
+  "nativeExitCode": 2,
+  "signal": null,
+  "elapsedMs": 15668.348,
+  "identicalDiagnostic": true,
+  "after": "M apps/dashboard/tsconfig.tsbuildinfo",
+  "diagnostic": "apps/dashboard/tests/postgres-m16/ta-002a-2-legacy-rpc-static.test.ts(40,31): error TS2345: Argument of type '(MigrationEntry | { name: string; kind: string; contents: string; })[]' is not assignable to parameter of type 'MigrationEntry[]'.\n  Type 'MigrationEntry | { name: string; kind: string; contents: string; }' is not assignable to type 'MigrationEntry'.\n    Type '{ name: string; kind: string; contents: string; }' is not assignable to type 'MigrationEntry'.\n      Types of property 'kind' are incompatible.\n        Type 'string' is not assignable to type '\"other\" | \"file\" | \"directory\" | \"symlink\"'."
+}
