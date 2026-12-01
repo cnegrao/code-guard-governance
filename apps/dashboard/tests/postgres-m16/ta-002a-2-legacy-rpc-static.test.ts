@@ -37,7 +37,7 @@ for (const [name, contents] of Object.entries(hostile)) {
     check(entries());
     assert.throws(() => check([...entries(), { name: '20990101000000_legacy_rpc_reintroduction.sql', kind: 'file', contents }]),
       /successor inventory/);
-    assert.throws(() => check([...entries(), { name: '20260930155959_backdated_legacy_rpc.sql', kind: 'file', contents }]
+    assert.throws(() => check([...entries(), { name: '20260930155959_backdated_legacy_rpc.sql', kind: 'file' as const, contents }]
       .sort((a, b) => a.name < b.name ? -1 : 1)), /inventory and order/);
   });
 }
