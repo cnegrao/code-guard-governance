@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { projectLegacyIncident } from "@/lib/legacy-incident";
 import { LEGACY_SUBJECT_BOUNDARY, LEGACY_SUBJECT_LIMITATION, type LegacySubjectBoundary } from "@/lib/legacy-subject";
 import { LEGACY_RISK_LABEL } from "@/lib/legacy-risk";
 import { projectAgentOversight, containLegacyOversightText } from "@/lib/agent-detail-dto";
@@ -69,7 +70,8 @@ export interface UnifiedGraph extends LegacySubjectBoundary {
   agentCount: number;
   systemCount: number;
   discoveryCount: number;
-  incidentCount: number;
+  /** Returned legacy inventory rows only; never a governed incident population. */
+  legacyIncidentCount: number | "UNKNOWN";
   findingCount: number;
   regulationCount: number;
   summary: string;
@@ -268,7 +270,7 @@ export function buildDiscoveryGraph(
   return { nodes, edges };
 }
 
-export async function getUnifiedGraph(orgId: string): Promise<UnifiedGraph> {
+export async function getUnifiedGraph(orgId: string, { includeLegacyIncidents = true } = {}): Promise<UnifiedGraph> {
   const [
     { data: rawAgents },
     { data: rawEdges },
@@ -302,11 +304,11 @@ export async function getUnifiedGraph(orgId: string): Promise<UnifiedGraph> {
       .eq("organisation_id", orgId)
       .neq("status", "decommissioned").throwOnError(),
 
-    db.write
+    includeLegacyIncidents ? db.write
       .from("ict_incidents")
       .select("incident_code, title, severity, status, is_major_incident, reporting_phase, occurred_at")
       .eq("organisation_id", orgId)
-      .not("status", "in", '("resolved","closed")').throwOnError(),
+      .not("status", "in", '("resolved","closed")').throwOnError() : { data: null },
 
     db.write
       .from("third_party_providers")
@@ -488,31 +490,10 @@ export async function getUnifiedGraph(orgId: string): Promise<UnifiedGraph> {
     nodes.push({
       id: incId,
       nodeType: "incident",
-      label: inc.title as string,
+      label: `${inc.title} · LEGACY_NON_AUTHORITATIVE`,
       layer: 4,
-      metadata: {
-        incident_code: inc.incident_code,
-        severity: inc.severity,
-        status: inc.status,
-        dora_criticality: null, // No incident-level criticality field exists in the canonical migration chain.
-        is_major_incident: inc.is_major_incident,
-        reporting_phase: inc.reporting_phase,
-        occurred_at: inc.occurred_at,
-      },
+      metadata: projectLegacyIncident(inc, orgId),
     } as DiscoveryGraphNode);
-
-    for (const a of agentNodes) {
-      if (a.risk_level === "critical" || a.risk_level === "high") {
-        edges.push({
-          id: `${incId}-affects-${a.agent_id}`,
-          source: incId,
-          target: a.agent_id,
-          type: "affects",
-          // Legacy overlay inferred from a legacy risk label only (M17-S0): not a governed relationship, not governed risk.
-          metadata: { basis: "LEGACY_RISK_LABEL", authority: LEGACY_RISK_LABEL },
-        });
-      }
-    }
   }
 
   const thirdParties = (rawThirdParties as Record<string, unknown>[]) ?? [];
@@ -531,17 +512,6 @@ export async function getUnifiedGraph(orgId: string): Promise<UnifiedGraph> {
         status: tp.status,
       },
     } as DiscoveryGraphNode);
-
-    for (const inc of incidents) {
-      const incId = sanitizeId(`inc_${inc.incident_code as string}`);
-      edges.push({
-        id: `${incId}-involves-${tpId}`,
-        source: incId,
-        target: tpId,
-        type: "involves",
-        metadata: {},
-      });
-    }
 
     for (const s of systems) {
       edges.push({
@@ -731,10 +701,10 @@ export async function getUnifiedGraph(orgId: string): Promise<UnifiedGraph> {
 
   const agentCount = agentNodes.length;
   const systemCount = nodes.filter((n) => !isAgentNode(n) && n.nodeType === "ai_system").length;
-  const incidentCount = incidents.length;
+  const legacyIncidentCount = incidents.length;
   const findingCount = findings.length;
   const regulationCount = regulationNodes.length;
-  const discCount = nodes.length - agentCount - systemCount - incidentCount - findingCount - regulationCount;
+  const discCount = nodes.length - agentCount - systemCount - legacyIncidentCount - findingCount - regulationCount;
 
   const repoCount = nodes.filter((n) => !isAgentNode(n) && n.nodeType === "repository").length;
   const domainCount = nodes.filter((n) => !isAgentNode(n) && n.nodeType === "domain").length;
@@ -761,11 +731,12 @@ export async function getUnifiedGraph(orgId: string): Promise<UnifiedGraph> {
     agentCount,
     discoveryCount: discCount,
     systemCount,
-    incidentCount,
+    legacyIncidentCount: includeLegacyIncidents ? legacyIncidentCount : "UNKNOWN",
     findingCount,
     regulationCount,
     summary: `${LEGACY_SUBJECT_LIMITATION}\nLegacy inventory graph: ${nodes.length} nodes, ${edges.length} edges. ` +
-      `${agentCount} agents, ${systemCount} systems, ${incidentCount} incidents, ` +
+      `${agentCount} agents, ${systemCount} systems, ` +
+      (includeLegacyIncidents ? `${legacyIncidentCount} LEGACY_NON_AUTHORITATIVE incident records (governed status UNKNOWN), ` : "legacy incident inventory UNKNOWN (not requested), ") +
       `${findingCount} findings, ${repoCount} repos, ${domainCount} domains, ${svcCount} services.`,
   };
 }

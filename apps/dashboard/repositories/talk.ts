@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { LEGACY_INCIDENT_LIMITATION, projectLegacyIncident } from "@/lib/legacy-incident";
 import { LEGACY_SUBJECT_BOUNDARY, LEGACY_SUBJECT_LIMITATION, legacySubject } from "@/lib/legacy-subject";
 import { LEGACY_RISK_LABEL } from "@/lib/legacy-risk";
 import { projectAgentDetail, OVERSIGHT_LIMITATION, OVERSIGHT_PATTERN, containLegacyOversightText } from "@/lib/agent-detail-dto";
@@ -91,10 +92,10 @@ const HANDLERS: Array<{
         .from("ict_incidents").select("incident_code, title, severity, status, occurred_at")
         .eq("organisation_id", orgId).not("status", "in", '("resolved","closed")')
         .order("occurred_at", { ascending: false }).limit(10).throwOnError();
-      const r = (data as Array<Record<string, string>>) ?? [];
-      if (r.length === 0) return ans("No open incident records returned; overall status is UNKNOWN.", 95, [], r, "open_incidents", "Queried ict_incidents. No open records returned; absence is not proof of resolution.", 0);
+      const r = ((data as Array<Record<string, unknown>>) ?? []).map(row => projectLegacyIncident(row, orgId));
+      if (r.length === 0) return ans(`${LEGACY_INCIDENT_LIMITATION}\nNo open legacy records returned; absence is not proof of resolution.`, 95, [], r, "open_incidents", "Legacy inventory lookup only; no incident evidence admitted.", 0);
       const list = r.map((i) => `${i.incident_code}: ${i.title} (${i.severity}, ${i.status})`).join("\n");
-      return ans(`${r.length} open incidents:\n${list}`, 95, r.map((i) => ({ source: "ict_incidents", record: i.incident_code, detail: `${i.severity}, ${i.status}` })), r, "open_incidents", `Matched ${r.length} incidents with status not resolved/closed.`, r.length);
+      return ans(`${LEGACY_INCIDENT_LIMITATION}\n${r.length} returned open legacy incident records:\n${list}`, 95, [], r, "open_incidents", "Bounded operational lookup; returned rows are not canonical evidence or a governed population.", r.length);
     },
   },
   {
@@ -465,12 +466,9 @@ const HANDLERS: Array<{
       const graph = await getUnifiedGraph(orgId);
       const incNodes = graph.nodes.filter((n) => !isAgentNode(n) && n.nodeType === "incident") as DiscoveryGraphNode[];
       const major = incNodes.filter((i) => i.metadata?.is_major_incident === true);
-      if (major.length === 0) return ans("No major DORA incidents currently open.", 95, [], [], "dora_major_incidents", "Scanned incident nodes for is_major_incident flag. None found.", 0);
-      const list = major.map((i) => {
-        const deps = graph.edges.filter((e) => e.source === i.id && e.type === "affects").length;
-        return `· ${i.label} — ${i.metadata?.severity ?? "unknown"}, affects ${deps} agents`;
-      }).join("\n");
-      return ans(`${major.length} major DORA incidents:\n${list}`, 90, major.map((i) => ({ source: "knowledge-graph", record: i.label, detail: "Major incident" })), major as unknown as Record<string, unknown>[], "dora_major_incidents", `Found ${major.length} major incidents via graph incident nodes.`, major.length);
+      const rows = major.map(i => projectLegacyIncident(i.metadata, orgId));
+      const list = major.map(i => `· ${i.label} — recorded severity ${i.metadata.severity}`).join("\n");
+      return ans(`${LEGACY_INCIDENT_LIMITATION}\n${major.length} returned legacy records with a recorded major-incident flag.\n${list}`, 90, [], rows, "dora_major_incidents", "Legacy flag lookup only; no inferred impact, DORA classification, reporting obligation or canonical evidence.", rows.length);
     },
   },
   {
@@ -526,12 +524,11 @@ const HANDLERS: Array<{
     name: "overview",
     patterns: [/overview|summary|estate|how many|total|count|status|which agent/i],
     handler: async (orgId) => {
-      const [{ count: agents }, { count: systems }, { count: incidents }] = await Promise.all([
+      const [{ count: agents }, { count: systems }] = await Promise.all([
         db.write.from("agents").select("*", { count: "exact", head: true }).eq("organisation_id", orgId).neq("status", "decommissioned").throwOnError(),
         db.write.from("ai_systems").select("*", { count: "exact", head: true }).eq("organisation_id", orgId).neq("status", "decommissioned").throwOnError(),
-        db.write.from("ict_incidents").select("*", { count: "exact", head: true }).eq("organisation_id", orgId).not("status", "in", '("resolved","closed")').throwOnError(),
       ]);
-      return ans(`Legacy inventory: ${agents ?? 0} agent records, ${systems ?? 0} system records, ${incidents ?? 0} open incident records.`, 85, [{ source: "agents+systems+incidents", record: "aggregate", detail: "Legacy inventory counts; not a governed population" }], [{ agents: agents ?? 0, systems: systems ?? 0, incidents: incidents ?? 0, count_population: "LEGACY_INVENTORY", canonical_population: "UNKNOWN" }], "overview", "Legacy inventory counts only; canonical population is not acquired by this read.", 3);
+      return ans(`Legacy inventory: ${agents ?? 0} agent records, ${systems ?? 0} system records. ${LEGACY_INCIDENT_LIMITATION}`, 85, [{ source: "agents+systems", record: "aggregate", detail: "Legacy inventory counts; not a governed population" }], [{ agents: agents ?? 0, systems: systems ?? 0, count_population: "LEGACY_INVENTORY", canonical_population: "UNKNOWN" }], "overview", "Legacy inventory counts only; canonical population is not acquired by this read.", 2);
     },
   },
 ];
@@ -570,7 +567,7 @@ export async function executeQuery(orgId: string, query: string): Promise<Govern
 export { HANDLERS };
 
 export interface GovernanceEvidence {
-  type: string;
+  type: "agent" | "system" | "gap" | "direct_lexical";
   source: string;
   record: string;
   fields: Record<string, unknown>;
@@ -579,11 +576,10 @@ export interface GovernanceEvidence {
 export async function buildGovernanceContext(orgId: string): Promise<GovernanceEvidence[]> {
   const evidence: GovernanceEvidence[] = [];
 
-  const [{ data: agents }, { data: systems }, { data: gaps }, { data: incidents }] = await Promise.all([
+  const [{ data: agents }, { data: systems }, { data: gaps }] = await Promise.all([
     db.write.from("agents").select("agent_id, agent_code, name, risk_level, agent_type, oversight_level, status").eq("organisation_id", orgId).neq("status", "decommissioned").limit(15).throwOnError(),
     db.write.from("ai_systems").select("system_code, name, risk_class, lifecycle, status").eq("organisation_id", orgId).neq("status", "decommissioned").limit(10).throwOnError(),
     db.write.rpc("agent_compliance_gaps", { p_organisation_id: orgId }).throwOnError(),
-    db.write.from("ict_incidents").select("incident_code, title, severity, status, occurred_at").eq("organisation_id", orgId).not("status", "in", '("resolved","closed")').order("occurred_at", { ascending: false }).limit(5).throwOnError(),
   ]);
 
   for (const a of (agents as Array<Record<string, unknown>>) ?? []) {
@@ -594,9 +590,6 @@ export async function buildGovernanceContext(orgId: string): Promise<GovernanceE
   }
   for (const g of ((gaps as Array<Record<string, unknown>>) ?? []).slice(0, 10)) {
     evidence.push({ type: "gap", source: "agent_compliance_gaps", record: g.agent_code as string, fields: projectLegacyGap(g) });
-  }
-  for (const i of (incidents as Array<Record<string, unknown>>) ?? []) {
-    evidence.push({ type: "incident", source: "ict_incidents", record: i.incident_code as string, fields: i });
   }
 
   return evidence.slice(0, 15);
@@ -626,7 +619,7 @@ export async function lexicalAgentLookup(orgId: string, query: string): Promise<
 }
 
 export function formatContextForLLM(evidence: GovernanceEvidence[]): string {
-  return LEGACY_SUBJECT_LIMITATION + "\n\n" + evidence.map((e) => {
+  return LEGACY_SUBJECT_LIMITATION + "\n" + LEGACY_INCIDENT_LIMITATION + "\n\n" + evidence.map((e) => {
     const label = `${e.type.toUpperCase()}: ${e.record}`;
     const fields = Object.entries(e.fields)
       .filter(([, v]) => v !== null && v !== undefined)

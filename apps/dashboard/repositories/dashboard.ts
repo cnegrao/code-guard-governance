@@ -7,13 +7,11 @@ export interface DashboardSummary {
   totalAgents: number;
   totalSystems: number;
   openFindings: number;
-  openIncidents: number;
   upcomingReviews: number;
   highRiskAgents: number;
   agentsWithoutSystem: number;
   systemsWithoutAgents: number;
   highRiskSystems: number;
-  openDoraIncidents: number;
   legacyControlAuthority: typeof LEGACY_CONTROL_AUTHORITY;
   legacyControlLimitation: typeof LEGACY_CONTROL_LIMITATION;
   totalLegacyControlGaps: number;
@@ -24,13 +22,6 @@ export interface DashboardSummary {
    * (agents.risk_level, ai_systems.risk_class): never governed risk, never an L15 input (M17-S0).
    */
   legacyRiskAuthority: typeof LEGACY_RISK_LABEL;
-  recentIncidents: Array<{
-    incident_code: string;
-    title: string;
-    severity: string;
-    status: string;
-    occurred_at: string;
-  }>;
   legacyControlGaps: Array<{
     agent_code: string;
     agent_name: string;
@@ -50,7 +41,6 @@ export interface DashboardSummary {
   governancePriorityCritical: number;
   criticalFindings: number;
   aiActExposureCount: number;
-  doraMajorIncidents: number;
 }
 
 export async function getDashboardData(orgId: string): Promise<DashboardSummary> {
@@ -58,17 +48,14 @@ export async function getDashboardData(orgId: string): Promise<DashboardSummary>
     totalAgents,
     totalSystems,
     openFindings,
-    openIncidents,
     upcomingReviews,
     highRiskAgents,
     agentsWithoutSystem,
     systemsWithoutAgents,
     highRiskSystems,
-    openDoraIncidents,
     totalLegacyControlGaps,
     auditEventsLast30Days,
     riskDistribution,
-    recentIncidents,
     legacyControlGaps,
     governanceQuestions,
     repositoriesScanned,
@@ -77,22 +64,18 @@ export async function getDashboardData(orgId: string): Promise<DashboardSummary>
     governancePriorityCritical,
     criticalFindings,
     aiActExposureCount,
-    doraMajorIncidents,
   ] = await Promise.all([
     countAgents(orgId),
     countSystems(orgId),
     countOpenFindings(orgId),
-    countOpenIncidents(orgId),
     countUpcomingReviews(orgId),
     countHighRiskAgents(orgId),
     countAgentsWithoutSystem(orgId),
     countSystemsWithoutAgents(orgId),
     countHighRiskSystems(orgId),
-    countOpenDoraIncidents(orgId),
     countTotalLegacyControlGaps(orgId),
     countAuditEvents30Days(orgId),
     getRiskDistribution(orgId),
-    getRecentIncidents(orgId),
     getLegacyControlGaps(orgId),
     getGovernanceQuestions(orgId),
     countRepositoriesScanned(orgId),
@@ -101,27 +84,23 @@ export async function getDashboardData(orgId: string): Promise<DashboardSummary>
     countGovernancePriorityCritical(orgId),
     countCriticalFindings(orgId),
     countAiActExposure(orgId),
-    countDoraMajorIncidents(orgId),
   ]);
 
   return {
     totalAgents,
     totalSystems,
     openFindings,
-    openIncidents,
     upcomingReviews,
     highRiskAgents,
     agentsWithoutSystem,
     systemsWithoutAgents,
     highRiskSystems,
-    openDoraIncidents,
     totalLegacyControlGaps,
     auditEventsLast30Days,
     riskDistribution,
     legacyRiskAuthority: LEGACY_RISK_LABEL,
     legacyControlAuthority: LEGACY_CONTROL_AUTHORITY,
     legacyControlLimitation: LEGACY_CONTROL_LIMITATION,
-    recentIncidents,
     legacyControlGaps,
     governanceQuestions,
     repositoriesScanned,
@@ -130,7 +109,6 @@ export async function getDashboardData(orgId: string): Promise<DashboardSummary>
     governancePriorityCritical,
     criticalFindings,
     aiActExposureCount,
-    doraMajorIncidents,
   };
 }
 
@@ -174,15 +152,6 @@ async function countOpenFindings(orgId: string): Promise<number> {
   return count ?? 0;
 }
 
-async function countOpenIncidents(orgId: string): Promise<number> {
-  const { count } = await db.write
-    .from("ict_incidents")
-    .select("*", { count: "exact", head: true })
-    .eq("organisation_id", orgId)
-    .not("status", "in", '("resolved","closed")').throwOnError();
-  return count ?? 0;
-}
-
 async function countUpcomingReviews(orgId: string): Promise<number> {
   const [{ count: agentCount }, { count: linkCount }] = await Promise.all([
     db.write
@@ -221,16 +190,6 @@ async function countHighRiskAgents(orgId: string): Promise<number> {
     .eq("organisation_id", orgId)
     .in("risk_level", ["critical", "high"])
     .neq("status", "decommissioned").throwOnError();
-  return count ?? 0;
-}
-
-async function countOpenDoraIncidents(orgId: string): Promise<number> {
-  const { count } = await db.write
-    .from("ict_incidents")
-    .select("*", { count: "exact", head: true })
-    .eq("organisation_id", orgId)
-    .neq("reporting_phase", "not_required")
-    .not("status", "in", '("resolved","closed")').throwOnError();
   return count ?? 0;
 }
 
@@ -295,19 +254,6 @@ async function getRiskDistribution(
   };
 }
 
-async function getRecentIncidents(
-  orgId: string
-): Promise<DashboardSummary["recentIncidents"]> {
-  const { data } = await db.write
-    .from("ict_incidents")
-    .select("incident_code, title, severity, status, occurred_at")
-    .eq("organisation_id", orgId)
-    .order("occurred_at", { ascending: false })
-    .limit(5).throwOnError();
-
-  return (data as DashboardSummary["recentIncidents"]) ?? [];
-}
-
 async function getLegacyControlGaps(
   orgId: string
 ): Promise<DashboardSummary["legacyControlGaps"]> {
@@ -359,17 +305,17 @@ async function getGovernanceQuestions(orgId: string): Promise<DashboardSummary["
 }
 
 async function countRepositoriesScanned(orgId: string): Promise<number> {
-  const graph = await getUnifiedGraph(orgId);
+  const graph = await getUnifiedGraph(orgId, { includeLegacyIncidents: false });
   return graph.nodes.filter((n) => !isAgentNode(n) && n.nodeType === "repository").length;
 }
 
 async function countAgentsDiscovered(orgId: string): Promise<number> {
-  const graph = await getUnifiedGraph(orgId);
+  const graph = await getUnifiedGraph(orgId, { includeLegacyIncidents: false });
   return graph.agentCount;
 }
 
 async function countRepositoriesWithAI(orgId: string): Promise<number> {
-  const graph = await getUnifiedGraph(orgId);
+  const graph = await getUnifiedGraph(orgId, { includeLegacyIncidents: false });
   const reposWithAI = new Set<string>();
   for (const n of graph.nodes) {
     if (!isAgentNode(n)) continue;
@@ -383,25 +329,20 @@ async function countRepositoriesWithAI(orgId: string): Promise<number> {
 }
 
 async function countGovernancePriorityCritical(orgId: string): Promise<number> {
-  const graph = await getUnifiedGraph(orgId);
+  const graph = await getUnifiedGraph(orgId, { includeLegacyIncidents: false });
   return graph.nodes.filter((n) =>
     isAgentNode(n) && (n.enrichment?.governancePriority === "critical" || n.enrichment?.complianceExposure === "critical")
   ).length;
 }
 
 async function countCriticalFindings(orgId: string): Promise<number> {
-  const graph = await getUnifiedGraph(orgId);
+  const graph = await getUnifiedGraph(orgId, { includeLegacyIncidents: false });
   return graph.nodes.filter((n) => !isAgentNode(n) && n.nodeType === "finding" && (n as DiscoveryGraphNode).metadata?.severity === "critical").length;
 }
 
 async function countAiActExposure(orgId: string): Promise<number> {
-  const graph = await getUnifiedGraph(orgId);
+  const graph = await getUnifiedGraph(orgId, { includeLegacyIncidents: false });
   return graph.nodes.filter((n) =>
     isAgentNode(n) && (n.enrichment?.aiActExposure === "high" || n.enrichment?.aiActExposure === "critical")
   ).length;
-}
-
-async function countDoraMajorIncidents(orgId: string): Promise<number> {
-  const graph = await getUnifiedGraph(orgId);
-  return graph.nodes.filter((n) => !isAgentNode(n) && n.nodeType === "incident" && (n as DiscoveryGraphNode).metadata?.is_major_incident === true).length;
 }

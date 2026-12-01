@@ -171,7 +171,7 @@ test('O87 search: agent / system results carry the legacy authority marker and r
   delete tableRows.agents; delete tableRows.ai_systems; delete tableRows.ict_incidents;
 });
 
-test('O87 knowledge-graph overlay: agent nodes and legacy-risk-inferred edges carry the legacy marker', async () => {
+test('O87 knowledge-graph overlay: legacy risk stays labelled and incident impact is not inferred', async () => {
   tableRows.agents = [{ agent_id: 'a1', agent_code: 'AG-1', name: 'Fixture', agent_type: 'assistive', risk_level: 'critical', status: 'active' }];
   tableRows.ict_incidents = [{ incident_id: 'i1', incident_code: 'INC-1', title: 'Incident', severity: 'high', status: 'open' }];
   const { getUnifiedGraph, isAgentNode } = await import('../services/knowledge-graph');
@@ -179,8 +179,7 @@ test('O87 knowledge-graph overlay: agent nodes and legacy-risk-inferred edges ca
   const agent = graph.nodes.find(n => isAgentNode(n)) as any;
   assert.equal(agent.risk_level, 'critical'); assert.equal(agent.risk_level_authority, LABEL);
   const inferred = graph.edges.filter((e: any) => e.type === 'affects');
-  assert.ok(inferred.length >= 1);
-  for (const edge of inferred as any[]) assert.deepEqual(edge.metadata, { basis: 'LEGACY_RISK_LABEL', authority: LABEL });
+  assert.equal(inferred.length, 0, 'LX06 removes inferred incident impact');
   assert.match(source('components/graph/ReactFlowGraph.tsx'), /<LegacyRiskBadge value=\{selectedNode\.risk_level\} \/>/);
   delete tableRows.agents; delete tableRows.ict_incidents;
 });
