@@ -9,6 +9,8 @@
     "@council/scanner": "^1.0.0"
   },
   "scripts": {
+    "test:l04-operational": "tsx --tsconfig tsconfig.json --test --test-isolation=none test/l04-operational.test.ts",
+    "test:l04": "tsx --tsconfig tsconfig.json --test --test-isolation=none test/l04-*.test.ts",
     "test:governed": "tsx --test --test-isolation=none test/governed.test.ts",
     "typecheck": "tsc --noEmit"
   }
