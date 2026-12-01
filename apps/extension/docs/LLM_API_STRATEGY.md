@@ -1,5 +1,13 @@
 # CodeGuard AI - Estratégia de LLM APIs
 
+> Current-code correction (TA-002-C3, 2026-12-01): examples below involving
+> CostAnalytics, BudgetAlerts, SmartRouter or ACTIVE_CONFIG are historical and must
+> not be reactivated. Their unused runtime paths were removed in PR #110 / C3.
+> LLMRouter retains its existing local NON_AUTHORITATIVE monthly warning; defaults
+> are not validated tenant budgets, budget-use percentages, evidence or KPIs.
+> Unconsumed per-operation warning defaults were removed; provider calls are unchanged.
+> See `../../../docs/codex/evidence/2026-12-01-ta-002-c3-lx05.md` for current evidence.
+
 > **Documento de Referência Definitivo**  
 > Versão: 2.0  
 > Data: Janeiro 2026  

@@ -19,7 +19,7 @@ import {
     LLMProviderConfig,
     getProviderForTask,
     estimateCost,
-    checkCostLimit,
+    LOCAL_LIMIT_BOUNDARY,
 } from './llm-config.js';
 
 interface RoutingDecision {
@@ -72,7 +72,6 @@ export class LLMRouter {
 
         const model = provider.models[task];
         const cost = estimateCost(task, provider);
-        const withinLimit = checkCostLimit(task, cost);
 
         const decision: RoutingDecision = {
             provider: providerName,
@@ -80,10 +79,6 @@ export class LLMRouter {
             estimatedCost: cost,
             reason: this.getRoutingReason(task, providerName),
         };
-
-        if (!withinLimit) {
-            decision.warning = `Custo estimado ($${cost.toFixed(4)}) excede limite`;
-        }
 
         if (contextSize && contextSize > provider.contextWindow) {
             decision.warning = `Contexto (${contextSize}) excede limite do provider (${provider.contextWindow})`;
@@ -231,16 +226,16 @@ export class LLMRouter {
     }
 
     /**
-     * Check if monthly limit is approaching
+     * Local process estimate warning only; no financial validation or call blocking.
      */
-    checkMonthlyLimit(): { exceeded: boolean; percentage: number; warning?: string } {
+    checkMonthlyLimit(): typeof LOCAL_LIMIT_BOUNDARY & { exceeded: boolean; warning?: string } {
         const limit = ROUTING_CONFIG.costLimits.maxMonthly;
-        const percentage = (this.monthlySpend / limit) * 100;
 
         return {
+            ...LOCAL_LIMIT_BOUNDARY,
             exceeded: this.monthlySpend >= limit,
-            percentage,
-            warning: percentage >= 80 ? `⚠️ ${percentage.toFixed(0)}% do limite mensal atingido` : undefined,
+            warning: this.monthlySpend >= limit * 0.8
+                ? 'NON_AUTHORITATIVE: estimativa atingiu configuração local de aviso mensal.' : undefined,
         };
     }
 
