@@ -22,8 +22,6 @@ import {
     checkCostLimit,
 } from './llm-config.js';
 
-import { costAnalytics } from '../dashboard/cost-analytics';
-
 interface RoutingDecision {
     provider: ProviderName;
     model: string;
@@ -350,17 +348,6 @@ export class LLMRouter {
             cost,
             success,
         };
-
-        // 🆕 Sync with Dashboard Analytics
-        costAnalytics.record({
-            provider,
-            task,
-            tokensIn,
-            tokensOut,
-            cost,
-            latency: 0,
-            success
-        });
 
         this.usageHistory.push(record);
         this.monthlySpend += cost;

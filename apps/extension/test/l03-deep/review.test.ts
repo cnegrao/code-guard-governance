@@ -17,7 +17,7 @@ for (const [label, response, state, complete, findingCount] of [
     ['legacy pass-only response', '{"framework":"GDPR","status_overall":"pass","compliant":true,"certified":true}', 'UNKNOWN', 'UNKNOWN', 0],
 ] as const) {
     test(label, async t => {
-        const { calls } = localDependencies(t, [response]);
+        localDependencies(t, [response]);
         const result = await new ComplianceOrchestrator().runAudit('EU', ['GDPR']);
         assertSafe(result);
         const review = result.results[0];
@@ -25,7 +25,6 @@ for (const [label, response, state, complete, findingCount] of [
         assert.equal(review.completeness, complete);
         assert.equal(result.total_findings, findingCount);
         assert.equal(result.high_priority_findings, findingCount);
-        assert.equal(calls[0].success, complete === 'COMPLETE');
         assert.equal(review.batches.failed, complete === 'COMPLETE' ? 0 : 1);
         assert.doesNotMatch(JSON.stringify(result), /RAW_SECRET/);
         if (findingCount) assert.equal(review.findings[0].code_fix, 'const count = 2;');
