@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { LEGACY_SUBJECT_BOUNDARY, LEGACY_SUBJECT_LIMITATION, legacySubject } from "@/lib/legacy-subject";
 import { LEGACY_RISK_LABEL } from "@/lib/legacy-risk";
 import { projectAgentDetail, OVERSIGHT_LIMITATION, OVERSIGHT_PATTERN, containLegacyOversightText } from "@/lib/agent-detail-dto";
 import type { Agent } from "@/types/agents";
@@ -530,13 +531,13 @@ const HANDLERS: Array<{
         db.write.from("ai_systems").select("*", { count: "exact", head: true }).eq("organisation_id", orgId).neq("status", "decommissioned").throwOnError(),
         db.write.from("ict_incidents").select("*", { count: "exact", head: true }).eq("organisation_id", orgId).not("status", "in", '("resolved","closed")').throwOnError(),
       ]);
-      return ans(`AI Governance Estate: ${agents ?? 0} agents, ${systems ?? 0} systems, ${incidents ?? 0} open incidents.`, 85, [{ source: "agents+systems+incidents", record: "aggregate", detail: "Live counts" }], [{ agents: agents ?? 0, systems: systems ?? 0, incidents: incidents ?? 0 }], "overview", "Aggregated counts from agents, ai_systems, and ict_incidents tables.", 3);
+      return ans(`Legacy inventory: ${agents ?? 0} agent records, ${systems ?? 0} system records, ${incidents ?? 0} open incident records.`, 85, [{ source: "agents+systems+incidents", record: "aggregate", detail: "Legacy inventory counts; not a governed population" }], [{ agents: agents ?? 0, systems: systems ?? 0, incidents: incidents ?? 0, count_population: "LEGACY_INVENTORY", canonical_population: "UNKNOWN" }], "overview", "Legacy inventory counts only; canonical population is not acquired by this read.", 3);
     },
   },
 ];
 
 function ans(answer: string, confidence: number, citations: Array<{ source: string; record: string; detail: string }>, data: Record<string, unknown>[], intent: string, rationale: string, rowsUsed: number): GovernanceAnswer {
-  return { answer, confidence, citations, supportingData: data, intent, explanation: { source: "operational_legacy", intent_matched: intent, rows_used: rowsUsed, confidence_rationale: rationale }, evidence_count: citations.length };
+  return { answer: `${LEGACY_SUBJECT_LIMITATION}\n${answer}`, confidence, citations, supportingData: data.map(legacySubject), intent, explanation: { source: "operational_legacy", intent_matched: intent, rows_used: rowsUsed, confidence_rationale: rationale }, evidence_count: citations.length };
 }
 
 function matchIntent(query: string): { intent: string; confidence: number } {
@@ -559,6 +560,7 @@ export async function executeQuery(orgId: string, query: string): Promise<Govern
 
   return {
     ...result,
+    ...LEGACY_SUBJECT_BOUNDARY,
     confidence: match.intent === "overview" && match.confidence === 60
       ? Math.min(result.confidence, match.confidence)
       : result.confidence,
@@ -588,7 +590,7 @@ export async function buildGovernanceContext(orgId: string): Promise<GovernanceE
     evidence.push({ type: "agent", source: "agents", record: a.agent_code as string, fields: projectTalkAgent(a, orgId) });
   }
   for (const s of (systems as Array<Record<string, unknown>>) ?? []) {
-    evidence.push({ type: "system", source: "ai_systems", record: s.system_code as string, fields: s });
+    evidence.push({ type: "system", source: "ai_systems", record: s.system_code as string, fields: legacySubject(s) });
   }
   for (const g of ((gaps as Array<Record<string, unknown>>) ?? []).slice(0, 10)) {
     evidence.push({ type: "gap", source: "agent_compliance_gaps", record: g.agent_code as string, fields: projectLegacyGap(g) });
@@ -618,12 +620,13 @@ export async function lexicalAgentLookup(orgId: string, query: string): Promise<
     fields: { agent_id: row.agent_id, agent_code: row.agent_code, name: row.name,
       agent_type: row.agent_type, status: row.status, organisation_id: orgId,
       authority: "LEGACY_NON_AUTHORITATIVE", derivation: "DIRECT_OPERATIONAL_CONTEXT",
+      ...LEGACY_SUBJECT_BOUNDARY,
       currentness: "CURRENT_DIRECT_READ_NOT_HISTORICAL_EMBEDDING" },
   }));
 }
 
 export function formatContextForLLM(evidence: GovernanceEvidence[]): string {
-  return evidence.map((e) => {
+  return LEGACY_SUBJECT_LIMITATION + "\n\n" + evidence.map((e) => {
     const label = `${e.type.toUpperCase()}: ${e.record}`;
     const fields = Object.entries(e.fields)
       .filter(([, v]) => v !== null && v !== undefined)

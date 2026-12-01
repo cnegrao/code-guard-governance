@@ -1,0 +1,96 @@
+   ▲ Next.js 15.5.19
+   - Experiments (use with caution):
+     · serverActions
+
+   Creating an optimized production build ...
+   Collecting page data ...
+   Inlining static env ...
+   Generating static pages (0/45) ...
+   Generating static pages (11/45)
+   Generating static pages (22/45)
+   Generating static pages (33/45)
+ ✓ Generating static pages (45/45)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                                      Size  First Load JS
+┌ ○ /                                                         5.01 kB         111 kB
+├ ○ /_not-found                                                  1 kB         104 kB
+├ ○ /accept-invitation                                        1.99 kB         108 kB
+├ ○ /agents                                                   2.28 kB         108 kB
+├ ƒ /agents/[id]                                              3.23 kB         109 kB
+├ ƒ /agents/canonical                                           175 B         106 kB
+├ ƒ /agents/canonical/[canonicalObjectId]                       175 B         106 kB
+├ ƒ /agents/new                                               3.19 kB         106 kB
+├ ƒ /api/agents                                                 220 B         103 kB
+├ ƒ /api/agents/[id]                                            220 B         103 kB
+├ ƒ /api/audit/events                                           220 B         103 kB
+├ ƒ /api/audit/events/[id]                                      220 B         103 kB
+├ ƒ /api/audit/integrity                                        220 B         103 kB
+├ ƒ /api/auth/login                                             220 B         103 kB
+├ ƒ /api/auth/me                                                220 B         103 kB
+├ ƒ /api/auth/operator-invitation                               220 B         103 kB
+├ ƒ /api/auth/signup                                            220 B         103 kB
+├ ƒ /api/dashboard/estate                                       220 B         103 kB
+├ ƒ /api/dashboard/summary                                      220 B         103 kB
+├ ƒ /api/discovery/knowledge-graph                              220 B         103 kB
+├ ƒ /api/discovery/memory                                       220 B         103 kB
+├ ƒ /api/discovery/review                                       220 B         103 kB
+├ ƒ /api/discovery/scan                                         220 B         103 kB
+├ ƒ /api/governance/workspace/agent-chain                       220 B         103 kB
+├ ƒ /api/governance/workspace/execution-context                 220 B         103 kB
+├ ƒ /api/governance/workspace/reviews                           220 B         103 kB
+├ ƒ /api/governance/workspace/reviews/[id]                      220 B         103 kB
+├ ƒ /api/governance/workspace/reviews/[id]/decision             220 B         103 kB
+├ ƒ /api/governance/workspace/reviews/[id]/materialize          220 B         103 kB
+├ ƒ /api/governance/workspace/reviews/[id]/technical-profile    220 B         103 kB
+├ ƒ /api/governance/workspace/summary                           220 B         103 kB
+├ ƒ /api/governance/workspace/technical-facts                   220 B         103 kB
+├ ƒ /api/graph/estate                                           220 B         103 kB
+├ ƒ /api/graph/node/[id]                                        220 B         103 kB
+├ ƒ /api/graph/risk/[agentId]                                   220 B         103 kB
+├ ƒ /api/reports/ai-act                                         220 B         103 kB
+├ ƒ /api/reports/dora                                           220 B         103 kB
+├ ƒ /api/reports/executive                                      220 B         103 kB
+├ ƒ /api/search                                                 220 B         103 kB
+├ ƒ /api/systems                                                220 B         103 kB
+├ ƒ /api/systems/[id]                                           220 B         103 kB
+├ ƒ /api/talk-to-governance                                     220 B         103 kB
+├ ○ /audit                                                      836 B         110 kB
+├ ƒ /audit/[id]                                                 670 B         110 kB
+├ ○ /discovery                                                3.28 kB         109 kB
+├ ○ /governance                                               3.03 kB         106 kB
+├ ƒ /governance/agent-chain                                   3.46 kB         110 kB
+├ ○ /governance/reviews                                       4.07 kB         110 kB
+├ ƒ /governance/reviews/[id]                                  7.14 kB         110 kB
+├ ○ /governance/technical-facts                               1.69 kB         108 kB
+├ ƒ /graph                                                    84.7 kB         191 kB
+├ ○ /login                                                    1.47 kB         108 kB
+├ ○ /reports                                                    175 B         106 kB
+├ ○ /search                                                   2.38 kB         108 kB
+├ ○ /signup                                                   2.82 kB         122 kB
+├ ○ /systems                                                  1.88 kB         108 kB
+├ ƒ /systems/[id]                                              2.8 kB         109 kB
+├ ○ /systems/new                                               2.7 kB         105 kB
+└ ƒ /workspace                                                  175 B         106 kB
++ First Load JS shared by all                                  103 kB
+  ├ chunks/3656-b2d43843a572edf8.js                           46.4 kB
+  ├ chunks/e898b764-9fcaff5610b0ffc9.js                       54.3 kB
+  └ other shared chunks (total)                               2.05 kB
+
+
+ƒ Middleware                                                  39.3 kB
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+ ⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of D:\code-guard-governance\package-lock.json as the root directory.
+ To silence this warning, set `outputFileTracingRoot` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/output#caveats for more information.
+ Detected additional lockfiles:
+   * D:\code-guard-governance\.worktrees\ta-002-c1-lx01\apps\dashboard\package-lock.json
+   * D:\code-guard-governance\.worktrees\ta-002-c1-lx01\package-lock.json
+
+
+{"mode":"generate","status":0,"signal":null,"elapsedMs":16788.209}

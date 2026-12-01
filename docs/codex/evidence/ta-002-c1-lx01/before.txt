@@ -1,0 +1,139 @@
+(node:15024) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15024) DeprecationWarning: mock.module(): options.namedExports is deprecated. Use options.exports instead.
+✖ LX01: public agent/system DTOs cannot present a legacy identity as canonical (76.918ms)
+✖ LX01: list/detail repository reads label inventory and preserve tenant, IDs and storage (0.9321ms)
+✖ LX01: search by name remains legacy text lookup, with no canonical resolution (0.6477ms)
+✖ LX01: graph labels nodes/edges/count population as legacy; no canonical population inferred (3.2561ms)
+✖ LX01: Talk overview never calls legacy counts a governed estate (2.1978ms)
+✖ LX01: Talk agent/system context and direct text lookup carry the identity boundary (0.5646ms)
+✔ LX01: same-name legacy inventory does not contribute to existing canonical counts (2.1736ms)
+✔ LX01: denied reads fail rather than inventing an empty canonical population (0.5995ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 2
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 837.206
+
+✖ failing tests:
+
+test at tests\ta-002-c1-lx01.test.ts:2:4234
+✖ LX01: public agent/system DTOs cannot present a legacy identity as canonical (76.918ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'LEGACY_NON_AUTHORITATIVE'
+
+      at boundary (D:\code-guard-governance\.worktrees\ta-002-c1-lx01\apps\dashboard\tests\ta-002-c1-lx01.test.ts:63:10)
+      at TestContext.<anonymous> (D:\code-guard-governance\.worktrees\ta-002-c1-lx01\apps\dashboard\tests\ta-002-c1-lx01.test.ts:68:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'LEGACY_NON_AUTHORITATIVE',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\ta-002-c1-lx01.test.ts:2:4480
+✖ LX01: list/detail repository reads label inventory and preserve tenant, IDs and storage (0.9321ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'AUTHORITATIVE'
+  - 'LEGACY_NON_AUTHORITATIVE'
+
+      at boundary (D:\code-guard-governance\.worktrees\ta-002-c1-lx01\apps\dashboard\tests\ta-002-c1-lx01.test.ts:63:10)
+      at TestContext.<anonymous> (D:\code-guard-governance\.worktrees\ta-002-c1-lx01\apps\dashboard\tests\ta-002-c1-lx01.test.ts:74:3)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'AUTHORITATIVE',
+    expected: 'LEGACY_NON_AUTHORITATIVE',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\ta-002-c1-lx01.test.ts:2:5086
+✖ LX01: search by name remains legacy text lookup, with no canonical resolution (0.6477ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'LEGACY_NON_AUTHORITATIVE'
+
+      at boundary (D:\code-guard-governance\.worktrees\ta-002-c1-lx01\apps\dashboard\tests\ta-002-c1-lx01.test.ts:63:10)
+      at TestContext.<anonymous> (D:\code-guard-governance\.worktrees\ta-002-c1-lx01\apps\dashboard\tests\ta-002-c1-lx01.test.ts:83:29)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'LEGACY_NON_AUTHORITATIVE',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\ta-002-c1-lx01.test.ts:2:5554
+✖ LX01: graph labels nodes/edges/count population as legacy; no canonical population inferred (3.2561ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'LEGACY_NON_AUTHORITATIVE'
+
+      at boundary (D:\code-guard-governance\.worktrees\ta-002-c1-lx01\apps\dashboard\tests\ta-002-c1-lx01.test.ts:63:10)
+      at TestContext.<anonymous> (D:\code-guard-governance\.worktrees\ta-002-c1-lx01\apps\dashboard\tests\ta-002-c1-lx01.test.ts:90:3)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'LEGACY_NON_AUTHORITATIVE',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\ta-002-c1-lx01.test.ts:2:6296
+✖ LX01: Talk overview never calls legacy counts a governed estate (2.1978ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /AI Governance Estate/. Input:
+
+  'AI Governance Estate: 1 agents, 1 systems, 0 open incidents.'
+
+      at TestContext.<anonymous> (D:\code-guard-governance\.worktrees\ta-002-c1-lx01\apps\dashboard\tests\ta-002-c1-lx01.test.ts:99:10)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'AI Governance Estate: 1 agents, 1 systems, 0 open incidents.',
+    expected: /AI Governance Estate/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at tests\ta-002-c1-lx01.test.ts:2:6700
+✖ LX01: Talk agent/system context and direct text lookup carry the identity boundary (0.5646ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'LEGACY_NON_AUTHORITATIVE'
+
+      at boundary (D:\code-guard-governance\.worktrees\ta-002-c1-lx01\apps\dashboard\tests\ta-002-c1-lx01.test.ts:63:10)
+      at TestContext.<anonymous> (D:\code-guard-governance\.worktrees\ta-002-c1-lx01\apps\dashboard\tests\ta-002-c1-lx01.test.ts:106:80)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'LEGACY_NON_AUTHORITATIVE',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

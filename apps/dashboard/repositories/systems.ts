@@ -1,10 +1,11 @@
 import { db } from "@/lib/db";
+import { legacySubject, type LegacySubjectBoundary } from "@/lib/legacy-subject";
 import type { AISystemRecord, SystemFilters, ControlState } from "@/types/systems";
 
 export async function getSystems(
   orgId: string,
   filters?: SystemFilters
-): Promise<{ systems: AISystemRecord[]; total: number }> {
+): Promise<{ systems: (AISystemRecord & LegacySubjectBoundary)[]; total: number; count_population: "LEGACY_INVENTORY" }> {
   const page = filters?.page ?? 1;
   const limit = filters?.limit ?? 20;
   const offset = (page - 1) * limit;
@@ -23,13 +24,13 @@ export async function getSystems(
     .order("created_at", { ascending: false })
     .range(offset, offset + limit - 1);
 
-  return { systems: (data as AISystemRecord[]) ?? [], total: count ?? 0 };
+  return { systems: ((data as AISystemRecord[]) ?? []).map(legacySubject), total: count ?? 0, count_population: "LEGACY_INVENTORY" };
 }
 
 export async function getSystemById(
   orgId: string,
   systemId: string
-): Promise<AISystemRecord | null> {
+): Promise<(AISystemRecord & LegacySubjectBoundary) | null> {
   const { data } = await db.write
     .from("ai_systems")
     .select("*")
@@ -37,7 +38,7 @@ export async function getSystemById(
     .eq("system_id", systemId)
     .throwOnError().maybeSingle();
 
-  return (data as AISystemRecord) ?? null;
+  return data ? legacySubject(data as AISystemRecord) : null;
 }
 
 export async function getSystemWithOwner(
@@ -96,7 +97,7 @@ export async function createSystem(
     .single();
 
   if (error) throw new Error(`Failed to create system: ${error.message}`);
-  return data as AISystemRecord;
+  return legacySubject(data as AISystemRecord);
 }
 
 export async function updateSystem(
@@ -113,7 +114,7 @@ export async function updateSystem(
     .single();
 
   if (error) throw new Error(`Failed to update system: ${error.message}`);
-  return data as AISystemRecord;
+  return legacySubject(data as AISystemRecord);
 }
 
 export async function getSystemCompliance(

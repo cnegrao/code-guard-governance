@@ -1,11 +1,12 @@
 import { db } from "@/lib/db";
+import { LEGACY_SUBJECT_BOUNDARY, LEGACY_SUBJECT_LIMITATION, type LegacySubjectBoundary } from "@/lib/legacy-subject";
 import { LEGACY_RISK_LABEL } from "@/lib/legacy-risk";
 import { projectAgentOversight, containLegacyOversightText } from "@/lib/agent-detail-dto";
 import { legacyControlEnvelope, LEGACY_CONTROL_AUTHORITY, type LegacyControlEnvelope } from "@/lib/legacy-control-dto";
 import type { AgentDetailAgent } from "@/types/agents";
 import { resolveLegacyControlState } from "@/repositories/agents";
 
-export interface AgentGraphNode extends LegacyControlEnvelope {
+export interface AgentGraphNode extends LegacyControlEnvelope, LegacySubjectBoundary {
   agent_id: string;
   agent_code: string;
   name: string;
@@ -62,7 +63,9 @@ export interface UnifiedGraphEdge {
   metadata: Record<string, unknown>;
 }
 
-export interface UnifiedGraph {
+export interface UnifiedGraph extends LegacySubjectBoundary {
+  count_population: "LEGACY_INVENTORY";
+  canonical_population: "UNKNOWN";
   nodes: UnifiedGraphNode[];
   edges: UnifiedGraphEdge[];
   agentCount: number;
@@ -346,6 +349,7 @@ export async function getUnifiedGraph(orgId: string): Promise<UnifiedGraph> {
 
     return {
       agent_id: a.agent_id as string,
+      ...LEGACY_SUBJECT_BOUNDARY,
       agent_code: a.agent_code as string,
       name: a.name as string,
       agent_type: a.agent_type as string,
@@ -742,8 +746,11 @@ export async function getUnifiedGraph(orgId: string): Promise<UnifiedGraph> {
   const svcCount = nodes.filter((n) => !isAgentNode(n) && n.nodeType === "service").length;
 
   return {
+    ...LEGACY_SUBJECT_BOUNDARY,
+    count_population: "LEGACY_INVENTORY",
+    canonical_population: "UNKNOWN",
     nodes: nodes.map(node => {
-      if (!isAgentNode(node)) return node;
+      if (!isAgentNode(node)) return { ...node, ...LEGACY_SUBJECT_BOUNDARY, metadata: { ...node.metadata, ...LEGACY_SUBJECT_BOUNDARY } };
       // Raw refs are needed only while constructing the graph. Expose the scalar
       // locators used by Talk, never historical nested oversight/ledger payloads.
       const { external_refs, cg_ag_007_oversight: _historicalFlag, ...publicNode } = node as AgentGraphNode & { cg_ag_007_oversight?: boolean };
@@ -755,14 +762,14 @@ export async function getUnifiedGraph(orgId: string): Promise<UnifiedGraph> {
           ["string", "boolean", "number"].includes(typeof value))),
         external_refs: { discovery: { ...locators, isAutonomous: discovery?.isAutonomous === true } } };
     }),
-    edges,
+    edges: edges.map(edge => ({ ...edge, metadata: { ...edge.metadata, ...LEGACY_SUBJECT_BOUNDARY } })),
     agentCount,
     discoveryCount: discCount,
     systemCount,
     incidentCount,
     findingCount,
     regulationCount,
-    summary: `Unified knowledge graph: ${nodes.length} nodes, ${edges.length} edges. ` +
+    summary: `${LEGACY_SUBJECT_LIMITATION}\nLegacy inventory graph: ${nodes.length} nodes, ${edges.length} edges. ` +
       `${agentCount} agents, ${systemCount} systems, ${incidentCount} incidents, ` +
       `${findingCount} findings, ${repoCount} repos, ${domainCount} domains, ${svcCount} services.`,
   };

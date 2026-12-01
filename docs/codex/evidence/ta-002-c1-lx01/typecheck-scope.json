@@ -1,0 +1,19 @@
+{
+  "extends": "../../../../apps/dashboard/tsconfig.json",
+  "compilerOptions": { "incremental": false },
+  "include": [],
+  "files": [
+    "../../../../apps/dashboard/lib/legacy-subject.ts",
+    "../../../../apps/dashboard/lib/legacy-control-dto.ts",
+    "../../../../apps/dashboard/repositories/agents.ts",
+    "../../../../apps/dashboard/repositories/systems.ts",
+    "../../../../apps/dashboard/repositories/search.ts",
+    "../../../../apps/dashboard/repositories/talk.ts",
+    "../../../../apps/dashboard/services/agents.ts",
+    "../../../../apps/dashboard/services/systems.ts",
+    "../../../../apps/dashboard/services/knowledge-graph.ts",
+    "../../../../apps/dashboard/services/talk.ts",
+    "../../../../apps/dashboard/tests/ta-002-c1-lx01.test.ts",
+    "../../../../apps/dashboard/tests/ta-002-c1-static.test.ts"
+  ]
+}
