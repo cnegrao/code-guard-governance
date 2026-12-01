@@ -1,5 +1,11 @@
 # CodeGuard AI - Architecture Overview v2.0
 
+> Current-code correction (TA-002-C3, 2026-12-01): the diagrams below are historical.
+> CostAnalytics was removed by PR #110; BudgetAlerts and SmartRouter had no remaining
+> product callers and were removed in C3. The active LLMRouter monthly threshold is a local
+> NON_AUTHORITATIVE warnings only, with no budget percentage or financial authority.
+> See `../../docs/codex/evidence/2026-12-01-ta-002-c3-lx05.md` for the caller inventory.
+
 ## 🎯 Vision
 
 CodeGuard AI é um sistema de compliance automatizado de classe enterprise que combina **análise estática local** com **agentes de IA otimizados para custo** para auditoria profunda de conformidade.

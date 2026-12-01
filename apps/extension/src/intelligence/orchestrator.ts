@@ -275,13 +275,6 @@ export class ComplianceOrchestrator {
     }
 
     /**
-     * Verifica limite mensal de custo
-     */
-    checkCostLimit(): { exceeded: boolean; percentage: number; warning?: string } {
-        return this.router.checkMonthlyLimit();
-    }
-
-    /**
      * Mapeia provider para modelo específico por task
      */
     private getModelForProvider(provider: string, task: TaskType): string {

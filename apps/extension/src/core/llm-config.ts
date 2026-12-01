@@ -189,6 +189,14 @@ export const PROVIDERS: Record<string, LLMProviderConfig> = {
  * - Embeddings: SiliconFlow (10x mais barato)
  * - Explain: Kimi (contexto longo para análise completa)
  */
+// Local estimate-based warning configuration. No tenant financial authority or enforcement.
+export const LOCAL_LIMIT_BOUNDARY = Object.freeze({
+    authority: 'NON_AUTHORITATIVE',
+    scope: 'LOCAL_PROCESS',
+    source: 'LOCAL_DEFAULT',
+    behavior: 'WARNING_ONLY',
+} as const);
+
 export const ROUTING_CONFIG = {
     // Provider primário por tarefa
     primary: {
@@ -206,13 +214,10 @@ export const ROUTING_CONFIG = {
         explain: ['kimi', 'openai', 'siliconflow', 'openrouter'],
     } as const,
 
-    // Limites de custo (alertas)
+    // Active local warning thresholds only; not observed/validated tenant values.
     costLimits: {
-        maxPerScan: 0.01,      // $0.01 máximo por scan
-        maxPerPatch: 0.05,     // $0.05 máximo por patch
-        maxPerEmbed: 0.001,    // $0.001 máximo por embedding
-        maxPerExplain: 0.02,   // $0.02 máximo por explicação
-        maxMonthly: 1000,      // $1000/mês (trigger alerta)
+        ...LOCAL_LIMIT_BOUNDARY,
+        maxMonthly: 1000,
     },
 
     // Estimativas de tokens por operaçãoção
@@ -226,15 +231,6 @@ export const ROUTING_CONFIG = {
 
 export type TaskType = 'scan' | 'patch' | 'embeddings' | 'explain';
 export type ProviderName = keyof typeof PROVIDERS;
-
-/**
- * Alias for compatibility with SmartRouter
- */
-export const ACTIVE_CONFIG = {
-    routing: ROUTING_CONFIG.primary,
-    fallbacks: ROUTING_CONFIG.fallbacks,
-    costLimits: ROUTING_CONFIG.costLimits,
-};
 
 /**
  * Get the best provider for a task
@@ -304,15 +300,6 @@ export function estimateCost(
     const inputCost = ((estimates.input || 0) / 1_000_000) * provider.pricing.inputPer1M;
     const outputCost = ((estimates.output || 0) / 1_000_000) * provider.pricing.outputPer1M;
     return inputCost + outputCost;
-}
-
-/**
- * Check if cost is within limits
- */
-export function checkCostLimit(task: TaskType, estimatedCost: number): boolean {
-    const limitKey = `maxPer${task.charAt(0).toUpperCase() + task.slice(1)}` as keyof typeof ROUTING_CONFIG.costLimits;
-    const limit = ROUTING_CONFIG.costLimits[limitKey];
-    return estimatedCost <= (limit || Infinity);
 }
 
 /**
