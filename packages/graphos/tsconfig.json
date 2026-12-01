@@ -14,7 +14,9 @@
     "allowImportingTsExtensions": true,
     "jsx": "preserve",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@council/graphos": ["./src"],
+      "@council/graphos/*": ["./src/*"]
     }
   },
   "include": ["governed.ts", "src/**/*.ts", "test/**/*.ts"],
