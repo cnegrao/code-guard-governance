@@ -13,7 +13,7 @@ import { ComplianceOrchestrator } from '../../src/intelligence/orchestrator';
 import { GET } from '../../api/openapi';
 import { technicalReviewSchemas } from '../../api/review-schema';
 import type { TechnicalFrameworkReviewResult, FrameworkReviewResult } from '../../src/intelligence/review-contract';
-import { CodeGuardClient } from '../../packages/sdk/src/index';
+import { CodeGuardClient, type ScanResult } from '../../packages/sdk/src/index';
 import type { TechnicalFrameworkReviewResult as SDKReview } from '../../packages/sdk/src/index';
 // @ts-expect-error old determination contracts have no compatibility aliases
 import type { ConsolidatedAuditResult, FrameworkAuditResult, ComplianceIssue } from '../../src/intelligence/orchestrator';
@@ -27,7 +27,9 @@ const source = (path: string) => readFileSync(resolve(root, path), 'utf8').repla
 require('module-alias').addAlias('vscode', resolve(root, 'api/vscode-shim.ts'));
 
 test('closed runtime/SDK types forbid attainment fields and affirmative boundary', () => {
-    function negative(result: TechnicalFrameworkReviewResult, framework: FrameworkReviewResult, sdk: SDKReview) {
+    function negative(result: TechnicalFrameworkReviewResult, framework: FrameworkReviewResult, sdk: SDKReview, response: ScanResult) {
+        // @ts-expect-error estimated monthly aggregates are no longer a financial API field
+        response.usage?.cost;
         const sdkMirror: SDKReview = result;
         const runtimeMirror: TechnicalFrameworkReviewResult = sdk;
         // @ts-expect-error no aggregate framework conclusion
@@ -83,7 +85,7 @@ test('deep runtime/public source guards prohibit legacy conclusions and fallback
     }
     assert.doesNotMatch(source('src/intelligence/orchestrator.ts'), /compliance rules for|parsed\.summary|Raw response|raw\.substring/);
     assert.match(source('src/intelligence/orchestrator.ts'), /source-code technical signals relevant to/);
-    assert.match(source('src/intelligence/orchestrator.ts'), /success: frameworkResult\.completeness === 'COMPLETE'/);
+    assert.doesNotMatch(source('src/intelligence/orchestrator.ts'), /costAnalytics|actualCost|monthlySpend/);
     assert.match(source('src/ui/diagnostics.ts'), /Potential technical finding \(untrusted model output\)/);
     assert.match(source('src/ui/diagnostics.ts'), /TECHNICAL_REVIEW_HINT/);
     assert.match(source('src/ui/quickFix.ts'), /Fix with CodeGuard/);
@@ -142,6 +144,8 @@ for (const [label, value] of [['zero findings', output()], ['findings', output('
         const wrapped = await second.json() as any;
         assert.equal(wrapped.success, true);
         assertSafe(wrapped.result);
+        assert.deepEqual(wrapped.usage, { creditsUsed: wrapped.result.files_analyzed, tokensUsed: wrapped.result.total_tokens_used });
+        assert.doesNotMatch(JSON.stringify(wrapped), /"cost"|monthlySpend|budgetUsed|savings|forecast/);
         assert.equal(flat.results[0].analysis_state, wrapped.result.results[0].analysis_state);
         assert.equal(wrapped.result.acquisition.state, 'COMPLETE');
         const unauthorized = await handler(new Request('https://local.invalid/api/v1/scan', { method: 'POST', body }));

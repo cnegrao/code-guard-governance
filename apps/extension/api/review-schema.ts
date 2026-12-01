@@ -529,8 +529,7 @@ export const technicalReviewSchemas = {
                 "additionalProperties": false,
                 "required": [
                     "creditsUsed",
-                    "tokensUsed",
-                    "cost"
+                    "tokensUsed"
                 ],
                 "properties": {
                     "creditsUsed": {
@@ -540,9 +539,6 @@ export const technicalReviewSchemas = {
                     "tokensUsed": {
                         "type": "integer",
                         "minimum": 0
-                    },
-                    "cost": {
-                        "type": "number"
                     }
                 }
             }

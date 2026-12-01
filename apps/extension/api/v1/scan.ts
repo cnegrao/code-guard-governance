@@ -25,7 +25,6 @@ interface ScanResponse {
     usage?: {
         creditsUsed: number;
         tokensUsed: number;
-        cost: number;
     };
 }
 
@@ -55,7 +54,6 @@ const mockVscode = {
 // Import after mock
 import { ComplianceOrchestrator } from '../../src/intelligence/orchestrator';
 import { ContextBatcher } from '../../src/intelligence/batcher';
-import { costAnalytics } from '../../src/dashboard/cost-analytics';
 
 /**
  * Main handler for HTTP requests
@@ -149,16 +147,12 @@ export async function handler(req: Request): Promise<Response> {
 
         const result = await orchestrator.runAudit(body.region, body.frameworks, undefined, undefined, undefined, true);
 
-        // Get usage from analytics
-        const summary = costAnalytics.getSummary();
-
         const response: ScanResponse = {
             success: true,
             result,
             usage: {
                 creditsUsed: 1 * result.files_analyzed,
-                tokensUsed: result.total_tokens_used,
-                cost: summary.thisMonth.cost
+                tokensUsed: result.total_tokens_used
             }
         };
 

@@ -16,12 +16,7 @@ import { ContextBatcher, BatchedContext, FileContext } from './batcher';
 import { FrameworkConfig, getFrameworksByRegion, getLLMForFramework } from './frameworks';
 import { getPromptForFramework } from './prompts';
 import { LLMRouter, getLLMRouter } from '../core/llm-router';
-import { getProviderForTask, estimateCost, PROVIDERS, TaskType, ROUTING_CONFIG } from '../core/llm-config';
-
-// Cost Management System
-import { costAnalytics, getCostAnalytics } from '../dashboard/cost-analytics';
-import { budgetAlerts, getBudgetAlerts } from '../alerts/budget-alerts';
-import { smartRouter, getSmartRouter } from '../optimization/smart-router';
+import { PROVIDERS, TaskType } from '../core/llm-config';
 
 // Antigravity Core (MCP)
 import { RepoIntelligence } from './ril';
@@ -40,13 +35,6 @@ export class ComplianceOrchestrator {
     private memory: CodingMemory;
     private patcher: PatchEngine;
 
-    private usageStats: {
-        scans: number;
-        tokensUsed: number;
-        estimatedCost: number;
-        providers: Record<string, number>;
-    };
-
     constructor() {
         this.batcher = new ContextBatcher(80000); // 80k tokens per batch
         this.router = getLLMRouter();
@@ -56,47 +44,7 @@ export class ComplianceOrchestrator {
         this.ril = new RepoIntelligence({ memory: this.memory });
         this.patcher = new PatchEngine();
 
-        this.usageStats = {
-            scans: 0,
-            tokensUsed: 0,
-            estimatedCost: 0,
-            providers: {}
-        };
-
-        // Initialize cost management system
-        this.setupCostManagement();
         console.error('[Orchestrator] Stack Antigravity v2.0 inicializado (RIL + Memory + Patch)');
-    }
-
-    /**
-     * Configure cost management system with alerts and monitoring
-     */
-    private setupCostManagement(): void {
-        // Set budget limit from config
-        const monthlyLimit = ROUTING_CONFIG.costLimits.maxMonthly || 1000;
-        budgetAlerts.setLimit(monthlyLimit);
-
-        // Listen for budget alerts
-        budgetAlerts.on('alert', (alert) => {
-            console.error(`🚨 [BUDGET ALERT] ${alert.severity.toUpperCase()}: ${alert.message}`);
-            console.error(`   Spend: $${alert.currentSpend.toFixed(2)} / $${alert.limit} (${alert.percentage.toFixed(1)}%)`);
-        });
-
-        // Listen for circuit breaker events
-        smartRouter.on('circuitOpen', ({ provider, resetAt }) => {
-            console.warn(`⚠️ [SmartRouter] Circuit OPENED for ${provider}, reset at ${resetAt}`);
-        });
-
-        smartRouter.on('circuitClose', ({ provider }) => {
-            console.error(`✅ [SmartRouter] Circuit CLOSED for ${provider}`);
-        });
-
-        // Listen for routing decisions
-        smartRouter.on('route', (decision) => {
-            console.error(`[SmartRouter] Routed to ${decision.provider} (${decision.reason})`);
-        });
-
-        console.error(`[CostManagement] Configurado: limite $${monthlyLimit}/mês`);
     }
 
     /**
@@ -158,13 +106,11 @@ export class ComplianceOrchestrator {
         }
 
         let totalTokensUsed = 0;
-        let totalEstimatedCost = 0;
         const incrementPerFramework = 100 / frameworks.length;
 
         // NOVO: Selecionar provider otimizado para scan
         const scanRouting = this.router.route('scan');
         console.error(`[Orchestrator] Scan Provider: ${scanRouting.provider} (${scanRouting.reason})`);
-        console.error(`[Orchestrator] Custo estimado por batch: $${scanRouting.estimatedCost.toFixed(4)}`);
 
         // 3. Run each framework audit
         for (const framework of frameworks) {
@@ -179,41 +125,15 @@ export class ComplianceOrchestrator {
                 frameworkResult.execution_time_ms = Date.now() - frameworkStartTime;
                 results.push(frameworkResult);
 
-                // Calcular tokens e custo real
+                // Descriptive token tracking only.
                 const batchTokens = batches.reduce((sum, b) => sum + b.totalTokens, 0);
                 const outputTokens = frameworkResult.findings.length * 200;
                 totalTokensUsed += batchTokens;
 
                 // Registrar uso no router para tracking
                 this.router.trackUsage(scanRouting.provider, batchTokens, outputTokens);
-                const actualCost = scanRouting.estimatedCost * batches.length;
-                totalEstimatedCost += actualCost;
-
-                // 🆕 Registrar métricas no CostAnalytics
-                costAnalytics.record({
-                    provider: scanRouting.provider,
-                    task: 'scan',
-                    tokensIn: batchTokens,
-                    tokensOut: outputTokens,
-                    cost: actualCost,
-                    latency: frameworkResult.execution_time_ms,
-                    // Operational execution/completeness only, independent of finding count/severity.
-                    success: frameworkResult.completeness === 'COMPLETE'
-                });
-
             } catch (error) {
                 console.error(`Error auditing ${framework.id}:`, error);
-
-                // 🆕 Registrar falha no CostAnalytics
-                costAnalytics.record({
-                    provider: scanRouting.provider,
-                    task: 'scan',
-                    tokensIn: 0,
-                    tokensOut: 0,
-                    cost: 0,
-                    latency: Date.now() - frameworkStartTime,
-                    success: false
-                });
 
                 results.push(this.unknownFramework(framework, batches, 'ANALYSIS_FAILURE', scanRouting.provider));
             }
@@ -252,11 +172,6 @@ export class ComplianceOrchestrator {
                 }
             }
         }
-
-        // 🆕 Atualizar alertas de orçamento após audit completo
-        const currentMonthlySpend = costAnalytics.getSummary().thisMonth.cost;
-        budgetAlerts.updateSpend(currentMonthlySpend);
-        console.error(`[Orchestrator] Technical review execution finished. Custo total: $${totalEstimatedCost.toFixed(4)}, Mensal: $${currentMonthlySpend.toFixed(2)}`);
 
         // Descriptive technical counts only; no aggregate attainment state.
         const allFindings = results.flatMap(r => r.findings);
@@ -356,45 +271,6 @@ export class ComplianceOrchestrator {
             files: files.length,
             tokens,
             batches: batches.length
-        };
-    }
-
-    /**
-     * Retorna estatísticas combinadas de uso e custo (LLMRouter + CostAnalytics)
-     */
-    getUsageStats(): {
-        monthlySpend: number;
-        byProvider: Record<string, { calls: number; tokens: number; cost: number }>;
-        savings: number;
-        forecast: { projectedSpend: number; daysUntilLimit: number | null };
-        recommendations: Array<{ type: string; severity: string; message: string }>;
-    } {
-        // Dados do LLMRouter
-        const routerStats = this.router.getStats();
-
-        // Dados do CostAnalytics (mais detalhados)
-        const analyticsSummary = costAnalytics.getSummary();
-        const recommendations = costAnalytics.getRecommendations();
-
-        // Dados de forecast do BudgetAlerts
-        const forecast = budgetAlerts.getForecast();
-
-        // Usar CostAnalytics como fonte principal (mais preciso)
-        const totalCost = analyticsSummary.thisMonth.cost;
-
-        return {
-            monthlySpend: totalCost,
-            byProvider: analyticsSummary.byProvider as any,
-            savings: analyticsSummary.savings.vsOpenAI - analyticsSummary.savings.actual,
-            forecast: {
-                projectedSpend: forecast.projectedSpend,
-                daysUntilLimit: forecast.daysUntilLimit
-            },
-            recommendations: recommendations.map(r => ({
-                type: r.type,
-                severity: r.severity,
-                message: r.message
-            }))
         };
     }
 

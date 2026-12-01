@@ -91,7 +91,7 @@ export interface ScanResult {
     success: boolean;
     result?: TechnicalFrameworkReviewResult;
     error?: string;
-    usage?: { creditsUsed: number; tokensUsed: number; cost: number };
+    usage?: { creditsUsed: number; tokensUsed: number };
 }
 
 export interface PatchRequest {

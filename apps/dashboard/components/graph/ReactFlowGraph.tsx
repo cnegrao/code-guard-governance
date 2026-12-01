@@ -86,7 +86,6 @@ function buildNodes(list: UnifiedGraphNode[], highlight?: string, cluster?: stri
           containsPii: enrichment?.containsPii,
           containsFinancial: enrichment?.containsFinancial,
           doraExposure: enrichment?.doraExposure,
-          costEstimate: enrichment?.costEstimate,
         },
         position: { x: 0, y: 0 },
         style: {

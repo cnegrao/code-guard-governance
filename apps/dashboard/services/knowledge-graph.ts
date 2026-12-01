@@ -36,8 +36,6 @@ export interface AgentGraphNode extends LegacyControlEnvelope, LegacySubjectBoun
     containsFinancial?: boolean;
     containsHealth?: boolean;
     lineageRiskLevel?: string;
-    costEstimate?: number;
-    costRisk?: string;
     fapiCompliant?: boolean;
     financialServices?: boolean;
   };
@@ -344,7 +342,6 @@ export async function getUnifiedGraph(orgId: string): Promise<UnifiedGraph> {
     const discovery = (a.external_refs as Record<string, Record<string, unknown>> | undefined)?.discovery as Record<string, unknown> | undefined;
     const summary = discovery?.summary as Record<string, unknown> | undefined;
     const lineage = discovery?.lineage as Record<string, unknown> | undefined;
-    const finops = discovery?.finops as Record<string, unknown> | undefined;
     const fapi = discovery?.fapi as Record<string, unknown> | undefined;
 
     return {
@@ -381,8 +378,6 @@ export async function getUnifiedGraph(orgId: string): Promise<UnifiedGraph> {
         containsFinancial: (lineage?.containsFinancialData as boolean) ?? undefined,
         containsHealth: (lineage?.containsHealthData as boolean) ?? undefined,
         lineageRiskLevel: lineage?.riskLevel as string ?? undefined,
-        costEstimate: finops?.monthlyCostEstimate as number ?? undefined,
-        costRisk: finops?.costRisk as string ?? undefined,
         fapiCompliant: fapi?.fapiCompliant as boolean ?? undefined,
         financialServices: fapi?.financialServices as boolean ?? undefined,
       },

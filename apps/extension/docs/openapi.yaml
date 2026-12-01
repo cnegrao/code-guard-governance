@@ -523,7 +523,6 @@ components:
           "required":
             - "creditsUsed"
             - "tokensUsed"
-            - "cost"
           "properties":
             "creditsUsed":
               "type": "integer"
@@ -531,8 +530,6 @@ components:
             "tokensUsed":
               "type": "integer"
               "minimum": 0
-            "cost":
-              "type": "number"
       "description": "LEGACY_TRANSPORT_IDENTIFIER /api/v1/scan: wrapped technical result. success means HTTP/tool execution only."
 
     GraphResult:
