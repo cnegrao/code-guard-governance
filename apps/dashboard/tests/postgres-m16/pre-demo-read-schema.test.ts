@@ -9,7 +9,7 @@ test('pre-demo server read selections and ACLs match the full canonical migratio
   t.after(() => pg.stop());
   const tables = new Set<string>();
   for (const file of ['repositories/agents.ts', 'repositories/systems.ts', 'repositories/users.ts',
-    'repositories/organisations.ts', 'repositories/dashboard.ts', 'repositories/reports.ts',
+    'repositories/organisations.ts', 'repositories/dashboard.ts',
     'repositories/search.ts', 'repositories/graph.ts', 'repositories/talk.ts', 'services/knowledge-graph.ts']) {
     const text = readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
     const ast = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);

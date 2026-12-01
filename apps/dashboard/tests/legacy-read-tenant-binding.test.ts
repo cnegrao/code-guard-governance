@@ -129,7 +129,7 @@ const SERVICE_ONLY_RPCS = ['ledger_verify', 'agent_compliance_gaps', 'agent_grap
 
 test('static: no tracked consumer calls a service_role-only definer through the anon client', () => {
   for (const path of ['repositories/agents.ts', 'repositories/audit.ts', 'repositories/dashboard.ts', 'repositories/graph.ts',
-    'repositories/reports.ts', 'repositories/talk.ts', 'services/talk.ts', 'app/api/discovery/review/route.ts', 'app/api/discovery/scan/route.ts']) {
+    'repositories/talk.ts', 'services/talk.ts', 'app/api/discovery/review/route.ts', 'app/api/discovery/scan/route.ts']) {
     const text = source(path);
     for (const rpc of SERVICE_ONLY_RPCS) assert.doesNotMatch(text, new RegExp(`db\\.read\\s*\\.rpc\\(\\s*["']${rpc}["']`), `${path} ${rpc}`);
   }

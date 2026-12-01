@@ -159,15 +159,6 @@ test('O87 dashboard aggregates: legacy summary keeps its authority marker; Home 
   assert.doesNotMatch(page, /label="High Risk Agents"|label="High-Risk AI Systems"|>\s*Risk Distribution\s*</);
 });
 
-test('O87 reports: report data and every PDF section label legacy risk as LEGACY / NON-AUTHORITATIVE', () => {
-  const repo = source('repositories/reports.ts');
-  assert.equal((repo.match(/legacyRiskAuthority: LEGACY_RISK_LABEL/g) ?? []).length, 2);
-  const pdf = source('services/reports.ts');
-  assert.match(pdf, /Legacy Risk Label Distribution \(\$\{LEGACY_RISK_LABEL\}\)/);
-  assert.match(pdf, /4\. Legacy Risk Labels \(\$\{LEGACY_RISK_LABEL\}\)/);
-  assert.doesNotMatch(pdf, /"Risk Distribution"|"4\. Risk Classification"|agents classified as high risk|row\("High-Risk (Systems|Agents)"/);
-});
-
 test('O87 search: agent / system results carry the legacy authority marker and render the labelled badge', async () => {
   tableRows.agents = [{ agent_id: 'a1', agent_code: 'AG-1', name: 'Fixture', description: '', risk_level: 'high', status: 'active' }];
   tableRows.ai_systems = [{ system_id: 's1', system_code: 'SYS-1', name: 'Fixture system', description: '', risk_class: 'high', status: 'active' }];

@@ -103,13 +103,13 @@ const contained: Record<string, string> = {
   'packages/scanner/src/unified.ts': '#84',
   'packages/scanner/src/core/classifier.ts': '#84',
   'packages/scanner/src/codeguard/classifier.ts': '#84',
-  'apps/dashboard/services/reports.ts': '#84',
   'apps/dashboard/lib/agent-detail-dto.ts': '#85',
   'apps/dashboard/services/agents.ts': '#85/#86',
   'apps/dashboard/repositories/talk.ts': '#87',
   'apps/dashboard/services/knowledge-graph.ts': '#87',
 };
-const projections = new Set(['projectScannerOversight', 'projectCodeguardOversight', 'projectAgentOversight', 'projectAgentDetail', 'oversightNotice']);
+// C6 removed the dormant Reports path and its exclusive oversightNotice helper.
+const projections = new Set(['projectScannerOversight', 'projectCodeguardOversight', 'projectAgentOversight', 'projectAgentDetail']);
 test('LX07 auxiliary: list every direct/aliased/namespace projection caller and report residuals without repair', t => {
   const inventory: Array<{ file: string; line: number; projection: string; disposition: string }> = [];
   for (const file of ['apps', 'packages', 'services'].flatMap(productionFiles).sort()) {

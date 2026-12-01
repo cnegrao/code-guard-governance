@@ -22,7 +22,6 @@ const client = createClient('https://fixture.invalid', 'server-fixture', {
   } },
 });
 let dashboard: typeof import('../repositories/dashboard');
-let reports: typeof import('../repositories/reports');
 let agents: typeof import('../repositories/agents');
 let systems: typeof import('../repositories/systems');
 let search: typeof import('../repositories/search');
@@ -32,25 +31,22 @@ before(async () => {
     SessionAuthenticationError: class extends Error {},
   } });
   mock.module('../lib/db', { namedExports: { db: { write: client, read: { from() { throw Error('ANON_READ_FORBIDDEN'); } } } } });
-  dashboard = await import('../repositories/dashboard'); reports = await import('../repositories/reports');
+  dashboard = await import('../repositories/dashboard');
   agents = await import('../repositories/agents'); systems = await import('../repositories/systems');
   search = await import('../repositories/search');
 });
 test('product reads use server credentials and tenant predicates, including findings parent join', async () => {
   failedTable = ''; requests.length = 0;
-  await dashboard.getDashboardData(org); await reports.gatherReportData(org);
+  await dashboard.getDashboardData(org);
   await agents.getAgents(org); await systems.getSystems(org);
   await search.searchAll(org, 'fixture');
   assert.ok(requests.some(u => u.pathname.endsWith('/control_findings') && u.searchParams.get('select')?.includes('control_assessments!inner')));
   assert.ok(requests.some(u => u.pathname.endsWith('/governance_ledger')));
 });
-test('empty dashboard inventory omits removed aggregates; quarantined report remains unknown', async () => {
+test('empty dashboard inventory omits removed aggregates', async () => {
   failedTable = '';
   const empty = await dashboard.getDashboardData(org);
   for (const key of ['complianceRate', 'cgSysComplianceRate', 'evidenceCoverage']) assert.ok(!(key in empty));
-  const report = await reports.gatherReportData(org);
-  assert.equal(report.compliance.rate, null);
-  assert.equal(report.compliance.controlCoverage, null);
 });
 test('Discovery promotion and regulatory exports are blocked at API ingress without a database write', async () => {
   requests.length = 0;
@@ -59,15 +55,17 @@ test('Discovery promotion and regulatory exports are blocked at API ingress with
   for (const route of [await import('../app/api/reports/executive/route'), await import('../app/api/reports/ai-act/route'), await import('../app/api/reports/dora/route')]) {
     const response = await route.GET();
     assert.equal(response.status, 409);
-    assert.equal((await response.json()).status, 'NOT_ASSESSED');
+    assert.match(response.headers.get('content-type') ?? '', /application\/json/);
+    const body = await response.json();
+    assert.equal(body.status, 'NOT_ASSESSED');
+    assert.equal(body.organisationId, org);
   }
   assert.equal(requests.length, 0);
 });
-test('permission failures never become empty product populations or favourable reports', async () => {
+test('permission failures never become empty product populations', async () => {
   for (const table of ['agents', 'ai_systems', 'control_findings', 'governance_ledger']) {
     failedTable = table;
     await assert.rejects(dashboard.getDashboardData(org));
-    if (table !== 'governance_ledger') await assert.rejects(reports.gatherReportData(org));
   }
   failedTable = 'agents'; await assert.rejects(agents.getAgents(org));
   failedTable = 'ai_systems'; await assert.rejects(systems.getSystems(org));
