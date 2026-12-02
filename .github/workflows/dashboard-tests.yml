@@ -10,7 +10,8 @@ permissions:
   contents: read
 jobs:
   dashboard-tests:
-    runs-on: ubuntu-24.04
+    # The complete suite includes Windows ACL assertions for the invitation CLI.
+    runs-on: windows-2025
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
