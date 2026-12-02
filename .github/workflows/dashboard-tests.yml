@@ -1,0 +1,27 @@
+name: Dashboard tests
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+permissions:
+  contents: read
+jobs:
+  dashboard-tests:
+    # The complete suite includes Windows ACL assertions for the invitation CLI.
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Source contract tests inspect immutable commits in main's history.
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Run the complete dashboard suite
+        run: npm test --workspace apps/dashboard
