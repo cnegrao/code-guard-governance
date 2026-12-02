@@ -1,0 +1,13 @@
+{
+  "name": "@council/assurance-hub-contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "types": "src/index.ts",
+  "dependencies": { "@council/canonical-contracts": "^0.1.0" },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs"
+  }
+}
