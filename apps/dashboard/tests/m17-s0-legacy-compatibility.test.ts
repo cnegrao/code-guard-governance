@@ -172,16 +172,33 @@ test('O87 search: agent / system results carry the legacy authority marker and r
 });
 
 test('O87 knowledge-graph overlay: legacy risk stays labelled and incident impact is not inferred', async () => {
-  tableRows.agents = [{ agent_id: 'a1', agent_code: 'AG-1', name: 'Fixture', agent_type: 'assistive', risk_level: 'critical', status: 'active' }];
+  tableRows.agents = [
+    { agent_id: 'a1', agent_code: 'AG-1', name: 'Fixture', agent_type: 'assistive', risk_level: 'critical', status: 'active' },
+    { agent_id: 'a2', agent_code: 'AG-2', name: 'Fixture target', agent_type: 'assistive', risk_level: 'low', status: 'active' },
+  ];
+  // A recorded legacy edge exercises C1's envelope after LX06 removes inferred incident edges.
+  tableRows.agent_edges = [{ source_agent_id: 'a1', target_agent_id: 'a2', relationship_type: 'CALLS',
+    is_active: true, carries_pii: true, carries_phi: false, carries_financial: false }];
   tableRows.ict_incidents = [{ incident_id: 'i1', incident_code: 'INC-1', title: 'Incident', severity: 'high', status: 'open' }];
   const { getUnifiedGraph, isAgentNode } = await import('../services/knowledge-graph');
   const graph = await getUnifiedGraph('org-1');
   const agent = graph.nodes.find(n => isAgentNode(n)) as any;
   assert.equal(agent.risk_level, 'critical'); assert.equal(agent.risk_level_authority, LABEL);
+  const recorded = graph.edges.filter(e => e.id === 'a1-a2-CALLS');
+  assert.equal(recorded.length, 1, 'the legacy edge assertion must not be vacuous');
+  assert.deepEqual(recorded[0].metadata, {
+    carries_pii: true, carries_phi: false, carries_financial: false,
+    canonical_subject: false, subject_authority: 'LEGACY_NON_AUTHORITATIVE', subject_population: 'LEGACY_INVENTORY',
+  });
+  for (const edge of graph.edges) {
+    assert.equal(edge.metadata.canonical_subject, false, edge.id);
+    assert.equal(edge.metadata.subject_authority, 'LEGACY_NON_AUTHORITATIVE', edge.id);
+    assert.equal(edge.metadata.subject_population, 'LEGACY_INVENTORY', edge.id);
+  }
   const inferred = graph.edges.filter((e: any) => e.type === 'affects');
   assert.equal(inferred.length, 0, 'LX06 removes inferred incident impact');
   assert.match(source('components/graph/ReactFlowGraph.tsx'), /<LegacyRiskBadge value=\{selectedNode\.risk_level\} \/>/);
-  delete tableRows.agents; delete tableRows.ict_incidents;
+  delete tableRows.agents; delete tableRows.agent_edges; delete tableRows.ict_incidents;
 });
 
 test('O87 agents API: output and the ?risk= filter are declared legacy / non-authoritative', async () => {

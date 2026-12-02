@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import ts from 'typescript';
 
@@ -28,14 +28,15 @@ test('LX06: only three inventoried operational reads may access ict_incidents; n
     'apps/dashboard/services/knowledge-graph.ts']);
 });
 test('LX06: removed projections, evidence type and fabricated incident links cannot return', () => {
-  for (const file of ['apps/dashboard/repositories/dashboard.ts', 'apps/dashboard/repositories/reports.ts']) {
-    const text = source(file);
-    assert.doesNotMatch(text, /ict_incidents|openIncidents|openDoraIncidents|recentIncidents|doraMajorIncidents|totalIncidents|majorIncidents/);
-    // Even indirect graph dependencies must not fetch the removed incident input.
-    assert.doesNotMatch(text, /getUnifiedGraph\(orgId\)/);
-    assert.match(text, /includeLegacyIncidents: false/);
+  // C6 owns removal of these modules; LX06 must never restore them for a test.
+  for (const file of ['apps/dashboard/repositories/reports.ts', 'apps/dashboard/services/reports.ts']) {
+    assert.equal(existsSync(resolve(root, file)), false, file);
   }
-  assert.doesNotMatch(source('apps/dashboard/services/reports.ts'), /data\.incidents|totalIncidents|majorIncidents|No DORA incidents/);
+  const dashboard = source('apps/dashboard/repositories/dashboard.ts');
+  assert.doesNotMatch(dashboard, /ict_incidents|openIncidents|openDoraIncidents|recentIncidents|doraMajorIncidents|totalIncidents|majorIncidents/);
+  // Even indirect graph dependencies must not fetch the removed incident input.
+  assert.doesNotMatch(dashboard, /getUnifiedGraph\(orgId\)/);
+  assert.match(dashboard, /includeLegacyIncidents: false/);
   const graph = source('apps/dashboard/services/knowledge-graph.ts');
   assert.doesNotMatch(graph, /\bincidentCount\b|type: "(?:affects|involves)"/);
   assert.match(graph, /metadata: projectLegacyIncident\(inc, orgId\)/);

@@ -36,7 +36,6 @@ const transport = { from(table: string) {
   return { async throwOnError() { return { data: [] }; } };
 } };
 let dashboard: typeof import('../repositories/dashboard');
-let reports: typeof import('../repositories/reports');
 let search: typeof import('../repositories/search');
 let talk: typeof import('../repositories/talk');
 let graph: typeof import('../services/knowledge-graph');
@@ -54,7 +53,7 @@ before(async () => {
     generateGovernanceAnswer: async (_p: unknown, _o: unknown, system: string, context: string) => { prompt = system + context; return modelAnswer; },
   } });
   mock.method(globalThis, 'fetch', async () => { throw Error('NETWORK_PROHIBITED'); });
-  dashboard = await import('../repositories/dashboard'); reports = await import('../repositories/reports');
+  dashboard = await import('../repositories/dashboard');
   search = await import('../repositories/search'); talk = await import('../repositories/talk');
   graph = await import('../services/knowledge-graph'); service = await import('../services/talk');
 });
@@ -71,13 +70,9 @@ function boundary(row: Row) {
   assert.equal(row.incident_source.table, 'gov_repo.ict_incidents');
   assert.equal(row.incident_source.organisationId, 'org-a');
 }
-test('LX06: unused dashboard/report incident projections and incident-derived reporting conclusions are removed', async () => {
+test('LX06: unused dashboard incident projections and indirect incident reads are removed', async () => {
   const summary = await dashboard.getDashboardData('org-a');
   for (const field of ['openIncidents', 'openDoraIncidents', 'recentIncidents', 'doraMajorIncidents']) assert.ok(!(field in summary), field);
-  const report = await reports.gatherReportData('org-a');
-  assert.ok(!('incidents' in report));
-  assert.ok(!('totalIncidents' in report.dora)); assert.ok(!('majorIncidents' in report.dora));
-  assert.equal(report.dora.reportingStatus, 'UNKNOWN');
   assert.ok(!reads.some(r => r.table === 'ict_incidents'), 'unused incident reads must also be skipped in graph dependencies');
 });
 test('LX06: live search labels legacy records, binds tenant and strips injected authority/fields', async () => {
