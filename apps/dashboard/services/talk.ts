@@ -7,6 +7,7 @@ import { CODING_MEMORY_UNAVAILABLE, type TalkRetrievalState } from "@/lib/talk-r
 import type { GovernanceAnswer } from "@/repositories/talk";
 import { mentionsOversight, OVERSIGHT_LIMITATION } from "@/lib/agent-detail-dto";
 import { LEGACY_SUBJECT_BOUNDARY, LEGACY_SUBJECT_LIMITATION, containLegacySubjectText } from "@/lib/legacy-subject";
+import { LEGACY_INCIDENT_LIMITATION, containLegacyIncidentText } from "@/lib/legacy-incident";
 
 const MEMORY: Map<string, Array<{ query: string; answer: string }>> = new Map();
 
@@ -76,7 +77,7 @@ export async function ask(principal: GovernanceWritePrincipal, query: string): P
 
     try {
       const llmAnswer = await generateGovernanceAnswer(llm, orgId,
-        `${GOVERNANCE_SYSTEM_PROMPT}\n${LEGACY_SUBJECT_LIMITATION}\n${OVERSIGHT_LIMITATION}\nNever infer effective supervision from historical labels, manual flags, semantic snippets or coding memory.`,
+        `${GOVERNANCE_SYSTEM_PROMPT}\n${LEGACY_SUBJECT_LIMITATION}\n${LEGACY_INCIDENT_LIMITATION}\n${OVERSIGHT_LIMITATION}\nNever infer effective supervision from historical labels, manual flags, semantic snippets or coding memory.`,
         enhancedContext, query);
 
       if (llmAnswer.trim()) {
@@ -89,7 +90,8 @@ export async function ask(principal: GovernanceWritePrincipal, query: string): P
         const answer: GovernanceAnswer = {
           // Model prose is not an admitted oversight input. Keep this deterministic
           // boundary on the returned answer as well as on retrieval and the prompt.
-          answer: mentionsOversight(llmAnswer) ? OVERSIGHT_LIMITATION : containLegacySubjectText(llmAnswer),
+          answer: containLegacyIncidentText(llmAnswer) === LEGACY_INCIDENT_LIMITATION ? LEGACY_INCIDENT_LIMITATION
+            : mentionsOversight(llmAnswer) ? OVERSIGHT_LIMITATION : containLegacySubjectText(llmAnswer),
           confidence: 78,
           citations,
           supportingData: evidence.map((e) => e.fields),
@@ -98,7 +100,7 @@ export async function ask(principal: GovernanceWritePrincipal, query: string): P
             source: "llm",
             intent_matched: "direct_context_with_lexical_lookup",
             rows_used: evidence.length,
-            confidence_rationale: `LLM-generated answer based on ${evidence.length} governance records from agents, systems, incidents, and compliance gaps.`,
+            confidence_rationale: `LLM-generated answer based on ${evidence.length} legacy records from agents, systems and compliance gaps; no incident evidence admitted.`,
           },
           evidence_count: evidence.length,
           retrieval,

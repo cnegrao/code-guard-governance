@@ -24,7 +24,7 @@ export interface EstateData {
   agentCount: number;
   discoveryCount: number;
   systemCount: number;
-  incidentCount: number;
+  legacyIncidentCount: number | "UNKNOWN";
   findingCount: number;
   regulationCount: number;
   summary: string;
