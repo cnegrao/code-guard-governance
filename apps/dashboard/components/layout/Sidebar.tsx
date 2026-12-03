@@ -16,6 +16,7 @@ const NAV_ITEMS = [
   { href: "/governance/reviews", label: "Review Queue", icon: "▤" },
   { href: "/search", label: "Search", icon: "◇" },
   { href: "/audit", label: "Audit Trail", icon: "◎" },
+  { href: "/trust-assurance", label: "Trust & Assurance", icon: "◇" },
   { href: "/reports", label: "Reports", icon: "▤" },
   { href: "/agents", label: "Legacy inventory", icon: "◆" },
 ];
