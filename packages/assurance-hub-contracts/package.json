@@ -3,7 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
+  "exports": {
+    ".": "./src/index.ts",
+    "./product": "./src/product.ts",
+    "./product-pack": "./src/product-pack.ts",
+    "./product-repository": "./src/product-repository.ts"
+  },
   "types": "src/index.ts",
   "dependencies": { "@council/canonical-contracts": "^0.1.0" },
   "scripts": {

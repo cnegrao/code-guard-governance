@@ -1,0 +1,461 @@
+{
+  "decision": "DEC-TA-003-S4-PINS",
+  "base": "a5fd6fb07dfacfef41b60125d2bebe2700b7773f",
+  "historical_integrity": "45/45",
+  "head_equal": 42,
+  "evolved_tools_pr": 93,
+  "data_inputs_head_equal": "17/17",
+  "normalization": "SHA256 over UTF-8 with CRLF normalized to LF; Git blob identity checked separately",
+  "pins": [
+    {
+      "path": "docs/architecture/ADR-GOVIA-TRUST-ASSURANCE-v1.md",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "9ad77374aa9c392013c911415f5d9cd6188a73cb",
+      "actual_blob": "9ad77374aa9c392013c911415f5d9cd6188a73cb",
+      "expected_sha256": "2ce903ea6e88bf6d78c9e7d3a70ab2f6959935d6f66d30baefc2b2a27586df1e",
+      "actual_sha256": "2ce903ea6e88bf6d78c9e7d3a70ab2f6959935d6f66d30baefc2b2a27586df1e",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/architecture/GOVIA-L0L16-CIA-v1.0-roadmap.md",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "09673d1ca3979c30269be719a161b45ad4ca67b3",
+      "actual_blob": "09673d1ca3979c30269be719a161b45ad4ca67b3",
+      "expected_sha256": "ad1a71dca174209e3bc2982d6c0a666bdf18d82cc0742169cd67f390a7af7f5b",
+      "actual_sha256": "ad1a71dca174209e3bc2982d6c0a666bdf18d82cc0742169cd67f390a7af7f5b",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/codex/evidence/2026-10-20-m17.5-s0-trust-assurance-inventory.json",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "e8316db57f39a6bce03b41a09f871ffbd8e1eb43",
+      "actual_blob": "e8316db57f39a6bce03b41a09f871ffbd8e1eb43",
+      "expected_sha256": "74d949895f23f7f53499c00f07e287d42f7c92acdeda001c5608ae6059ad8b0f",
+      "actual_sha256": "74d949895f23f7f53499c00f07e287d42f7c92acdeda001c5608ae6059ad8b0f",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/codex/evidence/2026-10-20-m17.5-s0-trust-assurance-inventory.md",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "da2a247c464809c392a5fd03b2cea3da85110f7b",
+      "actual_blob": "da2a247c464809c392a5fd03b2cea3da85110f7b",
+      "expected_sha256": "699f19874477652181153308a5bab0ca53ad1e4432dcda4c4bf0f86c7b39b02a",
+      "actual_sha256": "699f19874477652181153308a5bab0ca53ad1e4432dcda4c4bf0f86c7b39b02a",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/codex/evidence/2026-10-20-m17.5-s1-source-crosswalk.md",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "0c8553a55a7b912bebadcecd9a72244bb9edb14e",
+      "actual_blob": "0c8553a55a7b912bebadcecd9a72244bb9edb14e",
+      "expected_sha256": "2d6dd5bb7eeaf88f402fdbfc7b3a225f509a1e4f9a40d704ef5d227f4b99e8f4",
+      "actual_sha256": "2d6dd5bb7eeaf88f402fdbfc7b3a225f509a1e4f9a40d704ef5d227f4b99e8f4",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/codex/evidence/2026-10-20-m17.5-s2-gaps-claims.md",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "0c5932752750e9e69ef3f5717afc07a01e23dc94",
+      "actual_blob": "0c5932752750e9e69ef3f5717afc07a01e23dc94",
+      "expected_sha256": "d1889b774bfaebca4f086ce8f323370e55d1dfc9a000e1b7fb88c5f198c76a2c",
+      "actual_sha256": "d1889b774bfaebca4f086ce8f323370e55d1dfc9a000e1b7fb88c5f198c76a2c",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/codex/evidence/2026-10-20-m17.5-s3-award-readiness.md",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "3c06033cc26033a6d3af4f2c895f3de37903da7e",
+      "actual_blob": "3c06033cc26033a6d3af4f2c895f3de37903da7e",
+      "expected_sha256": "38b26e8c5cc8f6c64268a0730940abd3e77711bff009934e83747c0cc086f17d",
+      "actual_sha256": "38b26e8c5cc8f6c64268a0730940abd3e77711bff009934e83747c0cc086f17d",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/codex/evidence/2026-10-20-m17.5-s4-kpi-framework.md",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "3ab1afb6798c23b305bdef472a5d9d6a06670553",
+      "actual_blob": "3ab1afb6798c23b305bdef472a5d9d6a06670553",
+      "expected_sha256": "f6b8ba376d754add59bce12ced81a274ab27e0bb1fdd90088da556bd2c539f34",
+      "actual_sha256": "f6b8ba376d754add59bce12ced81a274ab27e0bb1fdd90088da556bd2c539f34",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/award-calendar-v0.json",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "fae65ee8b37d95073e7f6db38a663cfa1d702921",
+      "actual_blob": "fae65ee8b37d95073e7f6db38a663cfa1d702921",
+      "expected_sha256": "98a1d631b52c67507903e917c556829add35a02b8e24356c499bc9bb5fd44f19",
+      "actual_sha256": "98a1d631b52c67507903e917c556829add35a02b8e24356c499bc9bb5fd44f19",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/award-calendar-v0.md",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "1f4832b80db8b64afe9ea0b2f628a61ab72557b0",
+      "actual_blob": "1f4832b80db8b64afe9ea0b2f628a61ab72557b0",
+      "expected_sha256": "aace88bf943fe0feee4ad1cb71fd0a70c2fe03c0d0999367b6f25f55522f5f24",
+      "actual_sha256": "aace88bf943fe0feee4ad1cb71fd0a70c2fe03c0d0999367b6f25f55522f5f24",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/award-readiness-matrix-v0.json",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "fefcdf820d8d182fb1e29b958922faaba6c8785e",
+      "actual_blob": "fefcdf820d8d182fb1e29b958922faaba6c8785e",
+      "expected_sha256": "f2337cbd6ef6b07cc2a23c5e28aae90ef16a11d34bd24765abae0c1cccb38bba",
+      "actual_sha256": "f2337cbd6ef6b07cc2a23c5e28aae90ef16a11d34bd24765abae0c1cccb38bba",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/award-readiness-matrix-v0.md",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "95706c8d4cef022f4f1b7905d038f5fd0303441f",
+      "actual_blob": "95706c8d4cef022f4f1b7905d038f5fd0303441f",
+      "expected_sha256": "4e439f0d3450cbfe42e915bca11203cd65cb9ee38a3b57b911bcc472fa261299",
+      "actual_sha256": "4e439f0d3450cbfe42e915bca11203cd65cb9ee38a3b57b911bcc472fa261299",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/award-render-v0.mjs",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "766404b14ff0ab8ed15b9f81e83f4373675ea425",
+      "actual_blob": "766404b14ff0ab8ed15b9f81e83f4373675ea425",
+      "expected_sha256": "b7a9659e5cc18b6eb661b85877c418a3117a848db5e22ba4b31dab6015310a71",
+      "actual_sha256": "b7a9659e5cc18b6eb661b85877c418a3117a848db5e22ba4b31dab6015310a71",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/closure-render-v0.mjs",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "c62e1ee479f2a17084ca3e3e4ed4a554f4528959",
+      "actual_blob": "c62e1ee479f2a17084ca3e3e4ed4a554f4528959",
+      "expected_sha256": "0b7b13b6ac37575901f3a8a8eba8d94d555be3c5653bbad3c64e2b842a89c178",
+      "actual_sha256": "0b7b13b6ac37575901f3a8a8eba8d94d555be3c5653bbad3c64e2b842a89c178",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/commercial-claims-register-v0.json",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "9b55194733c824b6d5d19246c2f1aca155fd57cf",
+      "actual_blob": "9b55194733c824b6d5d19246c2f1aca155fd57cf",
+      "expected_sha256": "eaf3208146f151bf17ce8390628faadd94cd46e1a11cc10c08c3ff81de3e4107",
+      "actual_sha256": "eaf3208146f151bf17ce8390628faadd94cd46e1a11cc10c08c3ff81de3e4107",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/commercial-claims-register-v0.md",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "5559cab90d49b84780ba0ef93db1efd83bdc874f",
+      "actual_blob": "5559cab90d49b84780ba0ef93db1efd83bdc874f",
+      "expected_sha256": "06907c6b0f00ba082bce7cab2e5ef367ab274cf4129464aaf4e8099b24452dc6",
+      "actual_sha256": "06907c6b0f00ba082bce7cab2e5ef367ab274cf4129464aaf4e8099b24452dc6",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/errata-render-v1.mjs",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "be61264cfcc643759d60597f06711486e6c40932",
+      "actual_blob": "be61264cfcc643759d60597f06711486e6c40932",
+      "expected_sha256": "d6e1c2830ca1eb5c72de637768e5ff58abfd65446f511a91d3143156bb9ba752",
+      "actual_sha256": "d6e1c2830ca1eb5c72de637768e5ff58abfd65446f511a91d3143156bb9ba752",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/evidence-index-v0.json",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "95f8a4572373ca6fefcf58bbc95580f63a8e3b43",
+      "actual_blob": "95f8a4572373ca6fefcf58bbc95580f63a8e3b43",
+      "expected_sha256": "84f273f365c2721434e7b54c28f8ffe27a5e5ecc8e79037dca2fb09ade33a12f",
+      "actual_sha256": "84f273f365c2721434e7b54c28f8ffe27a5e5ecc8e79037dca2fb09ade33a12f",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/evidence-index-v0.md",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "4f691d2892c502aaac09bbb468e790401e7c113a",
+      "actual_blob": "4f691d2892c502aaac09bbb468e790401e7c113a",
+      "expected_sha256": "991e718b0c03cd15e9be5d5da56287301faa6729c017e368e2a0747576bf2938",
+      "actual_sha256": "991e718b0c03cd15e9be5d5da56287301faa6729c017e368e2a0747576bf2938",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/external-credibility-matrix-v0.md",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "ef40ea61692eb03dde4e47e0234ef0356d83de7e",
+      "actual_blob": "ef40ea61692eb03dde4e47e0234ef0356d83de7e",
+      "expected_sha256": "6a46bf1bddef532ad10f0af9a4d22647dc1fd402e7c47e709119245250e9b3ed",
+      "actual_sha256": "6a46bf1bddef532ad10f0af9a4d22647dc1fd402e7c47e709119245250e9b3ed",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/framework-crosswalk-v0.json",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "24ae2be21f517077ef0ec640f4b4b8fb8be572a9",
+      "actual_blob": "24ae2be21f517077ef0ec640f4b4b8fb8be572a9",
+      "expected_sha256": "a701d10decebc4a7b81c33b84f4412d1f33d5261b43b6f7a7055649b66b8a816",
+      "actual_sha256": "a701d10decebc4a7b81c33b84f4412d1f33d5261b43b6f7a7055649b66b8a816",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/framework-crosswalk-v0.md",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "49e31439714965c32630c9df254f7467ee231ef5",
+      "actual_blob": "49e31439714965c32630c9df254f7467ee231ef5",
+      "expected_sha256": "f1b652d5cdd250f9b7e58705d0232362fcdedf0707b91984cc85e2c1057facde",
+      "actual_sha256": "f1b652d5cdd250f9b7e58705d0232362fcdedf0707b91984cc85e2c1057facde",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/framework-source-catalog-v0.json",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "32e24e96d78f3dd1483256d6b5a2c72b506e657d",
+      "actual_blob": "32e24e96d78f3dd1483256d6b5a2c72b506e657d",
+      "expected_sha256": "d220b50f8943e337bcf20622692175165998d5cf818ca979496658bae44bfa40",
+      "actual_sha256": "d220b50f8943e337bcf20622692175165998d5cf818ca979496658bae44bfa40",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/gap-register-v0.json",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "d257548ae81c4bc5ec6c01fd5b461e2271ea8caa",
+      "actual_blob": "d257548ae81c4bc5ec6c01fd5b461e2271ea8caa",
+      "expected_sha256": "d3abd41ccbbe777966d6c30deba22026ff8475b9c6d3b686203fd0495d25af46",
+      "actual_sha256": "d3abd41ccbbe777966d6c30deba22026ff8475b9c6d3b686203fd0495d25af46",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/gap-register-v0.md",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "efda50263253d690b4db7698d5195b4efa34facf",
+      "actual_blob": "efda50263253d690b4db7698d5195b4efa34facf",
+      "expected_sha256": "83a449f3502bf6c0a3d066d24d0aa2ccfebacd5ee5a56fd34132ef25dd36b1fd",
+      "actual_sha256": "83a449f3502bf6c0a3d066d24d0aa2ccfebacd5ee5a56fd34132ef25dd36b1fd",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/kpi-framework-v0.json",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "0bd96efa393d9306a1eb332a5e7b0df80f69c4c3",
+      "actual_blob": "0bd96efa393d9306a1eb332a5e7b0df80f69c4c3",
+      "expected_sha256": "98fb96911de13a58390e9731aff31a1a7e3f51487cad7373965ed9854eacab69",
+      "actual_sha256": "98fb96911de13a58390e9731aff31a1a7e3f51487cad7373965ed9854eacab69",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/kpi-framework-v0.md",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "ca417d8825464c20d764be8ae8e058f0b0aa169e",
+      "actual_blob": "ca417d8825464c20d764be8ae8e058f0b0aa169e",
+      "expected_sha256": "5670e68b5a4b69c5fef7336ee3cd6f4cb30fdc3323fb606c2f1b3a0d5ac166b9",
+      "actual_sha256": "5670e68b5a4b69c5fef7336ee3cd6f4cb30fdc3323fb606c2f1b3a0d5ac166b9",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/kpi-render-v0.mjs",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "fd630017383967639a4c18cb42c39b448774376f",
+      "actual_blob": "fd630017383967639a4c18cb42c39b448774376f",
+      "expected_sha256": "844e77d6c57d7b98ac3a1eec57fa04f4506224a525980b82de261488472e6f94",
+      "actual_sha256": "844e77d6c57d7b98ac3a1eec57fa04f4506224a525980b82de261488472e6f94",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/legacy-containment-register-v0.md",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "5763ca02ca74689e8c831b45271dfd728ea4799c",
+      "actual_blob": "5763ca02ca74689e8c831b45271dfd728ea4799c",
+      "expected_sha256": "d20001d94f1cca7c5d24c64ac427a0a3f949bb826b57772a68dd2d92c6285623",
+      "actual_sha256": "d20001d94f1cca7c5d24c64ac427a0a3f949bb826b57772a68dd2d92c6285623",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/v0-closure-errata-v1.json",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "2a772366b2d60a08dc183b7816bf77ebf68be975",
+      "actual_blob": "2a772366b2d60a08dc183b7816bf77ebf68be975",
+      "expected_sha256": "7085113dbe5d92574987880e5078a001de3cc350f04bc780e7abc0ddaccc2e2c",
+      "actual_sha256": "7085113dbe5d92574987880e5078a001de3cc350f04bc780e7abc0ddaccc2e2c",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/v0-closure-errata-v1.md",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "fed8b0b229bb2943c8a728d2c3a9318190cc75c1",
+      "actual_blob": "fed8b0b229bb2943c8a728d2c3a9318190cc75c1",
+      "expected_sha256": "41544ec9a9c1ae0bc1a6f71afa75b9f637dcf2ef1288a1342989629d27a2acae",
+      "actual_sha256": "41544ec9a9c1ae0bc1a6f71afa75b9f637dcf2ef1288a1342989629d27a2acae",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/v0-closure-review.json",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "428c487c7d4086a3c9667de36495646f676a9459",
+      "actual_blob": "428c487c7d4086a3c9667de36495646f676a9459",
+      "expected_sha256": "6f96e074a005cb4c7f5839eb9a3fbfae269b4768d5091332708f1041780bc603",
+      "actual_sha256": "6f96e074a005cb4c7f5839eb9a3fbfae269b4768d5091332708f1041780bc603",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/v0-closure-review.md",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "d6fbf6dafd7249e20ea594abfc4c0ae2c2282890",
+      "actual_blob": "d6fbf6dafd7249e20ea594abfc4c0ae2c2282890",
+      "expected_sha256": "267b5070855579e7fbb4ad2f7f135ad02b78e11e4d76e810b022334c1c1a5b7d",
+      "actual_sha256": "267b5070855579e7fbb4ad2f7f135ad02b78e11e4d76e810b022334c1c1a5b7d",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/verify-e1-final.test.mjs",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "bda8a608ad3d688f349857d3d9a5282dba0b40df",
+      "actual_blob": "bda8a608ad3d688f349857d3d9a5282dba0b40df",
+      "expected_sha256": "4c2ea1934848cefcc558842c3a2adb26843cf25ef5f7f02956664f1897c15a6f",
+      "actual_sha256": "4c2ea1934848cefcc558842c3a2adb26843cf25ef5f7f02956664f1897c15a6f",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/verify-e1.test.mjs",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "eede530b3b09ebeb605235b59ecaf50804ab2d86",
+      "actual_blob": "eede530b3b09ebeb605235b59ecaf50804ab2d86",
+      "expected_sha256": "048a674c1abc6fb382ed7e92f0873200bc9dfbfebcca1a57a780f47c777167f5",
+      "actual_sha256": "048a674c1abc6fb382ed7e92f0873200bc9dfbfebcca1a57a780f47c777167f5",
+      "historical_ok": true,
+      "head_equal": false
+    },
+    {
+      "path": "docs/trust-assurance/verify-s2-final.test.mjs",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "d144bf3492a2c982051378a26c8d2bdae84c113c",
+      "actual_blob": "d144bf3492a2c982051378a26c8d2bdae84c113c",
+      "expected_sha256": "ccf51c88c65f888bd7bed06085aa28555c4b2f8d36fa8747d22b0ca5ed9eb6e2",
+      "actual_sha256": "ccf51c88c65f888bd7bed06085aa28555c4b2f8d36fa8747d22b0ca5ed9eb6e2",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/verify-s2.test.mjs",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "251c0a71e8265a6c913aff340b57af160fd69170",
+      "actual_blob": "251c0a71e8265a6c913aff340b57af160fd69170",
+      "expected_sha256": "df82d2378875d7c89317b2d1ed39382b958db3a3cae90c4c905c0b282dc82c06",
+      "actual_sha256": "df82d2378875d7c89317b2d1ed39382b958db3a3cae90c4c905c0b282dc82c06",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/verify-s3-final.test.mjs",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "be926149c98a76f39dde149d48bff7286cb4d58f",
+      "actual_blob": "be926149c98a76f39dde149d48bff7286cb4d58f",
+      "expected_sha256": "06ddbc18072f45e0a628b42fd0d1dca739a4879aea16a228b7bb5aff221e531d",
+      "actual_sha256": "06ddbc18072f45e0a628b42fd0d1dca739a4879aea16a228b7bb5aff221e531d",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/verify-s3.test.mjs",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "2d8277ddfb7229ae3bf269d9f3ab03a848c7e750",
+      "actual_blob": "2d8277ddfb7229ae3bf269d9f3ab03a848c7e750",
+      "expected_sha256": "e42a7360e157f387f165e1ad2d29d1df01c4c79247c7fca305040fab3eac9c71",
+      "actual_sha256": "e42a7360e157f387f165e1ad2d29d1df01c4c79247c7fca305040fab3eac9c71",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/verify-s4-final.test.mjs",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "f51196ce99eda866ff0e88c539a9c1960bf7c701",
+      "actual_blob": "f51196ce99eda866ff0e88c539a9c1960bf7c701",
+      "expected_sha256": "9adc4bc748e804a22daedfd33391a991337fd4bf7396dae659182f1a2f72a53c",
+      "actual_sha256": "9adc4bc748e804a22daedfd33391a991337fd4bf7396dae659182f1a2f72a53c",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/verify-s4.test.mjs",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "1ebd6f171e0f7627e0fdc02f3fd901f8456f293d",
+      "actual_blob": "1ebd6f171e0f7627e0fdc02f3fd901f8456f293d",
+      "expected_sha256": "cf86b801e93b1421b1256594022c0c43401e8011801675a52a8f864499e7a757",
+      "actual_sha256": "cf86b801e93b1421b1256594022c0c43401e8011801675a52a8f864499e7a757",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/verify-s5-final.test.mjs",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "2d93a9a04195727234a2629644e8b883f9a79095",
+      "actual_blob": "2d93a9a04195727234a2629644e8b883f9a79095",
+      "expected_sha256": "1372fa67728410ef92c287ec958ae3ed2d8c460a9c2d4f7e93d1db37e283c04e",
+      "actual_sha256": "1372fa67728410ef92c287ec958ae3ed2d8c460a9c2d4f7e93d1db37e283c04e",
+      "historical_ok": true,
+      "head_equal": true
+    },
+    {
+      "path": "docs/trust-assurance/verify-s5.test.mjs",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "f08d24e738b9105d3edfa31614aaad7d50482a9e",
+      "actual_blob": "f08d24e738b9105d3edfa31614aaad7d50482a9e",
+      "expected_sha256": "2681f2e9a0263a43bf0432d0550d652ce8c2a8f0d8fb2f0867a71b7d287a8cc3",
+      "actual_sha256": "2681f2e9a0263a43bf0432d0550d652ce8c2a8f0d8fb2f0867a71b7d287a8cc3",
+      "historical_ok": true,
+      "head_equal": false
+    },
+    {
+      "path": "docs/trust-assurance/verify-v0.test.mjs",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "f079f37581b2bfee35d81e0e742ead81b8389579",
+      "actual_blob": "f079f37581b2bfee35d81e0e742ead81b8389579",
+      "expected_sha256": "83735970d72a34d59ff9d42783893cb248b5f942320ffa1273987deed3ebe8cd",
+      "actual_sha256": "83735970d72a34d59ff9d42783893cb248b5f942320ffa1273987deed3ebe8cd",
+      "historical_ok": true,
+      "head_equal": false
+    },
+    {
+      "path": "packages/canonical-contracts/src/contracts.ts",
+      "selection_commit": "a85f97225777e1dd1fd67109a349c3be6e45d0ad",
+      "expected_blob": "f44dd97a0fba469d40286b69e2eabc909374867f",
+      "actual_blob": "f44dd97a0fba469d40286b69e2eabc909374867f",
+      "expected_sha256": "f3c113e2d0853f1062fe3116bf55a86f41deb2e99774cf5833589e0b2803dab6",
+      "actual_sha256": "f3c113e2d0853f1062fe3116bf55a86f41deb2e99774cf5833589e0b2803dab6",
+      "historical_ok": true,
+      "head_equal": true
+    }
+  ]
+}

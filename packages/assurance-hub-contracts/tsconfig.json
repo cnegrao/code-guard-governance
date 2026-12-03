@@ -1,5 +1,6 @@
 {
   "extends": "../canonical-contracts/tsconfig.json",
+  "compilerOptions": { "resolveJsonModule": true },
   "include": ["src/**/*.ts"],
   "exclude": ["node_modules"]
 }
