@@ -3,7 +3,8 @@
 Pure TypeScript contracts and closed validators for the frozen
 [Hub read contract](../../docs/trust-assurance/v1-hub-read-contract.md), especially
 §§1–8 and 15, and its [JSON companion](../../docs/trust-assurance/v1-hub-read-contract.json).
-No projection is executed here. No database, API, dashboard, UI, authentication,
+The default S2 entry point executes no projection. The S4 `./product` entry point
+projects verified immutable PRODUCT metadata (see below). No database, API, dashboard, UI, authentication,
 permission, canonical fact or exposure approval is implemented.
 
 This dedicated package follows the architecture index's Hub projection boundary.
@@ -108,3 +109,47 @@ The same tests are discovered by `dashboard-tests` through the test-only bridge.
 Hub ADR/read contract and historical V0/E1 inputs. It detects changes and added
 canonical source files. Its negative tests deliberately change fixture bytes;
 they do not edit a canonical file. The fixture records the post-PR-117 base.
+
+## V1-S4 PRODUCT projections
+
+`@council/assurance-hub-contracts/product` exports `projectProductHub` and
+`serializeProductHub`. Both are pure functions of acquired artifact bytes, an
+explicit PRODUCT/null request with effective/cutoff/generated timestamps, and a
+trusted in-process repository access context. The access callback has the same
+trusted-adapter boundary as S2; S4 does not authenticate a user or grant access.
+Denied access produces the target-free S2 envelope before source inspection.
+
+`./product-repository` contains the separate read-only local Git/filesystem
+adapter, `readProductRepository(root)`. It reads all 45 pins at
+`selection_commit:path`, verifies selected blobs and LF-normalized SHA-256, and
+reads HEAD plus the working copy. It executes no historical script, reads no
+tenant source and has no network, shared cache or write path.
+Under [DEC-TA-003-S4-PINS](../../GOVIA_MASTER.md#ta-003-s4--projeções-product-e-decisão-de-pins--02122026),
+only the 17 admitted DATA JSON/MD files must also match HEAD and the working copy.
+The three verifier scripts evolved in PR #93 are verified in history only.
+
+Output contains a validated S2 `HubProjection`, a deeply frozen closed data
+selection, and original pins/projection version. Missing/changed pins or
+inconsistent S2/lineage yield null data, UNKNOWN/null documentary measures and
+explicit reasons. The immutable repository vector is distinct from a mutable DB
+snapshot; S4 does not claim a DB ATOMIC proof or customer assurance.
+
+Data includes 38 S2 capabilities with exact evidence/mapping/framework/reference
+joins, 109 evidence locators retaining original authority, seven editions/nine
+bounded references, 42 claims with S2 ceilings and E1 access/use/correction,
+separate gap/exposure populations, NOT_ASSERTED certification, eleven KPI
+definitions, six award editions/25 frozen events, and the European reference
+panel with unreviewed law/applicability UNKNOWN. Historical KPI results and
+award criterion weights are not forwarded.
+
+Documentary measures use separately versioned `S4.DOCUMENTARY.*` definitions and
+S2 COUNT/PARTITIONED_COUNT contracts, each bound to one axis/population. They do
+not execute the historical KPI catalogue. Fourteen exposure members are a known
+subset of an open universe; there is no combined gap total. Audit references
+are opaque S2 metadata; no audit endpoint or exposure permission is added.
+`serializeProductHub` constructs fresh validated output from admitted inputs;
+it does not accept edited result objects, renderer fields or arithmetic aliases.
+
+The test-only dashboard bridge uses the existing CI workflows. The
+[S4 evidence](../../docs/codex/evidence/2026-12-02-ta-003-s4-product-projections.md)
+contains the predicate map, counts and full pin audit.
