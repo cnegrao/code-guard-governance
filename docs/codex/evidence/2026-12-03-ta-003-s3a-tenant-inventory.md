@@ -264,3 +264,28 @@ are byte-for-byte unchanged from d81c7f9. Their passing local checks/build are
 reused; the four CI gates must pass on the new published HEAD. No hosted
 database operation, deployment or merge. Independent adversarial review
 remains pending and S3 remains OPEN/NOT READY.
+
+### CI correction follow-up — direct current-chain caller
+
+On `ca692f1`, Dashboard tests/typecheck and M15 all succeeded. M16 run
+`47332769492` passed static acceptance and executed the real PG17 core suite.
+**All eight S3A subtests plus parent passed on PostgreSQL 17.12/pgvector**,
+including exact ACL, shadow types, principal denials, pagination/cutoff race
+and eligibility before release. SQL/RPC implementation remained unchanged.
+
+The run's only ten failed tests were TA-002a-2 static hostile-append probes:
+their positive control called the frozen SEC-01 validator directly with the
+current 113-file inventory. The first correction had updated the current-chain
+dispatcher but missed this direct caller. This is a distinct, now-identified
+integration caller, not a failure of the new exact S3A admission rule.
+Control on exact main3cbc41b: this same file **11 PASS**, 2,156.7409 ms.
+
+The follow-up changes only its import and validator call to the current exact
+S3A chain validator. **Every hostile SQL, expected rejection, test name and
+assertion remains unchanged.** All eleven probes pass, alongside the migration
+chain contract's mutation/unknown-append tests (focused runner
+`09dea081-3809-413a-a860-a9be9111cc0d`). A repository search confirms remaining
+direct old-validator calls are the intentional frozen-prefix unit tests or
+the prefix delegation, not another live-directory caller. No SQL, RPC,
+adapter, workflow, skip, assertion relaxation, database or deployment change.
+The four CI results will be confirmed on the next published HEAD before handoff.
