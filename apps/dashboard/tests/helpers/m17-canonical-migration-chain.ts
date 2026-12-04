@@ -148,7 +148,7 @@ export const validateCanonicalChainWithE1Successors = (
     'technical profile successor differs from its applied immutable receipt');
 };
 
-export const validateCanonicalChainWithSec01Successor = (
+export const validateFrozenCanonicalChainWithSec01Successor = (
   actual: readonly MigrationEntry[], frozen: FrozenDependencyManifest,
   approved: readonly Migration[], anchor: string,
 ) => {
@@ -167,7 +167,7 @@ export const validateCanonicalChainWithTa003S3aSuccessor = (
   actual: readonly MigrationEntry[], frozen: FrozenDependencyManifest,
   approved: readonly Migration[], anchor: string,
 ) => {
-  validateCanonicalChainWithSec01Successor(actual.slice(0, approved.length + 3), frozen, approved, anchor);
+  validateFrozenCanonicalChainWithSec01Successor(actual.slice(0, approved.length + 3), frozen, approved, anchor);
   const successors = actual.slice(approved.length + 3);
   assert.deepEqual(successors.map(entry => entry.name), [REGISTERED_TA003_S3A_INVENTORY.name],
     'TA-003-S3A successor inventory must match the exact registered candidate migration');
@@ -176,4 +176,19 @@ export const validateCanonicalChainWithTa003S3aSuccessor = (
   assert.equal(typeof inventory.contents, 'string', 'TA-003-S3A successor content required');
   assert.equal(sha256Lf(inventory.contents!), REGISTERED_TA003_S3A_INVENTORY.sha256_lf,
     'TA-003-S3A successor differs from its registered immutable receipt');
+};
+
+// Compatibility entry point used by existing M16 callers. Their test source
+// and hostile-append assertions need not change when a named successor is
+// registered. Only the exact S3A receipt can select the current closed chain;
+// both the historical prefix and every other append remain strictly checked.
+export const validateCanonicalChainWithSec01Successor = (
+  actual: readonly MigrationEntry[], frozen: FrozenDependencyManifest,
+  approved: readonly Migration[], anchor: string,
+) => {
+  if (actual.some(entry => entry.name === REGISTERED_TA003_S3A_INVENTORY.name)) {
+    validateCanonicalChainWithTa003S3aSuccessor(actual, frozen, approved, anchor);
+  } else {
+    validateFrozenCanonicalChainWithSec01Successor(actual, frozen, approved, anchor);
+  }
 };

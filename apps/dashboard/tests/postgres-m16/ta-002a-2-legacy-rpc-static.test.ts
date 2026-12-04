@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
-  assertCanonicalMigrationSuffix, readApprovedMigrationBaseline, validateCanonicalChainWithTa003S3aSuccessor,
+  assertCanonicalMigrationSuffix, readApprovedMigrationBaseline, validateCanonicalChainWithSec01Successor,
   type FrozenDependencyManifest, type MigrationEntry,
 } from '../helpers/m17-canonical-migration-chain';
 
@@ -15,7 +15,7 @@ const entries = (): MigrationEntry[] => readdirSync(directory).sort().map(name =
 }));
 const frozen = JSON.parse(readFileSync(new URL('../fixtures/sr2-dependency-manifest-v4.json', import.meta.url), 'utf8')) as FrozenDependencyManifest;
 const approved = readApprovedMigrationBaseline();
-const check = (actual: MigrationEntry[]) => validateCanonicalChainWithTa003S3aSuccessor(actual, frozen, approved, approved[0]!.name);
+const check = (actual: MigrationEntry[]) => validateCanonicalChainWithSec01Successor(actual, frozen, approved, approved[0]!.name);
 
 test('TA-002a-2 static: canonical migrations preserve the approved M16 RPC closure', () => {
   assertCanonicalMigrationSuffix(approved[0]!.name);

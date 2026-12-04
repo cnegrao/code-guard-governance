@@ -289,3 +289,37 @@ direct old-validator calls are the intentional frozen-prefix unit tests or
 the prefix delegation, not another live-directory caller. No SQL, RPC,
 adapter, workflow, skip, assertion relaxation, database or deployment change.
 The four CI results will be confirmed on the next published HEAD before handoff.
+
+### Strict preservation of existing M16 test source — owner follow-up
+
+Carlos subsequently required the full local M16 reproduction and no edits to
+existing M16 tests. The latest revision therefore **restores
+`ta-002a-2-legacy-rpc-static.test.ts` byte-for-byte to main3cbc41b**; all other
+preexisting files under `tests/postgres-m16` remain unchanged as well. The only
+new PG test file in the PR is the originally authorized S3A suite.
+
+The correction now lives in the chain validator implementation, outside the
+PG test directory. The historical SEC-01 body is retained as the pure frozen
+validator. Its existing public entry point delegates a chain containing the
+explicit registered S3A name to the strict S3A validator; all other inputs
+retain the frozen path. The S3A validator still requires the exact full prefix,
+one exact successor/name/hash, regular file/content and the unchanged V4
+manifest. Current-directory admission remains unconditionally strict S3A.
+Unknown append, mutated candidate/receipt, missing earlier receipts and
+historical mutation remain rejected. No SQL or RPC change is necessary.
+
+The original eleven M16 probes pass without source edits. The chain contract
+and a new compatibility counterexample also pass, together with global
+dashboard typecheck (runner `2371f7ae-7ace-460d-97cb-5d3328761a61`). No original
+assertion or hostile payload was removed, skipped or weakened.
+
+Full reproduction is running in a separate detached checkout at exact
+`ca692f1f2b167780df585de83750a98a05b9fef6`, not in the corrected working tree:
+83 static checks, all **137 core + 3 module-mock files = 140 PG files**, the
+same partitions/flags as CI. Local PostgreSQL 17 uses the existing disposable
+harness; file concurrency is capped at four for local resource control, with
+each test's real concurrent-backend assertions unchanged. This is an explicit
+diagnostic reproduction, not a claim of local PASS: all partitions are run
+and their statuses/logs recorded in ignored `ca692f1-full-m16-report.json`.
+No source in that checkout is edited. Final reproduction and new-HEAD CI
+results will be attached to the PR/handoff after completion.

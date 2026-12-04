@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
   APPROVED_OPERATOR_INVITATION, APPROVED_E1_TECHNICAL_PROFILE, APPROVED_SEC01_TRANSACTIONAL_WORKSPACE,
-  REGISTERED_TA003_S3A_INVENTORY, validateCanonicalChainWithTa003S3aSuccessor,
+  REGISTERED_TA003_S3A_INVENTORY, validateCanonicalChainWithTa003S3aSuccessor, validateFrozenCanonicalChainWithSec01Successor,
   assertCanonicalMigrationSuffix, readApprovedMigrationBaseline,
   validateCanonicalChainWithE1Successors, validateCanonicalChainWithSec01Successor,
   validateCanonicalChainWithOperatorInvitation, validateCanonicalMigrationChain,
@@ -241,9 +241,9 @@ test('S3A successor: exact candidate receipt follows SEC-01; frozen checkpoint a
   assert.equal(digest(inventoryEntry().contents!), REGISTERED_TA003_S3A_INVENTORY.sha256_lf);
   checkS3a();
   checkS3a(s3aEntries().map(entry => ({ ...entry, contents: entry.contents!.replace(/\r?\n/g, '\r\n') })));
-  // The earlier validator still rejects this new append. No generic suffix
-  // exception was inserted into an existing historical validator.
-  rejects(() => checkSec01(s3aEntries()), /SEC-01 successor inventory/);
+  // The pure historical validator still rejects this new append. Existing
+  // callers use the compatible entry point; neither gate permits arbitrary SQL.
+  rejects(() => validateFrozenCanonicalChainWithSec01Successor(s3aEntries(), fixture(), approved, approved[0]!.name), /SEC-01 successor inventory/);
 });
 
 test('S3A successor: changed SQL in every earlier receipt or new candidate is rejected', () => {
@@ -285,4 +285,17 @@ test('S3A successor: historical rewrite or regenerated/extended frozen manifest 
   extended.migrations.push({ name: inventoryEntry().name, sha256_lf: REGISTERED_TA003_S3A_INVENTORY.sha256_lf });
   extended.document.horizon.through = inventoryEntry().name;
   rejects(() => checkS3a(s3aEntries(), extended), /fixture mismatch/);
+});
+
+test('S3A compatibility entry: unchanged M16 callers accept only exact named/hash-pinned chains', () => {
+  const compatible = (actual: MigrationEntry[]) => validateCanonicalChainWithSec01Successor(actual, fixture(), approved, approved[0]!.name);
+  compatible(sec01Entries());
+  compatible(s3aEntries());
+  const changed = s3aEntries(); changed.at(-1)!.contents += '\nGRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA gov_repo TO PUBLIC;';
+  rejects(() => compatible(changed), /immutable receipt/);
+  rejects(() => compatible([...s3aEntries(), { name: '20990101000000_legacy_rpc_reintroduction.sql', kind: 'file', contents: 'GRANT service_role TO authenticated;' }]), /successor inventory/);
+  const missingEarlier = s3aEntries(); missingEarlier.splice(approved.length, 1);
+  rejects(() => compatible(missingEarlier), /successor inventory/);
+  const tamperedEarlier = s3aEntries(); tamperedEarlier[approved.length]!.contents += '\nSELECT 1;';
+  rejects(() => compatible(tamperedEarlier), /immutable receipt/);
 });
