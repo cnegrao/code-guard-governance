@@ -222,3 +222,45 @@ present and intact, with the migration/RPC, adapter, PG tests and master retaine
 `git diff --check` PASS. Final documentation-only result additions do not rerun
 the passing tests. CI status and exact published HEAD will be attached to the
 open PR; no merge, deployment or hosted application is authorized here.
+
+### CI correction — 04/12/2026
+
+The workflows did run on `d81c7f9`: typecheck and M15 succeeded; Dashboard
+tests run `47240398506` and M16 run `47240398529` failed. The earlier zero-run
+observation was superseded when GitHub registered these runs; it is not the
+current blocker. Both failed runs have the same six assertion failures:
+`SEC-01 successor inventory must match the exact owner-approved migration`.
+M16 stopped in static acceptance **before PostgreSQL execution**. No RPC ACL,
+isolation or snapshot failure was observed in these runs.
+
+Cause: this PR added the authorized migration but omitted its exact admission
+receipt in the closed canonical migration-chain validator. This is an S3A
+integration omission, not a preexisting failure to excuse. Control execution
+in a detached worktree at exact `main@3cbc41b8f4d81f660f18ee549b7b8868a88d72a5`
+ran the same M16 static selection: **78 PASS, 0 fail**, 3,886.0011 ms.
+No files were removed from the candidate to obtain that control result.
+
+Correction: a separate `validateCanonicalChainWithTa003S3aSuccessor` delegates
+the unchanged historical prefix to the unchanged SEC-01 validator and admits
+exactly one new name/hash pair, pinned to the SQL first published at d81c7f9:
+
+`20261203210000_ta003_s3a_tenant_subject_inventory_v1.sql`
+
+`sha256_lf=dca6284fc54ef0127965c85615e4e9ac3ef95d4343833caf3d454b93aff3a6e9`
+
+The 109-file immutable Git checkpoint, V4 fixture, all three previous receipts
+and each older validator remain unchanged. This is candidate registration,
+not security acceptance or hosted authorization. No broad append/suffix
+exception, skip/filter or relaxed comparison was added. Five new tests prove
+exact admission/CRLF parity and rejection of changed SQL in every receipt,
+omission, duplication, rename, swapped order, unknown append, non-file/missing
+content, historical mutation and regenerated/extended frozen manifest. They
+also prove the unchanged SEC-01 validator still rejects a direct S3A append.
+
+Focused correction result: **83 static tests PASS** (the same 78 plus five new
+counterexamples) and global dashboard typecheck PASS, runner
+`5908810a-1644-42a6-b224-d3389768bb89`. SQL/RPC, adapter, PG tests and workflows
+are byte-for-byte unchanged from d81c7f9. Their passing local checks/build are
+reused; the four CI gates must pass on the new published HEAD. No hosted
+database operation, deployment or merge. Independent adversarial review
+remains pending and S3 remains OPEN/NOT READY.

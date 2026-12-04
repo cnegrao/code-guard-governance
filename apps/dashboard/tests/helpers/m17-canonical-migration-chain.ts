@@ -34,6 +34,14 @@ export const APPROVED_SEC01_TRANSACTIONAL_WORKSPACE = {
   name: '20261111123119_sec01_transactional_workspace_acquisition_v1.sql',
   sha256_lf: '0e97a5bfbb3330f66a765224883a0ace12fdc07b0af40e20b144d94ce0faebfc',
 } as const;
+// Carlos authorized the additive S3A candidate in PR #121. Register ONLY the
+// exact SQL first published at d81c7f9ed103ef2e7a0352c98ac54f35de177c7f.
+// This receipt does not accept its security review or authorize hosted use.
+// The 109-file checkpoint, V4 fixture and all three earlier receipts stay frozen.
+export const REGISTERED_TA003_S3A_INVENTORY = {
+  name: '20261203210000_ta003_s3a_tenant_subject_inventory_v1.sql',
+  sha256_lf: 'dca6284fc54ef0127965c85615e4e9ac3ef95d4343833caf3d454b93aff3a6e9',
+} as const;
 const root = new URL('../../../../', import.meta.url);
 const migrationsRoot = new URL('supabase/migrations/', root);
 const migrationName = /^\d{14}_[a-z0-9_]+\.sql$/;
@@ -122,7 +130,7 @@ export const assertCanonicalMigrationSuffix = (anchor: string) => {
   }));
   actual.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
   const frozen = JSON.parse(readFileSync(new URL('../fixtures/sr2-dependency-manifest-v4.json', import.meta.url), 'utf8')) as FrozenDependencyManifest;
-  validateCanonicalChainWithSec01Successor(actual, frozen, readApprovedMigrationBaseline(), anchor);
+  validateCanonicalChainWithTa003S3aSuccessor(actual, frozen, readApprovedMigrationBaseline(), anchor);
 };
 
 export const validateCanonicalChainWithE1Successors = (
@@ -153,4 +161,19 @@ export const validateCanonicalChainWithSec01Successor = (
   assert.equal(typeof workspace.contents, 'string', 'SEC-01 successor content required');
   assert.equal(sha256Lf(workspace.contents!), APPROVED_SEC01_TRANSACTIONAL_WORKSPACE.sha256_lf,
     'SEC-01 successor differs from its owner-approved immutable receipt');
+};
+
+export const validateCanonicalChainWithTa003S3aSuccessor = (
+  actual: readonly MigrationEntry[], frozen: FrozenDependencyManifest,
+  approved: readonly Migration[], anchor: string,
+) => {
+  validateCanonicalChainWithSec01Successor(actual.slice(0, approved.length + 3), frozen, approved, anchor);
+  const successors = actual.slice(approved.length + 3);
+  assert.deepEqual(successors.map(entry => entry.name), [REGISTERED_TA003_S3A_INVENTORY.name],
+    'TA-003-S3A successor inventory must match the exact registered candidate migration');
+  const inventory = successors[0]!;
+  assert.equal(inventory.kind, 'file', 'TA-003-S3A successor must be a regular file');
+  assert.equal(typeof inventory.contents, 'string', 'TA-003-S3A successor content required');
+  assert.equal(sha256Lf(inventory.contents!), REGISTERED_TA003_S3A_INVENTORY.sha256_lf,
+    'TA-003-S3A successor differs from its registered immutable receipt');
 };
