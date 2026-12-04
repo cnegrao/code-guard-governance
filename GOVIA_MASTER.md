@@ -1211,3 +1211,74 @@ Os scripts `verify-e1.test.mjs`, `verify-s5.test.mjs` e `verify-v0.test.mjs` sã
 **Estado:** candidato interno implementado; verificação final, publicação e quatro checks CI serão registrados na evidência/PR do HEAD exato. Verificação visual fica com Claude, sem alegação de browser/aceite visual nesta sessão. Preservados TA-002 CONCLUÍDO em seu escopo, S1B OPEN, S1C sem fechamento global, M17.5 OPEN, TA-004 BLOQUEADO, readiness/M18 HOLD, A4 BLOCKED, Talk BACKLOG/NOT_ACHIEVED, Voyage QUARENTENA, GOV-002 NÃO IMPLANTADO e exposição externa NO-GO. Próxima ação única: concluir as verificações e publicar somente o candidato S7P para revisão, sem merge.
 
 **EV-TA-003-S7P-LOCAL:** **109 testes selecionados PASS, incluindo 16 novos**, cobrindo API/SSR, S2/S4, sessão e navegação; **seis typechecks finais PASS** (dashboard/scanner/graphos globais e canonical/governance-review/Hub). Build completo isolado/sintético **PASS, 43,970 s**; checagem HTTP da build compilada **PASS, oito observações em 32,587 s**, somente localhost, servidor encerrado. [Evidência com mapa de predicados, tentativas e rotas visuais](docs/codex/evidence/2026-12-03-ta-003-s7p-product-hub-ui.md). Dois ajustes de asserção SSR, discriminação de tipo do snapshot e anotação de fixture documentados; nenhuma suíte completa repetida. Revisão delta local única, sem banco/browser/hosted. Estado sucedido por **IMPLEMENTADO + TESTADO LOCALMENTE, candidato interno para revisão**; publicação autorizada pendente neste registro, sem aceite/merge. Resultados dos quatro checks CI serão informados no PR/handoff do HEAD publicado. Próxima ação única: commit/push e PR S7P aberto sem merge; conferência visual por Claude, S7 TENANT e exposição continuam pendentes.
+
+### TA-003-S3A — inventário exato TENANT vinculado ao principal — 03/12/2026
+
+**Autorização de Carlos:** pedido TA-003-S3, limitado nesta sessão ao primeiro recorte: inventário de sujeitos governados (identidades e versões) da organização com tempos explícitos, migration nova, adaptador Hub, testes PG17, verificações, commit/push e PR **aberto sem merge**. Retomada expressa após PR #120 integrado; base `main@3cbc41b8f4d81f660f18ee549b7b8868a88d72a5`, worktree `.worktrees/ta-003-s3a-tenant-reads`, branch `ta-003-s3a-tenant-reads`. Preflight limpo, 134 migrations históricas em todas as raízes (112 na raiz canônica), alvo ativo informativo 90 minutos; tempo ativo da plataforma indisponível. Nenhuma mudança no trabalho alheio da worktree original.
+
+**Travas desta autorização:** migration somente nova e execução somente no PostgreSQL local/descartável do CI/harness; **TEST/PRD/qualquer hosted proibidos**, sem `supabase db push/link`, deploy ou dados reais. Aplicação no TEST fica exclusivamente para Carlos, mediante autorização explícita separada. Sem nova autoridade/permissão, kinds, relações ou famílias; sem alterar regras M16/M17, S2/S4, API/UI ou LLM. **DEC-ADV-REVIEW obrigatória: uma rodada independente PASS/FAIL antes de merge; S3 não está pronto.** A revisão não foi executada pelo implementador e continua pendente.
+
+**Passo 1 — inventário dos read IDs TENANT:** os 40 registros do JSON histórico §6 contêm **37 `tenant_bound=true`**. `R-PRODUCT`, `R-FRAMEWORK` e `R-AWARDS` são os outros três; entram apenas como referências não tenant quando admitidas pelo manifesto. A classificação S0/S2 é histórica e fica intacta. A tabela abaixo distingue componentes já autorizados no banco da composição Hub ainda ausente; `service_role` nunca é a autorização. A coluna S3A descreve apenas este componente novo, não promove a rota antiga.
+
+| Read ID TENANT | Autorização no banco na base / lacuna | Disposição neste recorte ou próximo responsável |
+|---|---|---|
+| R-SESSION | Ingress verificado + `l14_session_basis_v1`/helper M16 owner-only, RC e locks | S3A reutiliza antes/depois; nenhum grant do helper |
+| R-IDENTITY | Rota histórica app-filtered; sem fronteira DB Hub | S3A: identidade canônica e revisão de criação; mappings em S3B |
+| R-RELATIONSHIP | Rota histórica app-filtered | S3A: estado exato, tipo e endpoints da mesma organização |
+| R-PROFILE | App-filtered | Wrapper aditivo S3C, não lido em S3A |
+| R-RECONCILIATION | App-filtered | S3A: somente pins da decisão criadora; suporte completo S3C |
+| R-EVIDENCE | App-filtered | Wrapper e aquisição completa S3C |
+| R-TECHNICAL | App-filtered | Wrapper de campos e lineage S3D |
+| R-LOOKUP | App-filtered | Lookup/mappings exatos S3B; sem fallback legado |
+| R-EXECUTION | App-filtered | Wrapper de campos/review/decisão S3D |
+| R-M16-PASSPORT | `l14_read_passport_governance_v1`, sessão DB e chave exata; componente condicional | Composição atômica S3E/S3G pendente |
+| R-M16-CONFLICT | `l14_read_fact_conflict_v1`, sessão DB e chave exata; componente condicional | Composição S3E/S3G pendente |
+| R-M16-POLICY | `l14_read_policy_descriptors_v1` autorizado; sem contrato as-of suficiente | Wrapper temporal S3E; indisponível até prova |
+| R-M17-RISK | `l15_read_governed_risk_v1`, sessão DB e sujeito exato | Composição S3F/S3G pendente |
+| R-M17-ASSESSMENT-V1 | `l15_read_risk_assessment_v1`, sessão DB | Componente inerente S3F/S3G, sem escolher versão por latest |
+| R-M17-ASSESSMENT-V2 | `l15_read_risk_assessment_v2`, sessão DB | Componente inerente/residual S3F/S3G |
+| R-M17-TREATMENT | `l15_read_risk_treatment_v1`, sessão DB | Composição S3F/S3G pendente |
+| R-M17-ACCEPTANCE | `l15_read_risk_acceptance_v1`, sessão DB | Composição S3F/S3G pendente |
+| R-M17-LIFECYCLE | `l15_read_risk_projections_v1`, sessão DB | Composição S3F/S3G pendente |
+| R-M17-OVERLAY | `l15_read_passport_risk_overlay_v1`, sessão DB | Composição S3F/S3G pendente |
+| R-M17-SIGNALS | `l15_read_signals_v1`, sessão DB; sem contrato as-of suficiente | S3F: wrapper ou UNKNOWN, sem análise como autoridade |
+| R-M17-HYPOTHESES | `l15_read_hypothesis_dispositions_v1`, sessão DB; sem as-of suficiente | S3F: wrapper ou UNKNOWN, sem análise como autoridade |
+| R-PASSPORT-ADAPTERS | Adapters de RPCs DB autorizadas; sem snapshot comum | S3G: reutilização somente após prova comum |
+| R-PASSPORT-COMPOSITE | Composição mista app/DB rejeitada | Não reutilizar a composição antiga; substituir hops em S3G |
+| R-INTERNAL-RESOLVERS | Owner-only, não são entrada autorizada da aplicação | Permanecem privados; somente composição autorizada S3E/F/G |
+| R-AUDIT | Rota antiga rejeitada; base tem `ledger_tenant_{verify,events,event}_v2` com sessão DB (S1A) | Apoio opcional; integração/completude própria S3H, nunca verdade do payload |
+| R-LEGACY | Não admissível para assurance; contenções TA-002 não conferem autoridade | Continuar rejeitando; sem wrapper que promova legado |
+| R-TENANT-SCOPE | Sem superfície Hub/manifesto completo na base | S3A entrega só população exata de identidades; aquisição/manifesto completo pendem |
+| R-TENANT-MAPPING | Sem superfície Hub | S5, condicionado a S3; não executado |
+| R-TENANT-LINEAGE | Sem fronteira Hub completa | Pins criadores S3A; lineage completo S3B/C/D/E/F/G |
+| R-TENANT-REGISTRY | Sem fronteira Hub | Identidade/mappings S3B e registries existentes S3E/F |
+| R-TENANT-GAPS | Sem superfície Hub | S5, não criar gaps governados em S3 |
+| R-TENANT-KPI | Sem superfície Hub | S5, sem contagem/denominador assurance em S3A |
+| R-REVIEW | Sem superfície Hub específica | S5/S6; não inventar revisão ou autoridade |
+| R-EXTERNAL-ARTIFACT | Sem superfície Hub autenticada | S5/S6; NOT_ASSERTED preservado |
+| R-ATOMIC | Sem composição cross-source Hub | S3A prova apenas seu inventário; composição total S3G |
+| R-RUNTIME-EXACT | Transporte técnico existente sem contrato Hub de principal/as-of | Não admitido em S3A; S3H somente com prova, senão UNKNOWN |
+| R-CROSS-SIGNAL | App-filtered/analítico, sem contrato Hub admissível | Não admitido em S3A; S3H somente com prova, sem autoridade nova |
+
+**Divisão proposta do S3, em ordem, um PR por recorte:** somente **S3A** está autorizado nesta sessão. Cada sucessor exige autorização própria e permanece NÃO INICIADO; a proposta não promete resolver ausência que demande nova regra de autoridade.
+
+| Ordem / recorte | Entrega limitada de um PR | Dependência / gate |
+|---|---|---|
+| S3A | Inventário canônico org-scoped, revisões/pins e snapshot/páginas em uma aquisição | S2/S4/S7P; revisão adversarial pendente |
+| S3B | Mappings normalizados/source e vínculos/lookup registry exatos | S3A; todos os hops com principal e tenant DB |
+| S3C | Evidence/assertions, runs e profiles/junctions + suporte/decisão de origem | S3B; aquisição parcial vira UNKNOWN |
+| S3D | Campos técnicos e de execução com versões, policy/decision/review e lineage | S3C; nenhuma mudança de semântica upstream |
+| S3E | Wrappers dos componentes M16/registries e descritores com os dois tempos | S3D; as-of ausente continua UNKNOWN, sem latest implícito |
+| S3F | Wrappers dos componentes M17/registries e respectivas dependências | S3E; sinais/hipóteses continuam não autoritativos |
+| S3G | Composição Hub no mesmo snapshot, vetor/pins completos e prova de aquisição/manifesto | S3A–F; chamadas independentes nunca equivalem a ATOMIC |
+| S3H | Fechamento das leituras auxiliares opcionais Audit V2/runtime; rejeições/exclusões explícitas | S3G; sem promover legado, sem alterar M16/M17; STOP se nova autoridade necessária |
+
+**Implementação S3A:** uma RPC aditiva `hub_read_tenant_subject_inventory_v1(uuid,uuid,bigint,bigint,timestamptz,timestamptz,timestamptz,integer,uuid)`, `postgres` owner, SECURITY DEFINER, VOLATILE, `search_path=pg_catalog, pg_temp`, UTC e lock timeout 5 s. **ACL exata:** owner mantém EXECUTE implícito; `REVOKE ALL FROM PUBLIC, anon, authenticated, service_role`, seguido de **GRANT EXECUTE somente a `service_role`**. Nenhuma tabela/role/policy/type/helper grant novo. Reutiliza sessão M16 inalterada antes/depois; negações têm só o envelope S2, sem org/alvo/existência/contagem.
+
+Os objetos e decisões criadoras e as relações/endpoints são selecionados em **um único SELECT**, sem resolvers voláteis que releiam tabelas. CTEs materializadas fixam membros, ordem binária da chave `C:<canonical_object_id>` / `R:<relationship_id>`, páginas e hashes. Snapshot MVCC e hash da função vinculam o comprovante ao nonce, organização, dois tempos, versão do resolver e digest de todos os membros. **Não há continuação entre RPCs:** páginas são blocos internos da única resposta JSON; o adaptador só libera a população após validar a resposta inteira. Limite/truncamento/erro torna tudo UNKNOWN, nunca uma população menor. Não é paginação HTTP incremental e não há garantia de capacidade ilimitada; fonte externa ou composição de assurance não é atestada por esta prova.
+
+**Semântica temporal:** identidade de objeto na revisão persistida de criação `0`, decisão criadora com `decided_at <= effective_at` e materialização/registro da decisão `<= recorded_cutoff`; isso não é uma avaliação de validade de atributos/evidências. Relação no estado persistido exato, intervalo `[valid_from,valid_to)` e ambos os registros antes do cutoff, endpoints tipados e admissíveis no mesmo snapshot. Revisão não suportada, incoerência ou endpoint não resolvido invalida o inventário inteiro. Inputs explícitos; adaptador exige UTC com seis casas decimais, sem Date/rounding. O catálogo 11/12/16, os contratos S2/S4 e as regras M16/M17 permanecem intactos.
+
+**Estado:** S3A candidato local; S3 OPEN/NÃO PRONTO, sem execução S5 ou TENANT UI. Mesmo vazio completo: avaliação UNKNOWN, aquisição global PARTIAL_ACQUISITION (só identidade, nenhum manifesto SCOPE_V1 completo), exposição HOLD. [Especificação técnica, predicado → teste e verificações](docs/codex/evidence/2026-12-03-ta-003-s3a-tenant-inventory.md). Quatro checks CI e revisão adversarial independente serão registrados no PR do HEAD publicado; sem merge. Permanecem M17.5 OPEN, TA-004 BLOQUEADO, readiness/M18 HOLD, A4 BLOCKED, exposição externa NO-GO e aplicação TEST somente por Carlos em autorização separada.
+
+**EV-TA-003-S3A-LOCAL:** **83 testes selecionados reportados PASS** (33 S2/S4, 4 adaptador/estático, 9 PG S3A incluindo o pai, 33 elegibilidade M16 e 4 ACL M16); **seis typechecks globais PASS**; build isolado/sintético **PASS, 43,186 s**. Histórico de migrations intacto, `git diff --check` PASS. Primeira falha foi exclusivamente fixture com enum `inactive` inexistente, corrigida para `suspended` com assert do escritor; log preservado. Corrida ampliada para objetos + relação no mesmo cutoff passou; ACL exata da nova função passou. Na retomada expressa de Carlos, status/diff e presença de todos os arquivos foram conferidos, sem refazer checks aprovados. Apenas resultados documentais foram acrescentados depois dos testes; `tsconfig.tsbuildinfo` gerado restaurado. Estado: **S3A IMPLEMENTADO/TESTADO LOCALMENTE, CANDIDATO PARA REVISÃO; S3 OPEN/NÃO PRONTO**, revisão adversarial independente PENDENTE. Próxima ação única: commit/push, PR aberto sem merge e acompanhamento dos quatro checks no HEAD publicado; resultados/URLs no PR e handoff, sem nova rodada de regressão local ou alteração hosted.
