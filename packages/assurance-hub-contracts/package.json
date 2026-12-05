@@ -8,7 +8,8 @@
     "./product": "./src/product.ts",
     "./product-pack": "./src/product-pack.ts",
     "./product-repository": "./src/product-repository.ts",
-    "./tenant-inventory": "./src/tenant-inventory.ts"
+    "./tenant-inventory": "./src/tenant-inventory.ts",
+    "./tenant-identity": "./src/tenant-identity.ts"
   },
   "types": "src/index.ts",
   "dependencies": { "@council/canonical-contracts": "^0.1.0" },

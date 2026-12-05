@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { readTenantSubjectInventory, type TenantInventoryTransport } from '../../../packages/assurance-hub-contracts/src/tenant-inventory';
+import { readTenantSubjectInventory, tenantSessionBinding, type TenantInventoryTransport } from '../../../packages/assurance-hub-contracts/src/tenant-inventory';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const migration = 'supabase/migrations/20261203210000_ta003_s3a_tenant_subject_inventory_v1.sql';
@@ -24,7 +24,7 @@ function transport(mutate: (value: any) => any = x => x, size = 5): TenantInvent
     });
     const payload = JSON.stringify({ organisation_id: 'org-a', acquisition_id: args.p_acquisition_id,
       effective_at: at, recorded_cutoff: at, database_snapshot: '10:20:11,15', resolver_version: 'TA003_S3A_V1',
-      resolver_digest: 'b'.repeat(64), page_size: 2, membership_digest: hash(members.map(m => m.digest).join('')), session_binding: 'c'.repeat(64) });
+      resolver_digest: 'b'.repeat(64), page_size: 2, membership_digest: hash(members.map(m => m.digest).join('')), session_binding: tenantSessionBinding(principal) });
     const pages = Array.from({ length: Math.ceil(size / 2) }, (_, i) => ({ page: i, members: members.slice(i * 2, i * 2 + 2) }));
     return { data: mutate({ type: 'HUB_TENANT_INVENTORY_WIRE_V1', proof: { payload, digest: hash(payload) }, pages, complete: true, snapshot_state: 'ATOMIC' }), error: null };
   } };
@@ -33,7 +33,8 @@ function transport(mutate: (value: any) => any = x => x, size = 5): TenantInvent
 test('S3A static: historical migrations exact, one additive RPC, no anon/authenticated grants, no internal grant expansion', () => {
   const diff = execFileSync('git', ['diff', '--name-only', '3cbc41b8f4d81f660f18ee549b7b8868a88d72a5', '--', ':(glob)**/migrations/**'], { cwd: root, encoding: 'utf8' });
   // Untracked candidate migration is absent from git diff until staged.
-  assert.ok(diff.trim() === '' || diff.trim() === migration, diff);
+  const allowed = [migration, 'supabase/migrations/20261205010000_ta003_s3b_tenant_identity_lookup_v1.sql'];
+  assert.ok(diff.trim() === '' || diff.trim().split(/\r?\n/).every(path => allowed.includes(path)), diff);
   const sql = readFileSync(new URL(`../../../${migration}`, import.meta.url), 'utf8');
   const code = sql.replace(/--[^\n]*/g, '');
   assert.equal((code.match(/CREATE FUNCTION /g) ?? []).length, 1);
@@ -54,6 +55,7 @@ test('S3A complete ordered acquisition uses S2 subjects/states; empty complete n
   assert.equal(value.members.length, 5);
   assert.equal(value.snapshot.state, 'ATOMIC');
   assert.equal(value.inventory_complete, true);
+  assert.equal(value.inventory_complete_for_database_snapshot, value.snapshot.database_snapshot);
   assert.equal(value.evaluation.state, 'UNKNOWN');
   assert.equal(value.exposure.state, 'HOLD');
   const empty = await readTenantSubjectInventory(transport(x => x, 0), principal, request);
@@ -79,6 +81,8 @@ test('S3A truncated/duplicate/reordered/failed/mixed/non-atomic pages discard ev
     (v: any) => { v.snapshot_state = 'UNKNOWN'; return v; },
     (v: any) => { const p = JSON.parse(v.proof.payload); p.organisation_id = 'org-b'; v.proof.payload = JSON.stringify(p); v.proof.digest = hash(v.proof.payload); return v; },
     (v: any) => { const p = JSON.parse(v.proof.payload); p.acquisition_id = 'replayed'; v.proof.payload = JSON.stringify(p); v.proof.digest = hash(v.proof.payload); return v; },
+    // Even a correctly rehashed proof cannot change actor/iat/exp/epoch binding.
+    (v: any) => { const p = JSON.parse(v.proof.payload); p.session_binding = 'c'.repeat(64); v.proof.payload = JSON.stringify(p); v.proof.digest = hash(v.proof.payload); return v; },
   ];
   for (const mutate of cases) {
     const value = await readTenantSubjectInventory(transport(mutate), principal, request);

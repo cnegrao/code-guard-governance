@@ -59,7 +59,9 @@ export interface TenantInventoryComplete {
   readonly organisation_id: string;
   readonly effective_at: string;
   readonly recorded_cutoff: string;
+  /** Complete only for this database_snapshot, never all eventual commits at cutoff. */
   readonly inventory_complete: true;
+  readonly inventory_complete_for_database_snapshot: string;
   readonly acquisition: HubProjection['acquisition'];
   readonly evaluation: HubProjection['evaluation'];
   readonly exposure: HubProjection['exposure'];
@@ -77,6 +79,33 @@ export interface TenantInventoryComplete {
 export type TenantInventoryResult = TenantInventoryComplete | TenantInventoryUnknown | HubAccessDenied;
 const hash = (s: string) => createHash('sha256').update(s, 'utf8').digest('hex');
 const utc = (s: string) => { timestamp(s); requireContract(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}Z$/.test(s)); return s; };
+
+/** PostgreSQL ISO/UTC timestamptz::text framing, with microseconds intact.
+ * Normalize ingress ISO or PostgreSQL numeric offsets by calendar arithmetic;
+ * no Date, floating timestamps or subsecond rounding.
+ */
+export function tenantSessionBinding(principal: TenantInventoryPrincipal): string {
+  const m = /^(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d):(\d\d)(?:\.(\d{1,6}))?(Z|([+-])(\d\d)(?::(\d\d))?)$/.exec(principal.credentialEpoch);
+  requireContract(m && Number.isSafeInteger(principal.issuedAtSeconds) && Number.isSafeInteger(principal.expiresAtSeconds));
+  const offset = m[8] === 'Z' ? 'Z' : `${m[9]}${m[10]}:${m[11] ?? '00'}`;
+  timestamp(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}.${(m[7] ?? '').padEnd(6, '0')}${offset}`);
+  let year = Number(m[1]), month = Number(m[2]), day = Number(m[3]);
+  const days = (y: number, mo: number) => [31, y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0) ? 29 : 28, 31,30,31,30,31,31,30,31,30,31][mo-1]!;
+  let minutes = Number(m[4])*60 + Number(m[5]) - (m[8] === 'Z' ? 0 : (m[9] === '+' ? 1 : -1)*(Number(m[10])*60 + Number(m[11] ?? 0)));
+  if (minutes < 0) {
+    minutes += 1440; day--;
+    if (day === 0) { if (--month === 0) { month = 12; year--; } day = days(year, month); }
+  } else if (minutes >= 1440) {
+    minutes -= 1440; day++;
+    if (day > days(year, month)) { day = 1; if (++month === 13) { month = 1; year++; } }
+  }
+  requireContract(year > 0 && year <= 9999);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const fraction = (m[7] ?? '').replace(/0+$/, '');
+  const epoch = `${String(year).padStart(4,'0')}-${pad(month)}-${pad(day)} ${pad(Math.floor(minutes/60))}:${pad(minutes%60)}:${m[6]}${fraction ? `.${fraction}` : ''}+00`;
+  return hash([principal.organisationId, principal.actorUserId, String(principal.issuedAtSeconds),
+    String(principal.expiresAtSeconds), epoch].map(s => `${Buffer.byteLength(s, 'utf8')}:${s}`).join(''));
+}
 
 /** Every failure discards the whole population, including already read pages.
  * Fresh acquisition nonce prevents accepting a cached/replayed wire result.
@@ -104,7 +133,7 @@ export async function readTenantSubjectInventory(transport: TenantInventoryTrans
     const proof = proofSchema(JSON.parse(value.proof.payload));
     requireContract(proof.organisation_id === principal.organisationId && proof.acquisition_id === acquisitionId
       && proof.effective_at === request.effective_at && proof.recorded_cutoff === request.recorded_cutoff
-      && proof.page_size === request.page_size);
+      && proof.page_size === request.page_size && proof.session_binding === tenantSessionBinding(principal));
     requireContract(/^\d+:\d+:(?:\d+(?:,\d+)*)?$/.test(proof.database_snapshot));
     const members: TenantInventoryMember[] = [], digests: string[] = [];
     let previous: string | null = null;
@@ -135,7 +164,7 @@ export async function readTenantSubjectInventory(transport: TenantInventoryTrans
     }
     return Object.freeze({ type: 'HUB_TENANT_INVENTORY_V1', organisation_id: proof.organisation_id,
       effective_at: proof.effective_at, recorded_cutoff: proof.recorded_cutoff,
-      inventory_complete: true,
+      inventory_complete: true, inventory_complete_for_database_snapshot: proof.database_snapshot,
       acquisition: Object.freeze({ state: 'PARTIAL_ACQUISITION', reason_codes: Object.freeze(['IDENTITY_INVENTORY_ONLY_NOT_FULL_SCOPE_MANIFEST']) }),
       evaluation: Object.freeze({ state: 'UNKNOWN', reason_codes: Object.freeze(['IDENTITY_INVENTORY_ONLY_NOT_ASSURANCE']) }),
       exposure: Object.freeze({ level: 'INTERNAL_REVIEW', state: 'HOLD', reason_codes: Object.freeze(['S3_AND_ADVERSARIAL_REVIEW_PENDING']) }),
