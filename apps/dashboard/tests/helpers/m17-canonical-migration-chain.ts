@@ -42,6 +42,12 @@ export const REGISTERED_TA003_S3A_INVENTORY = {
   name: '20261203210000_ta003_s3a_tenant_subject_inventory_v1.sql',
   sha256_lf: 'dca6284fc54ef0127965c85615e4e9ac3ef95d4343833caf3d454b93aff3a6e9',
 } as const;
+// Carlos authorized precisely the S3B successor and additive S3A corrections.
+// Receipt admits local/CI replay only, not security acceptance or hosted use.
+export const REGISTERED_TA003_S3B_IDENTITY = {
+  name: '20261205010000_ta003_s3b_tenant_identity_lookup_v1.sql',
+  sha256_lf: '3c8d3565fc2d623ef940170b11cc621425f4c910f69a9ee13e3a67843d096840',
+} as const;
 const root = new URL('../../../../', import.meta.url);
 const migrationsRoot = new URL('supabase/migrations/', root);
 const migrationName = /^\d{14}_[a-z0-9_]+\.sql$/;
@@ -130,7 +136,7 @@ export const assertCanonicalMigrationSuffix = (anchor: string) => {
   }));
   actual.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
   const frozen = JSON.parse(readFileSync(new URL('../fixtures/sr2-dependency-manifest-v4.json', import.meta.url), 'utf8')) as FrozenDependencyManifest;
-  validateCanonicalChainWithTa003S3aSuccessor(actual, frozen, readApprovedMigrationBaseline(), anchor);
+  validateCanonicalChainWithTa003S3bSuccessor(actual, frozen, readApprovedMigrationBaseline(), anchor);
 };
 
 export const validateCanonicalChainWithE1Successors = (
@@ -186,9 +192,26 @@ export const validateCanonicalChainWithSec01Successor = (
   actual: readonly MigrationEntry[], frozen: FrozenDependencyManifest,
   approved: readonly Migration[], anchor: string,
 ) => {
-  if (actual.some(entry => entry.name === REGISTERED_TA003_S3A_INVENTORY.name)) {
+  if (actual.some(entry => entry.name === REGISTERED_TA003_S3B_IDENTITY.name)) {
+    validateCanonicalChainWithTa003S3bSuccessor(actual, frozen, approved, anchor);
+  } else if (actual.some(entry => entry.name === REGISTERED_TA003_S3A_INVENTORY.name)) {
     validateCanonicalChainWithTa003S3aSuccessor(actual, frozen, approved, anchor);
   } else {
     validateFrozenCanonicalChainWithSec01Successor(actual, frozen, approved, anchor);
   }
+};
+
+export const validateCanonicalChainWithTa003S3bSuccessor = (
+  actual: readonly MigrationEntry[], frozen: FrozenDependencyManifest,
+  approved: readonly Migration[], anchor: string,
+) => {
+  validateCanonicalChainWithTa003S3aSuccessor(actual.slice(0, approved.length + 4), frozen, approved, anchor);
+  const successors = actual.slice(approved.length + 4);
+  assert.deepEqual(successors.map(entry => entry.name), [REGISTERED_TA003_S3B_IDENTITY.name],
+    'TA-003-S3B successor inventory must match the exact registered candidate migration');
+  const entry = successors[0]!;
+  assert.equal(entry.kind, 'file', 'TA-003-S3B successor must be a regular file');
+  assert.equal(typeof entry.contents, 'string', 'TA-003-S3B successor content required');
+  assert.equal(sha256Lf(entry.contents!), REGISTERED_TA003_S3B_IDENTITY.sha256_lf,
+    'TA-003-S3B successor differs from its registered immutable receipt');
 };
