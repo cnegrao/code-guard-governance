@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
   APPROVED_OPERATOR_INVITATION, APPROVED_E1_TECHNICAL_PROFILE, APPROVED_SEC01_TRANSACTIONAL_WORKSPACE,
+  REGISTERED_TA003_S3A_INVENTORY, validateCanonicalChainWithTa003S3aSuccessor, validateFrozenCanonicalChainWithSec01Successor,
   assertCanonicalMigrationSuffix, readApprovedMigrationBaseline,
   validateCanonicalChainWithE1Successors, validateCanonicalChainWithSec01Successor,
   validateCanonicalChainWithOperatorInvitation, validateCanonicalMigrationChain,
@@ -226,4 +227,75 @@ test('SEC-01 successor: historical rewrite and frozen-manifest changes cannot se
   extended.migrations.push({ name: sec01Entry().name, sha256_lf: APPROVED_SEC01_TRANSACTIONAL_WORKSPACE.sha256_lf });
   extended.document.horizon.through = sec01Entry().name;
   rejects(() => checkSec01(sec01Entries(), extended), /fixture mismatch/);
+});
+
+const inventoryEntry = (): MigrationEntry => ({
+  name: REGISTERED_TA003_S3A_INVENTORY.name, kind: 'file',
+  contents: readFileSync(new URL('../../../supabase/migrations/' + REGISTERED_TA003_S3A_INVENTORY.name, import.meta.url), 'utf8'),
+});
+const s3aEntries = () => [...sec01Entries(), inventoryEntry()];
+const checkS3a = (actual = s3aEntries(), frozen = fixture()) =>
+  validateCanonicalChainWithTa003S3aSuccessor(actual, frozen, approved, approved[0]!.name);
+
+test('S3A successor: exact candidate receipt follows SEC-01; frozen checkpoint and old validators unchanged', () => {
+  assert.equal(digest(inventoryEntry().contents!), REGISTERED_TA003_S3A_INVENTORY.sha256_lf);
+  checkS3a();
+  checkS3a(s3aEntries().map(entry => ({ ...entry, contents: entry.contents!.replace(/\r?\n/g, '\r\n') })));
+  // The pure historical validator still rejects this new append. Existing
+  // callers use the compatible entry point; neither gate permits arbitrary SQL.
+  rejects(() => validateFrozenCanonicalChainWithSec01Successor(s3aEntries(), fixture(), approved, approved[0]!.name), /SEC-01 successor inventory/);
+});
+
+test('S3A successor: changed SQL in every earlier receipt or new candidate is rejected', () => {
+  for (let i = approved.length; i < s3aEntries().length; i++) {
+    const actual = s3aEntries(); actual[i]!.contents += '\nSELECT 1;';
+    rejects(() => checkS3a(actual), /immutable receipt/);
+  }
+});
+
+test('S3A successor: omission, duplicate, rename and every swapped successor remain rejected', () => {
+  const valid = s3aEntries();
+  for (let i = approved.length; i < valid.length; i++) {
+    const missing = s3aEntries(); missing.splice(i, 1);
+    rejects(() => checkS3a(missing), /successor inventory/);
+    const duplicate = s3aEntries(); duplicate.splice(i, 0, duplicate[i]!);
+    rejects(() => checkS3a(duplicate), /successor inventory/);
+    const renamed = s3aEntries(); renamed[i]!.name = '99991231235959_unapproved.sql';
+    rejects(() => checkS3a(renamed), /successor inventory/);
+    for (let j = i + 1; j < valid.length; j++) {
+      const swapped = s3aEntries(); [swapped[i], swapped[j]] = [swapped[j]!, swapped[i]!];
+      rejects(() => checkS3a(swapped), /successor inventory/);
+    }
+  }
+});
+
+test('S3A successor: unknown append, non-file and missing content are rejected', () => {
+  rejects(() => checkS3a([...s3aEntries(), { ...inventoryEntry(), name: '99991231235959_unapproved.sql' }]), /successor inventory/);
+  for (const kind of ['directory', 'symlink', 'other'] as const)
+    rejects(() => checkS3a([...sec01Entries(), { ...inventoryEntry(), kind }]), /regular file/);
+  rejects(() => checkS3a([...sec01Entries(), { ...inventoryEntry(), contents: undefined }]), /content required/);
+});
+
+test('S3A successor: historical rewrite or regenerated/extended frozen manifest cannot self-authorize', () => {
+  const actual = s3aEntries(); actual[0]!.contents += '\nSELECT 1;';
+  const regenerated = fixture(); regenerated.migrations[0]!.sha256_lf = digest(actual[0]!.contents!);
+  rejects(() => checkS3a(actual), /historical migration mutation/);
+  rejects(() => checkS3a(actual, regenerated), /historical migration mutation/);
+  const extended = fixture();
+  extended.migrations.push({ name: inventoryEntry().name, sha256_lf: REGISTERED_TA003_S3A_INVENTORY.sha256_lf });
+  extended.document.horizon.through = inventoryEntry().name;
+  rejects(() => checkS3a(s3aEntries(), extended), /fixture mismatch/);
+});
+
+test('S3A compatibility entry: unchanged M16 callers accept only exact named/hash-pinned chains', () => {
+  const compatible = (actual: MigrationEntry[]) => validateCanonicalChainWithSec01Successor(actual, fixture(), approved, approved[0]!.name);
+  compatible(sec01Entries());
+  compatible(s3aEntries());
+  const changed = s3aEntries(); changed.at(-1)!.contents += '\nGRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA gov_repo TO PUBLIC;';
+  rejects(() => compatible(changed), /immutable receipt/);
+  rejects(() => compatible([...s3aEntries(), { name: '20990101000000_legacy_rpc_reintroduction.sql', kind: 'file', contents: 'GRANT service_role TO authenticated;' }]), /successor inventory/);
+  const missingEarlier = s3aEntries(); missingEarlier.splice(approved.length, 1);
+  rejects(() => compatible(missingEarlier), /successor inventory/);
+  const tamperedEarlier = s3aEntries(); tamperedEarlier[approved.length]!.contents += '\nSELECT 1;';
+  rejects(() => compatible(tamperedEarlier), /immutable receipt/);
 });
