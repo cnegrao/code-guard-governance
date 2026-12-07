@@ -49,7 +49,7 @@ const proofPayload = (v: unknown): string => { requireContract(typeof v === 'str
 const wire = object({ type: literal('HUB_TENANT_INVENTORY_WIRE_V1'), proof: object({ payload: proofPayload, digest }),
   pages: array(object({ page: integer, members: array(hashed, 1) })), complete: literal(true), snapshot_state: literal('ATOMIC') });
 const proofSchema = object({ organisation_id: text, acquisition_id: text, effective_at: timestamp, recorded_cutoff: timestamp,
-  database_snapshot: text, resolver_version: literal('TA003_S3A_V1'), resolver_digest: digest, page_size: integer,
+  database_snapshot: text, resolver_version: enumeration(['TA003_S3A_V1', 'TA003_S3A_V2']), resolver_digest: digest, page_size: integer,
   membership_digest: digest, session_binding: digest });
 const unknown = () => Object.freeze({ type: 'HUB_TENANT_INVENTORY_UNKNOWN_V1' as const,
   snapshot: Object.freeze({ state: 'UNKNOWN' as const, reason_codes: Object.freeze(['INVENTORY_ACQUISITION_UNPROVEN']) }) });
@@ -85,6 +85,7 @@ const utc = (s: string) => { timestamp(s); requireContract(/^\d{4}-\d\d-\d\dT\d\
  * no Date, floating timestamps or subsecond rounding.
  */
 export function tenantSessionBinding(principal: TenantInventoryPrincipal): string {
+  principal = normalizeTenantPrincipal(principal);
   const m = /^(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d):(\d\d)(?:\.(\d{1,6}))?(Z|([+-])(\d\d)(?::(\d\d))?)$/.exec(principal.credentialEpoch);
   requireContract(m && Number.isSafeInteger(principal.issuedAtSeconds) && Number.isSafeInteger(principal.expiresAtSeconds));
   const offset = m[8] === 'Z' ? 'Z' : `${m[9]}${m[10]}:${m[11] ?? '00'}`;
@@ -112,9 +113,15 @@ export function tenantSessionBinding(principal: TenantInventoryPrincipal): strin
  * Digests detect truncation/mixing; they do NOT authenticate an arbitrary
  * transport. The injected transport must call the named DB RPC as service_role.
  */
+export function normalizeTenantPrincipal(principal: TenantInventoryPrincipal): TenantInventoryPrincipal {
+  const uuid = (s: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s) ? s.toLowerCase() : s;
+  return Object.freeze({ ...principal, organisationId: uuid(principal.organisationId), actorUserId: uuid(principal.actorUserId) });
+}
+
 export async function readTenantSubjectInventory(transport: TenantInventoryTransport,
   principal: TenantInventoryPrincipal, request: TenantInventoryRequest): Promise<TenantInventoryResult> {
   try {
+    principal = normalizeTenantPrincipal(principal);
     utc(request.effective_at); utc(request.recorded_cutoff);
     requireContract(Number.isSafeInteger(request.page_size) && request.page_size >= 1 && request.page_size <= 1000);
     const acquisitionId = randomUUID();

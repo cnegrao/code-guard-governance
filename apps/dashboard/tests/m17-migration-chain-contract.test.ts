@@ -6,6 +6,7 @@ import {
   APPROVED_OPERATOR_INVITATION, APPROVED_E1_TECHNICAL_PROFILE, APPROVED_SEC01_TRANSACTIONAL_WORKSPACE,
   REGISTERED_TA003_S3A_INVENTORY, validateCanonicalChainWithTa003S3aSuccessor, validateFrozenCanonicalChainWithSec01Successor,
   REGISTERED_TA003_S3B_IDENTITY, validateCanonicalChainWithTa003S3bSuccessor,
+  REGISTERED_TA003_S3C_SUPPORT, validateCanonicalChainWithTa003S3cSuccessor,
   assertCanonicalMigrationSuffix, readApprovedMigrationBaseline,
   validateCanonicalChainWithE1Successors, validateCanonicalChainWithSec01Successor,
   validateCanonicalChainWithOperatorInvitation, validateCanonicalMigrationChain,
@@ -306,6 +307,40 @@ const identityEntry = (): MigrationEntry => ({ name: REGISTERED_TA003_S3B_IDENTI
 const s3bEntries = () => [...s3aEntries(), identityEntry()];
 const checkS3b = (actual = s3bEntries(), frozen = fixture()) =>
   validateCanonicalChainWithTa003S3bSuccessor(actual, frozen, approved, approved[0]!.name);
+
+const supportEntry = (): MigrationEntry => ({ name: REGISTERED_TA003_S3C_SUPPORT.name, kind: 'file',
+  contents: readFileSync(new URL('../../../supabase/migrations/' + REGISTERED_TA003_S3C_SUPPORT.name, import.meta.url), 'utf8') });
+const s3cEntries = () => [...s3bEntries(), supportEntry()];
+const checkS3c = (actual = s3cEntries(), frozen = fixture()) =>
+  validateCanonicalChainWithTa003S3cSuccessor(actual, frozen, approved, approved[0]!.name);
+
+test('S3C successor: exact name/hash, historical prefix and unchanged compatibility entry', () => {
+  assert.equal(digest(supportEntry().contents!),REGISTERED_TA003_S3C_SUPPORT.sha256_lf);
+  checkS3c();checkS3c(s3cEntries().map(e=>({...e,contents:e.contents!.replace(/\r?\n/g,'\r\n')})));
+  validateCanonicalChainWithSec01Successor(s3cEntries(),fixture(),approved,approved[0]!.name);
+  rejects(()=>checkS3b(s3cEntries()),/inventory/);
+});
+
+test('S3C successor: every historical mutation, omission, duplicate, reorder, rename and unknown append rejected', () => {
+  for(let i=0;i<s3cEntries().length;i++) {
+    const changed=s3cEntries();changed[i]!.contents+='\nGRANT service_role TO authenticated;';
+    rejects(()=>checkS3c(changed),/historical migration mutation|immutable receipt/);
+    const missing=s3cEntries();missing.splice(i,1);rejects(()=>checkS3c(missing),/inventory/);
+    const duplicate=s3cEntries();duplicate.splice(i,0,duplicate[i]!);rejects(()=>checkS3c(duplicate),/inventory/);
+    const renamed=s3cEntries();renamed[i]!.name='20990101000000_unknown.sql';rejects(()=>checkS3c(renamed),/inventory/);
+    if(i<s3cEntries().length-1){const swapped=s3cEntries();[swapped[i],swapped[i+1]]=[swapped[i+1]!,swapped[i]!];rejects(()=>checkS3c(swapped),/inventory/);}
+  }
+  rejects(()=>checkS3c([...s3cEntries(),{...supportEntry(),name:'20990101000000_unknown.sql'}]),/inventory/);
+});
+
+test('S3C successor: nonfile, absent bytes, historical fixture regeneration and horizon extension fail closed', () => {
+  for(const kind of ['directory','symlink','other'] as const)rejects(()=>checkS3c([...s3bEntries(),{...supportEntry(),kind}]),/regular file/);
+  rejects(()=>checkS3c([...s3bEntries(),{...supportEntry(),contents:undefined}]),/content required/);
+  const changed=s3cEntries();changed[0]!.contents+='\nSELECT 1;';const regenerated=fixture();regenerated.migrations[0]!.sha256_lf=digest(changed[0]!.contents!);
+  rejects(()=>checkS3c(changed,regenerated),/historical migration mutation/);
+  const extended=fixture();extended.migrations.push({name:supportEntry().name,sha256_lf:digest(supportEntry().contents!)});extended.document.horizon.through=supportEntry().name;
+  rejects(()=>checkS3c(s3cEntries(),extended),/fixture mismatch/);
+});
 
 test('S3B successor: only exact name/hash after the frozen S3A prefix; unchanged compatibility callers accept it', () => {
   assert.equal(digest(identityEntry().contents!), REGISTERED_TA003_S3B_IDENTITY.sha256_lf);

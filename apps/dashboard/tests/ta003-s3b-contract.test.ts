@@ -9,7 +9,7 @@ const migration = 'supabase/migrations/20261205010000_ta003_s3b_tenant_identity_
 test('S3B static: historical migrations byte-exact against main; only the exact new successor and narrowly scoped routine ACLs', () => {
   const root = fileURLToPath(new URL('../../../', import.meta.url));
   const diff = execFileSync('git', ['diff','--name-only','65048d9742f235d1fbab2e82a51e6783817d7d42','--',':(glob)**/migrations/**'], { cwd: root, encoding: 'utf8' });
-  assert.ok(diff.trim() === '' || diff.trim() === migration, diff);
+  assert.ok(diff.trim() === '' || diff.trim().split(/\r?\n/).every(p => [migration, 'supabase/migrations/20261207021500_ta003_s3c_evidence_profiles_v1.sql'].includes(p)), diff);
   const sql = readFileSync(new URL('../../../' + migration, import.meta.url), 'utf8').replace(/--[^\n]*/g, '');
   assert.equal((sql.match(/CREATE FUNCTION /g) ?? []).length, 1);
   assert.equal((sql.match(/CREATE OR REPLACE FUNCTION /g) ?? []).length, 1);

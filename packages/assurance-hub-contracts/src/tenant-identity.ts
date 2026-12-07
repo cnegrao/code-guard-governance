@@ -5,7 +5,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { CANONICAL_OBJECT_KIND, type CanonicalObjectKind } from '../../canonical-contracts/src/contracts.ts';
 import { validateHubAccessDenied, type HubAccessDenied } from './index.ts';
 import { array, digest, enumeration, integer, literal, nullable, object, requireContract, text, timestamp, version, type Parsed } from './schema.ts';
-import { tenantSessionBinding, type TenantInventoryPrincipal, type TenantInventoryRequest } from './tenant-inventory.ts';
+import { normalizeTenantPrincipal, tenantSessionBinding, type TenantInventoryPrincipal, type TenantInventoryRequest } from './tenant-inventory.ts';
 
 export const TENANT_IDENTITY_RPC = 'hub_read_tenant_identity_lookup_v1';
 export const TENANT_IDENTITY_READ_BINDINGS = Object.freeze(['R-SESSION', 'R-IDENTITY', 'R-LOOKUP', 'R-RECONCILIATION', 'R-ATOMIC'] as const);
@@ -30,7 +30,7 @@ const wire = object({ type: literal('HUB_TENANT_IDENTITY_WIRE_V1'), proof: objec
   pages: array(object({ page: integer, members: array(hashed, 1) })), complete: literal(true), snapshot_state: literal('ATOMIC') });
 const proofSchema = object({ organisation_id: text, acquisition_id: text, effective_at: timestamp, recorded_cutoff: timestamp,
   database_snapshot: text, lookup_kind: nullable(enumeration(Object.values(CANONICAL_OBJECT_KIND))), lookup_canonical_object_id: nullable(text),
-  resolver_version: literal('TA003_S3B_V1'), resolver_digest: digest, page_size: integer, membership_digest: digest, session_binding: digest });
+  resolver_version: enumeration(['TA003_S3B_V1', 'TA003_S3B_V2']), resolver_digest: digest, page_size: integer, membership_digest: digest, session_binding: digest });
 const unknown = () => Object.freeze({ type: 'HUB_TENANT_IDENTITY_UNKNOWN_V1' as const,
   snapshot: Object.freeze({ state: 'UNKNOWN' as const, reason_codes: Object.freeze(['IDENTITY_ACQUISITION_UNPROVEN']) }) });
 const hash = (s: string) => createHash('sha256').update(s, 'utf8').digest('hex');
@@ -44,6 +44,7 @@ const utc = (s: string) => { timestamp(s); requireContract(/^\d{4}-\d\d-\d\dT\d\
  */
 export async function readTenantIdentity(transport: TenantIdentityTransport, principal: TenantInventoryPrincipal, request: TenantIdentityRequest) {
   try {
+    principal = normalizeTenantPrincipal(principal);
     utc(request.effective_at); utc(request.recorded_cutoff);
     requireContract(Number.isSafeInteger(request.page_size) && request.page_size >= 1 && request.page_size <= 1000);
     if (request.lookup !== null) { enumeration(Object.values(CANONICAL_OBJECT_KIND))(request.lookup.kind); text(request.lookup.canonical_object_id); }
