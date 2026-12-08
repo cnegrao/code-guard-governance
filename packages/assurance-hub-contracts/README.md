@@ -7,6 +7,72 @@ The default S2 entry point executes no projection. The S4 `./product` entry poin
 projects verified immutable PRODUCT metadata (see below). No database, API, dashboard, UI, authentication,
 permission, canonical fact or exposure approval is implemented.
 
+## S3 tenant components and snapshot-scoped completeness
+
+`./tenant-inventory`, `./tenant-identity` and `./tenant-support` are separate trusted
+server adapters. A verified ingress principal is revalidated in PostgreSQL before
+and after each acquisition. service_role is transport only. Each RPC acquires
+all internal pages with one plain SELECT under READ COMMITTED; independent RPCs
+cannot establish a common atomic result. Inputs retain explicit UTC microseconds.
+
+**Every complete/inventory_complete claim refers only to the returned
+database_snapshot and the stated component/coordinates.** It never covers future
+commits with backdated times, the complete Hub manifest or a positive assessment.
+The versioned server cutoff safety margin is 100 ms. Empty results keep UNKNOWN
+evaluation and HOLD exposure. UUID principal fields are normalized to PostgreSQL
+lowercase before session_binding framing and comparison.
+
+S3C `readTenantSupport` separates `pages_complete=true` (all response pages were
+validated for `pages_complete_for_database_snapshot`) from temporal completeness.
+Its overall `complete=false`, `temporal.state=UNKNOWN` and
+`TEMPORAL_PROOF_UNAVAILABLE` are fixed by DEC-TA-003-S3C-PROFILE-TEMPORAL. Per-record
+and per-component temporal states are independent of acquisition, trust and
+assessment. UNKNOWN temporal rows have **null effective_from/recorded_at** and
+no proof_basis. They are authorized current-snapshot diagnostics, never as-of
+facts. Original source authority and trust are preserved as metadata.
+
+| Component / record | Temporal proof or limitation |
+|---|---|
+| Canonical identities/mappings | Existing immutable creation/decision records; exact mapping materialization operation and immutable outbox event |
+| Evidence / assertions | Immutable rows' captured/observed and created/recorded times; original digest/version and assertion interval metadata preserved. Assertion run dependency has no admitted immutable temporal proof, so its component remains UNKNOWN. |
+| Runs | Mutable acquisition_runs projection; private run receipts are not read. Temporal UNKNOWN and component complete=false, including empty. SUCCEEDED is never assurance; failed/partial source acquisition discards the result. |
+| Reconciliation decisions / invocation / authorization | Immutable own row times and exact same-tenant subject/source lineage |
+| Decision/assertion support junctions | PROVEN only when the exact normalized set matches the immutable owner's declared support set; otherwise UNKNOWN/null dates. Merge support without that proof stays UNKNOWN. |
+| Review subjects | Mutable current projection: temporal UNKNOWN, never a reconstructed historical certification |
+| Profile/proposal field junctions | No independent recorded membership: always UNKNOWN/null dates; component complete=false, even empty. Proposal timestamps are never substitutes. |
+| Profile values / proposal / application | Current profile values remain temporal UNKNOWN. Immutable proposal/application rows retain their own times, without proving junction membership or upgrading profile completeness. |
+
+No private receipt permission, helper grant, existing canonical table change,
+authority, M16/M17 rule, API/UI or external exposure is introduced. Transport,
+parse, page, unresolved/cross-tenant dependency or integrity failure discards all
+records. See the [S3C contract](../../docs/trust-assurance/ta003-s3c-tenant-support-read-v1.md)
+for the component proof inventory and remaining debt.
+
+### S3C V2 admission-path correction (B1)
+
+The independent review of eba32ab was FAIL with one blocking membership defect.
+Own immutable row time does not prove that a junction admitted that row before
+cutoff. The additive correction emits `TA003_S3C_V2`; this adapter rejects the
+unsafe V1 wire. No existing migration/table or permission is changed.
+
+Each member now has `admitted_by` (all immediate admitting record keys) and
+`admission.state` (its temporal admission dependency). `temporal` still describes
+the record's own source coordinates. A row may have own temporal PROVEN while
+its admission is UNKNOWN/TEMPORAL_PROOF_UNAVAILABLE. Every observed admitting
+path must be proved: an UNKNOWN path taints the member and all members it admits,
+even if another path is proved. Unrooted members also have UNKNOWN admission.
+Any such member prevents its component from claiming complete=true.
+
+SQL and TypeScript independently rebuild the closed admission graph from exact
+record metadata, rooted only at the exact canonical object/relationship inventory.
+The adapter checks the complete `admitted_by` sets, propagates UNKNOWN itself and
+rejects inconsistent member or component flags, even when digests are rehashed.
+Merge junctions are proved only when their exact normalized set matches the
+immutable decision's contributingCandidateIds (order-independent, unique, at
+least two IDs). The readable metadata pin `contributing_candidate_ids_json` is
+that original declared set, not a list inferred from the mutable junctions.
+Declared candidate references must resolve in the same tenant graph.
+
 This dedicated package follows the architecture index's Hub projection boundary.
 `canonical-contracts` remains the source of the 11 kinds and 12 relationships;
 Hub metadata is disposable and has no canonical authority. Keeping these schemas
