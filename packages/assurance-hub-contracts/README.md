@@ -48,6 +48,31 @@ parse, page, unresolved/cross-tenant dependency or integrity failure discards al
 records. See the [S3C contract](../../docs/trust-assurance/ta003-s3c-tenant-support-read-v1.md)
 for the component proof inventory and remaining debt.
 
+### S3C V2 admission-path correction (B1)
+
+The independent review of eba32ab was FAIL with one blocking membership defect.
+Own immutable row time does not prove that a junction admitted that row before
+cutoff. The additive correction emits `TA003_S3C_V2`; this adapter rejects the
+unsafe V1 wire. No existing migration/table or permission is changed.
+
+Each member now has `admitted_by` (all immediate admitting record keys) and
+`admission.state` (its temporal admission dependency). `temporal` still describes
+the record's own source coordinates. A row may have own temporal PROVEN while
+its admission is UNKNOWN/TEMPORAL_PROOF_UNAVAILABLE. Every observed admitting
+path must be proved: an UNKNOWN path taints the member and all members it admits,
+even if another path is proved. Unrooted members also have UNKNOWN admission.
+Any such member prevents its component from claiming complete=true.
+
+SQL and TypeScript independently rebuild the closed admission graph from exact
+record metadata, rooted only at the exact canonical object/relationship inventory.
+The adapter checks the complete `admitted_by` sets, propagates UNKNOWN itself and
+rejects inconsistent member or component flags, even when digests are rehashed.
+Merge junctions are proved only when their exact normalized set matches the
+immutable decision's contributingCandidateIds (order-independent, unique, at
+least two IDs). The readable metadata pin `contributing_candidate_ids_json` is
+that original declared set, not a list inferred from the mutable junctions.
+Declared candidate references must resolve in the same tenant graph.
+
 This dedicated package follows the architecture index's Hub projection boundary.
 `canonical-contracts` remains the source of the 11 kinds and 12 relationships;
 Hub metadata is disposable and has no canonical authority. Keeping these schemas

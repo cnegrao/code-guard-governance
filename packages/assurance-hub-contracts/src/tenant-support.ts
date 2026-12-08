@@ -26,7 +26,7 @@ const metadata = {
   DECISION: object({ family: enumeration(['OBJECT','RELATIONSHIP','CANDIDATE_MERGE']), outcome: enumeration(['CREATE_NEW','MATCH_EXISTING','MERGE_CANDIDATES','REJECT','DEFER']),
     candidate_kind: text, authority_kind: literal('HUMAN'), authority_reference: text, reason_code: text, subject_candidate_id: ntext,
     subject_candidate_merge_id: ntext, canonical_object_id: ntext, canonical_object_kind: nullable(kind), relationship_candidate_id: ntext,
-    relationship_type_code: nullable(relationship), candidate_merge_id: ntext, envelope_hash: digest }),
+    relationship_type_code: nullable(relationship), candidate_merge_id: ntext, envelope_hash: digest, contributing_candidate_ids_json: ntext }),
   CANDIDATE: object({ candidate_kind: text, candidate_family: enumeration(['OBJECT','RELATIONSHIP']), finding_id: text,
     source_connection_id: text, source_external_type: text, source_external_id: text, acquisition_run_id: text, envelope_hash: digest }),
   ASSERTION: object({ run_id: text, source_connection_id: text, source_external_type: text, source_external_id: text,
@@ -56,7 +56,7 @@ const COMPONENTS = ['EVIDENCE','IDENTITY','PROFILE','RECONCILIATION','RUNS'] as 
 const component = enumeration(COMPONENTS);
 const temporal = union(
   object({ state: literal('PROVEN'), proof_basis: enumeration(['IMMUTABLE_ROW_TIMES','EXACT_MATERIALIZATION_OPERATION_AND_EVENT',
-    'IMMUTABLE_DECISION_DECLARED_SUPPORT_SET','IMMUTABLE_ASSERTION_DECLARED_SUPPORT_SET']), reason_codes: array(text) }),
+    'IMMUTABLE_DECISION_DECLARED_SUPPORT_SET','IMMUTABLE_ASSERTION_DECLARED_SUPPORT_SET','IMMUTABLE_MERGE_DECLARED_SET']), reason_codes: array(text) }),
   object({ state: literal('UNKNOWN'), proof_basis: literal(null), reason_codes: array(literal('TEMPORAL_PROOF_UNAVAILABLE'),1) }),
 );
 const componentStatus = object({ component, complete: union(literal(true),literal(false)), temporal_state: enumeration(['PROVEN','UNKNOWN']), reason_codes: array(text) });
@@ -64,13 +64,14 @@ const componentStatus = object({ component, complete: union(literal(true),litera
 export type TenantSupportComponentStatus = ReturnType<typeof componentStatus>;
 const parseMetadata: Schema<unknown> = v => v;
 const base = object({ key: text, record_type: recordType, record_id: text, record_version: version, organisation_id: text,
-  effective_from: nullable(timestamp), recorded_at: nullable(timestamp), state_digest: digest, dependencies: array(text), metadata: parseMetadata, component, temporal });
+  effective_from: nullable(timestamp), recorded_at: nullable(timestamp), state_digest: digest, dependencies: array(text), metadata: parseMetadata, component, temporal,
+  admitted_by: array(text), admission: object({ state: enumeration(['PROVEN','UNKNOWN']), reason_codes: array(text) }) });
 export type TenantSupportMember = Omit<ReturnType<typeof base>, 'metadata'> & { readonly metadata: Readonly<Record<string, string | null>> };
 const payload = (v: unknown): string => { requireContract(typeof v === 'string' && v.length < 65536); return v; };
 const wire = object({ type: literal('HUB_TENANT_SUPPORT_WIRE_V1'), proof: object({ payload, digest }),
   pages: array(object({ page: integer, members: array(object({ payload, digest }), 1) })), pages_complete: literal(true), complete: literal(false), snapshot_state: literal('ATOMIC') });
 const proofSchema = object({ organisation_id: text, acquisition_id: text, effective_at: timestamp, recorded_cutoff: timestamp,
-  database_snapshot: text, resolver_version: literal('TA003_S3C_V1'), resolver_digest: digest, page_size: integer, membership_digest: digest, session_binding: digest,
+  database_snapshot: text, resolver_version: literal('TA003_S3C_V2'), resolver_digest: digest, page_size: integer, membership_digest: digest, session_binding: digest,
   components: array(componentStatus,5) });
 const unknown = () => Object.freeze({ type: 'HUB_TENANT_SUPPORT_UNKNOWN_V1' as const,
   snapshot: Object.freeze({ state: 'UNKNOWN' as const, reason_codes: Object.freeze(['SUPPORT_ACQUISITION_UNPROVEN']) }) });
@@ -128,13 +129,24 @@ export async function readTenantSupport(transport: TenantSupportTransport, princ
           : m.record_type === 'RUN' ? 'RUNS' : ['ASSERTION','EVIDENCE'].includes(m.record_type) || junction === 'ASSERTION_EVIDENCE' ? 'EVIDENCE'
             : ['OBJECT','RELATIONSHIP','MAPPING','CANDIDATE'].includes(m.record_type) ? 'IDENTITY' : 'RECONCILIATION';
         requireContract(m.component === expectedComponent);
-        if (['PROFILE','RUN','REVIEW'].includes(m.record_type) || (junction !== null && /^(PROFILE|PROPOSAL)_|^MERGE_CANDIDATE$/.test(junction)))
+        if (['PROFILE','RUN','REVIEW'].includes(m.record_type) || (junction !== null && /^(PROFILE|PROPOSAL)_/.test(junction)))
           requireContract(m.temporal.state === 'UNKNOWN');
         previous = m.key; members.push(m); digests.push(row.digest);
       }
     }
     requireContract(hash(digests.join('')) === proof.membership_digest);
     const byKey = new Map(members.map(m => [m.key,m]));
+    const mergeDeclarations = new Map<string, readonly string[]>();
+    const mergeProven = new Map<string, boolean>();
+    const binarySort = (a: string,b: string) => Buffer.compare(Buffer.from(a),Buffer.from(b));
+    for (const d of members.filter(m=>m.record_type === 'DECISION' && m.metadata.family === 'CANDIDATE_MERGE')) {
+      const declared = d.metadata.contributing_candidate_ids_json === null ? [] : array(text)(JSON.parse(d.metadata.contributing_candidate_ids_json!));
+      const ordered = [...declared].sort(binarySort);
+      mergeDeclarations.set(d.record_id,ordered);
+      const actual = members.filter(m=>m.record_type === 'JUNCTION' && m.metadata.kind === 'MERGE_CANDIDATE' && m.metadata.owner_id === d.record_id)
+        .map(m=>m.metadata.target_id!).sort(binarySort);
+      mergeProven.set(d.record_id,declared.length >= 2 && new Set(declared).size === declared.length && JSON.stringify(ordered) === JSON.stringify(actual));
+    }
     for (const m of members) {
       for (const dep of m.dependencies) requireContract(byKey.has(dep));
       const d = m.metadata;
@@ -144,7 +156,8 @@ export async function readTenantSupport(transport: TenantSupportTransport, princ
         case 'OBJECT': expected = [`DECISION:${d.created_by_decision_id}`]; break;
         case 'RELATIONSHIP': expected = [`OBJECT:${d.source_canonical_object_id}`,`OBJECT:${d.target_canonical_object_id}`,`DECISION:${d.created_by_decision_id}`]; break;
         case 'MAPPING': expected = [`OBJECT:${d.canonical_object_id}`,`CANDIDATE:${d.candidate_id}`,`DECISION:${d.created_by_decision_id}`,...optional('OBJECT',d.parent_canonical_object_id)]; break;
-        case 'DECISION': expected = [...optional('CANDIDATE',d.subject_candidate_id),...optional('CANDIDATE',d.relationship_candidate_id),...optional('OBJECT',d.canonical_object_id)]; break;
+        case 'DECISION': expected = [...optional('CANDIDATE',d.subject_candidate_id),...optional('CANDIDATE',d.relationship_candidate_id),...optional('OBJECT',d.canonical_object_id),
+          ...(mergeDeclarations.get(m.record_id) ?? []).map(id=>`CANDIDATE:${id}`)]; break;
         case 'ASSERTION': expected = [`RUN:${d.run_id}`]; break;
         case 'CANDIDATE': expected = [`RUN:${d.acquisition_run_id}`]; break;
         case 'INVOCATION': expected = [`DECISION:${d.reconciliation_decision_id}`,`AUTHORIZATION:${d.authorization_decision_id}`,...optional('REVIEW',d.review_subject_id)]; break;
@@ -165,14 +178,58 @@ export async function readTenantSupport(transport: TenantSupportTransport, princ
       if (m.record_type === 'RELATIONSHIP') requireContract(byKey.get(`OBJECT:${d.source_canonical_object_id}`)?.metadata.kind === d.source_kind
         && byKey.get(`OBJECT:${d.target_canonical_object_id}`)?.metadata.kind === d.target_kind);
       if (m.record_type === 'MAPPING') requireContract(byKey.get(`OBJECT:${d.canonical_object_id}`)?.metadata.kind === d.canonical_object_kind);
+      if (m.record_type === 'JUNCTION' && d.kind === 'MERGE_CANDIDATE') {
+        const proved = mergeProven.get(d.owner_id!) === true;
+        requireContract(m.temporal.state === (proved ? 'PROVEN' : 'UNKNOWN'));
+        if (proved) {
+          const owner = byKey.get(`DECISION:${d.owner_id}`)!;
+          requireContract(m.temporal.proof_basis === 'IMMUTABLE_MERGE_DECLARED_SET' && m.effective_from === owner.effective_from && m.recorded_at === owner.recorded_at);
+        }
+      }
+    }
+    // Rebuild admission edges from closed record metadata, never from the
+    // server's admitted_by or component flags. All observed paths participate.
+    const parents = new Map(members.map(m=>[m.key,new Set<string>()]));
+    const edge = (parent: string, child: string) => { requireContract(byKey.has(parent) && byKey.has(child)); parents.get(child)!.add(parent); };
+    for (const m of members) {
+      const d = m.metadata;
+      if (m.record_type === 'MAPPING') edge(`OBJECT:${d.canonical_object_id}`,m.key);
+      if (['OBJECT','RELATIONSHIP','MAPPING'].includes(m.record_type)) edge(m.key,`DECISION:${d.created_by_decision_id}`);
+      if (m.record_type === 'DECISION') {
+        for (const target of [d.subject_candidate_id,d.relationship_candidate_id]) if (target) edge(m.key,`CANDIDATE:${target}`);
+        if (d.subject_candidate_merge_id) for (const other of members) if (other.record_type === 'DECISION' && other.metadata.candidate_merge_id === d.subject_candidate_merge_id) edge(m.key,other.key);
+      }
+      if (m.record_type === 'PROPOSAL') edge(m.key,`CANDIDATE:${d.agent_version_candidate_id}`);
+      if (m.record_type === 'INVOCATION') {
+        edge(`DECISION:${d.reconciliation_decision_id}`,m.key);edge(m.key,`AUTHORIZATION:${d.authorization_decision_id}`);
+        if (d.review_subject_id) edge(m.key,`REVIEW:${d.review_subject_id}`);
+      }
+      if (m.record_type === 'PROFILE') { edge(`OBJECT:${m.record_id}`,m.key);edge(m.key,`PROPOSAL:${d.source_proposal_id}`); }
+      if (m.record_type === 'APPLICATION') { edge(`PROFILE:${d.canonical_object_id}`,m.key);edge(m.key,`PROPOSAL:${d.proposal_id}`); }
+      if (m.record_type === 'JUNCTION') { edge(m.dependencies[0]!,m.key);edge(m.key,m.dependencies[1]!); }
+      if (m.record_type === 'CANDIDATE') edge(m.key,`RUN:${d.acquisition_run_id}`);
+      if (m.record_type === 'ASSERTION') edge(m.key,`RUN:${d.run_id}`);
+    }
+    const children = new Map(members.map(m=>[m.key,[] as string[]]));
+    for (const [child,ps] of parents) for (const parent of ps) children.get(parent)!.push(child);
+    const closure = (seeds: Iterable<string>) => { const found = new Set(seeds),queue=[...found];
+      for(let i=0;i<queue.length;i++)for(const child of children.get(queue[i]!)!)if(!found.has(child)){found.add(child);queue.push(child);}return found; };
+    const reachable = closure(members.filter(m=>m.record_type === 'OBJECT' || m.record_type === 'RELATIONSHIP').map(m=>m.key));
+    const unproven = closure(members.filter(m=>m.temporal.state === 'UNKNOWN' || !reachable.has(m.key)).map(m=>m.key));
+    for (const m of members) {
+      requireContract(JSON.stringify(m.admitted_by) === JSON.stringify([...parents.get(m.key)!].sort(binarySort)));
+      const isUnknown = unproven.has(m.key);
+      requireContract(m.admission.state === (isUnknown ? 'UNKNOWN' : 'PROVEN')
+        && JSON.stringify(m.admission.reason_codes) === (isUnknown ? '["TEMPORAL_PROOF_UNAVAILABLE"]' : '[]'));
     }
     requireContract(JSON.stringify(proof.components.map(c=>c.component)) === JSON.stringify(COMPONENTS));
     for (const c of proof.components) {
       if (c.complete) requireContract(c.temporal_state === 'PROVEN' && c.reason_codes.length === 0
-        && !members.some(m=>m.component === c.component && m.temporal.state === 'UNKNOWN'));
+        && !members.some(m=>m.component === c.component && (m.temporal.state === 'UNKNOWN' || unproven.has(m.key))));
       else requireContract(c.temporal_state === 'UNKNOWN' && JSON.stringify(c.reason_codes) === '["TEMPORAL_PROOF_UNAVAILABLE"]');
       if (c.component === 'PROFILE' || c.component === 'RUNS' || (c.component === 'EVIDENCE' && members.some(m=>m.record_type === 'ASSERTION')))
         requireContract(!c.complete);
+      if ((c.component === 'IDENTITY' || c.component === 'RECONCILIATION') && [...mergeProven.values()].some(p=>!p)) requireContract(!c.complete);
     }
     return Object.freeze({ type: 'HUB_TENANT_SUPPORT_V1' as const, organisation_id: proof.organisation_id,
       effective_at: proof.effective_at, recorded_cutoff: proof.recorded_cutoff,

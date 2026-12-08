@@ -14,10 +14,11 @@ const request={effective_at:at,recorded_cutoff:at,page_size:1};
 function transport(mutate:(v:any)=>any=v=>v,empty=false):TenantSupportTransport {return {async rpc(_name,args){
   const payload=JSON.stringify({key:'RUN:run-1',record_type:'RUN',record_id:'run-1',record_version:'1',organisation_id:principal.organisationId.toLowerCase(),
     effective_from:null,recorded_at:null,state_digest:'a'.repeat(64),dependencies:[],component:'RUNS',temporal:{state:'UNKNOWN',proof_basis:null,reason_codes:['TEMPORAL_PROOF_UNAVAILABLE']},
+    admitted_by:[],admission:{state:'UNKNOWN',reason_codes:['TEMPORAL_PROOF_UNAVAILABLE']},
     metadata:{source_connection_id:'connection',source_system_id:'catalog',adapter_name:'scanner',adapter_version:'1',mode:'FULL',status:'SUCCEEDED',source_version:null,declared_started_at:at,declared_completed_at:at}});
   const rows=empty?[]:[{payload,digest:hash(payload)}];
   const proof=JSON.stringify({organisation_id:principal.organisationId.toLowerCase(),acquisition_id:args.p_acquisition_id,effective_at:at,recorded_cutoff:at,
-    database_snapshot:'1:10:2',resolver_version:'TA003_S3C_V1',resolver_digest:'b'.repeat(64),page_size:1,membership_digest:hash(rows.map(r=>r.digest).join('')),session_binding:tenantSessionBinding(principal),
+    database_snapshot:'1:10:2',resolver_version:'TA003_S3C_V2',resolver_digest:'b'.repeat(64),page_size:1,membership_digest:hash(rows.map(r=>r.digest).join('')),session_binding:tenantSessionBinding(principal),
     components:['EVIDENCE','IDENTITY','PROFILE','RECONCILIATION','RUNS'].map(component=>({component,complete:!['PROFILE','RUNS'].includes(component),temporal_state:['PROFILE','RUNS'].includes(component)?'UNKNOWN':'PROVEN',reason_codes:['PROFILE','RUNS'].includes(component)?['TEMPORAL_PROOF_UNAVAILABLE']:[]}))});
   return {data:mutate({type:'HUB_TENANT_SUPPORT_WIRE_V1',proof:{payload:proof,digest:hash(proof)},pages:empty?[]:[{page:0,members:rows}],pages_complete:true,complete:false,snapshot_state:'ATOMIC'}),error:null};
 }};}
@@ -28,7 +29,7 @@ function rehash(v:any,edit:(m:any)=>void){const row=v.pages[0].members[0],m=JSON
 test('S3C static: historical migrations unchanged; only three explicit Hub ACLs and single-statement acquisitions',()=>{
   const root=fileURLToPath(new URL('../../../',import.meta.url));
   const paths=execFileSync('git',['diff','--name-only','3d728b4d482d0e76514f7dce7d2100a429aadd85','--',':(glob)**/migrations/**'],{cwd:root,encoding:'utf8'}).trim();
-  assert.ok(paths===''||paths===migration,paths);
+  assert.ok(paths===''||paths.split(/\r?\n/).every(p=>[migration,'supabase/migrations/20261207190000_ta003_s3c_admission_paths_v2.sql'].includes(p)),paths);
   const sql=readFileSync(new URL('../../../'+migration,import.meta.url),'utf8').replace(/--[^\n]*/g,'');
   assert.equal((sql.match(/CREATE FUNCTION /g)??[]).length,1);assert.equal((sql.match(/CREATE OR REPLACE FUNCTION /g)??[]).length,2);
   assert.equal((sql.match(/GRANT EXECUTE /g)??[]).length,3);assert.equal((sql.match(/TO service_role;/g)??[]).length,3);
@@ -54,6 +55,7 @@ test('S3C partial/page/digest/rehashed metadata, foreign org, missing dependency
     (v:any)=>rehash(v,m=>{m.organisation_id='foreign';}),(v:any)=>rehash(v,m=>{m.dependencies=['EVIDENCE:missing'];}),
     (v:any)=>rehash(v,m=>{m.metadata.artifacts_scanned=0;}),(v:any)=>rehash(v,m=>{m.metadata.status='PARTIAL';}),
     (v:any)=>rehash(v,m=>{m.temporal={state:'PROVEN',proof_basis:'IMMUTABLE_ROW_TIMES',reason_codes:[]};m.effective_from=at;m.recorded_at=at;}),
+    (v:any)=>rehash(v,m=>{m.admission={state:'PROVEN',reason_codes:[]};}),
     (v:any)=>rehash(v,m=>{m.component='IDENTITY';}),(v:any)=>rehash(v,m=>{m.record_type='UNKNOWN';}),
     (v:any)=>{const p=JSON.parse(v.proof.payload);p.session_binding='c'.repeat(64);v.proof.payload=JSON.stringify(p);v.proof.digest=hash(v.proof.payload);return v;}];
   for(const mutate of cases){const v=await readTenantSupport(transport(mutate),principal,request);assert.equal(v.type,'HUB_TENANT_SUPPORT_UNKNOWN_V1');assert.ok(!('members'in v));}

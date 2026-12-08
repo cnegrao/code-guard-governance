@@ -109,3 +109,69 @@ pure historical validators remain unchanged. Unknown append, edited prefix,
 missing/reordered/duplicated successor or regenerated historical fixture fails.
 No TEST/PRD/hosted, db push/link, deploy, API/UI, S5 execution or M18 release.
 One independent adversarial PASS/FAIL is required before merge.
+
+## Additive B1 correction — review FAIL at eba32ab
+
+The previous member-local completeness rule was insufficient. The independent
+review identified candidates admitted by unproved merge junctions in an IDENTITY
+component claiming complete, and proposal/profile-only evidence in an EVIDENCE
+component claiming complete when no assertions were acquired. The passing CI of
+that HEAD did not establish independent acceptance.
+
+`20261207190000_ta003_s3c_admission_paths_v2.sql` replaces only the support RPC,
+with unchanged exact owner/config/ACL and resolver **TA003_S3C_V2**. The published
+S3C migration/receipt remains byte-exact. The adapter now rejects V1. The rule
+below supersedes the earlier component-local temporal rule and the earlier
+blanket UNKNOWN for merge support when an exact declared-set proof is available.
+
+`temporal` attests only own row coordinates. New `admitted_by` enumerates all
+immediate membership-admitting record keys; `admission.state` is the admission
+dependency state. Both are bound into each member payload/digest. All admitting
+paths must have immutable temporal proof. UNKNOWN on any path propagates to its
+descendants and forces their components complete=false, including when a proved
+alternative path exists. Unrooted members cannot self-prove admission. These
+edges are disposable read metadata, not new canonical relationships or authority.
+
+| Member class | Exhaustive immediate membership selectors |
+|---|---|
+| OBJECT / RELATIONSHIP | Only explicit exact inventory roots, with own supported temporal state |
+| MAPPING | Canonical object root |
+| DECISION | Object/relationship/mapping creating decision; immutable subject-merge reference to its original merge decision |
+| CANDIDATE | Exact decision subject/relationship candidate, exact proposal candidate, every normalized MERGE_CANDIDATE junction |
+| INVOCATION / AUTHORIZATION / REVIEW | Exact decision → invocation → authorization / optional review |
+| PROFILE / APPLICATION / PROPOSAL | Object → current profile → application/origin proposal; application → exact proposal |
+| JUNCTION | Exact typed owner, then junction → exact typed target |
+| ASSERTION / EVIDENCE | Every corresponding decision/assertion/profile/proposal support junction |
+| RUN | Every candidate/assertion naming that run |
+
+The graph is independently rebuilt in SQL and TypeScript. Neither claimed
+`admitted_by`, claimed admission state nor claimed component state is accepted
+without comparison to the reconstructed graph and UNKNOWN closure. Semantic
+`dependencies` remain a separate exact lineage graph; they do not define the
+direction that admitted population members. Missing/foreign dependencies still
+discard the entire acquisition.
+
+For a merge, contributingCandidateIds is extracted from the **immutable original
+decision envelope**, disclosed as a JSON-text metadata pin and compared with the
+normalized member set. All IDs must be strings, unique and at least two; the
+comparison is order-independent with binary sorting. A valid exact merge set
+uses IMMUTABLE_MERGE_DECLARED_SET. An added member outside it makes merge
+junction temporal state UNKNOWN/null dates and candidate admission UNKNOWN;
+IDENTITY and RECONCILIATION cannot claim completeness. Missing declared
+candidate dependencies fail acquisition rather than disappearing from scope.
+
+| Component sweep | Result under an unproved admitting path |
+|---|---|
+| IDENTITY | Merge-only candidate or proposal-admitted candidate: admission UNKNOWN and complete=false, even with a separate proved decision path |
+| EVIDENCE | PROFILE_/PROPOSAL_-only evidence or assertion: admission UNKNOWN and complete=false, including evidence-only graphs with zero assertions |
+| RECONCILIATION | Unproved owned junction / mutable review is UNKNOWN and prevents completeness; a correctly declared merge set may be proved |
+| PROFILE | Current profile is UNKNOWN; propagation also marks immutable application/proposal admission UNKNOWN. Component remains incomplete. |
+| RUNS | Mutable own state remains UNKNOWN; admission through an unproved candidate/assertion is also UNKNOWN. Component remains incomplete. |
+
+The PG17 B1(a) and B1(b) regressions use pre-existing rows and the existing
+service_role INSERT privilege to add only a junction after a fixed cutoff. They
+prove the prior false complete cases now become incomplete. The five-component
+sweep also attempts rehashed false completeness flags in the adapter. Rewriting
+candidate admission and component flags together, or omitting its UNKNOWN parent,
+does not bypass TypeScript reconstruction. Global UNKNOWN/HOLD, same-snapshot
+page completeness and all previous scope/permission boundaries remain unchanged.

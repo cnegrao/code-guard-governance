@@ -28,6 +28,11 @@ test('TA-003-S3C PG17: exact evidence/run/profile/reconciliation closure and S3B
   await c.owner(readFileSync(join(dir,migration),'utf8'));
   assert.equal(await old(),before,'all historical M16/M17 routine bodies/config/ACL unchanged');
   assert.equal(await privs(),beforePrivs,'no relation/default/member privilege change');
+  // Published V1 remains immutable. Exercise the current adapter against its
+  // separately registered additive blocking-review correction.
+  const priorPrivileges=await privs(),priorRoutines=await old();
+  await c.owner(readFileSync(join(dir,'20261207190000_ta003_s3c_admission_paths_v2.sql'),'utf8'));
+  assert.equal(await privs(),priorPrivileges);assert.equal(await old(),priorRoutines);
   const principal = (a: Actor) => ({ organisationId:a.org,actorUserId:a.id,credentialEpoch:a.epoch,
     issuedAtSeconds:Math.floor(Date.now()/1000)-10,expiresAtSeconds:Math.floor(Date.now()/1000)+3600 });
   const at = async (): Promise<TenantInventoryRequest> => {
@@ -44,10 +49,10 @@ test('TA-003-S3C PG17: exact evidence/run/profile/reconciliation closure and S3B
     return {data:mutate(JSON.parse(lastLine(await c.svc(`select gov_repo.${name}(${named(q)})`)))),error:null};
   }});
   let serial=0;
-  function kit(org:string,kind='AGENT',parent?:string) {
+  function kit(org:string,kind='AGENT',parent?:string,support=true) {
     const label=`s3c-${++serial}`,evidence=`evidence-${label}`,assertion=`assertion-${label}`;
     const k=canonicalObjectKit(org,label,kind,{proposedIdentity:{reference:label},identity:`candidate:${label}`});
-    const envelope=lit(JSON.stringify({assertionIds:[assertion],evidenceIds:[evidence]}));
+    const envelope=lit(JSON.stringify({assertionIds:support?[assertion]:[],evidenceIds:support?[evidence]:[]}));
     let sql=k.sql.replaceAll("'{}'",envelope);
     if(parent)sql=sql.replace('match_method,valid_from)','match_method,valid_from,parent_canonical_object_id)')
       .replace("'MANUAL',now());",`'MANUAL',now(),${lit(parent)});`);
@@ -70,19 +75,20 @@ test('TA-003-S3C PG17: exact evidence/run/profile/reconciliation closure and S3B
       from (select jsonb_build_object('organisationId','${org}','reconciliationDecisionId','decision-${label}','materializationOperationId','op-${label}',
         'canonicalObjectId',${lit(k.objectId)},'outcome','CREATE_NEW','mappingId','mapping-${label}') p) v;
     update gov_repo.acquisition_runs set status='SUCCEEDED',completed_at=clock_timestamp() where run_id='run-${label}';`;
+    if(!support)sql=sql.replace(/^\s*insert into gov_repo.reconciliation_decision_(?:assertions|evidence)[^\n]*\n/gm,'\n');
     return {...k,label,evidence,assertion,sql};
   }
-  async function estate(profile=false) {
-    const org=await c.newOrg(),actor=await c.mkUser(org,[c.memberRole]),parent=kit(org),version=profile?kit(org,'AGENT_VERSION',parent.objectId):null;
+  async function estate(profile=false,support=true) {
+    const org=await c.newOrg(),actor=await c.mkUser(org,[c.memberRole]),parent=kit(org,'AGENT',undefined,support),version=profile?kit(org,'AGENT_VERSION',parent.objectId,support):null;
     await c.owner(parent.sql+(version?.sql??''));
     if(version)await c.owner(`insert into gov_repo.agent_version_technical_profile_proposals(organisation_id,proposal_id,agent_version_candidate_id,behavior_fingerprint_algorithm,behavior_fingerprint_schema_version,behavior_fingerprint_value,contract_version)
       values('${org}','proposal-${version.label}',${lit(version.candidate)},'sha256','1',repeat('b',64),'1.0');
     insert into gov_repo.agent_version_technical_profiles(organisation_id,canonical_object_id,source_proposal_id,behavior_fingerprint_algorithm,behavior_fingerprint_schema_version,behavior_fingerprint_value)
       values('${org}',${lit(version.objectId)},'proposal-${version.label}','sha256','1',repeat('b',64));
-    insert into gov_repo.agent_version_technical_profile_proposal_field_assertions values('${org}','proposal-${version.label}','behaviorFingerprint',${lit(version.assertion)});
+    ${support?`insert into gov_repo.agent_version_technical_profile_proposal_field_assertions values('${org}','proposal-${version.label}','behaviorFingerprint',${lit(version.assertion)});
     insert into gov_repo.agent_version_technical_profile_proposal_field_evidence values('${org}','proposal-${version.label}','behaviorFingerprint',${lit(version.evidence)});
     insert into gov_repo.agent_version_technical_profile_field_assertions values('${org}',${lit(version.objectId)},'behaviorFingerprint',${lit(version.assertion)});
-    insert into gov_repo.agent_version_technical_profile_field_evidence values('${org}',${lit(version.objectId)},'behaviorFingerprint',${lit(version.evidence)});
+    insert into gov_repo.agent_version_technical_profile_field_evidence values('${org}',${lit(version.objectId)},'behaviorFingerprint',${lit(version.evidence)});`:''}
     insert into gov_repo.agent_version_technical_profile_materializations values('mat-${version.label}','${org}',${lit(version.objectId)},'proposal-${version.label}','APPLIED',now(),now());`);
     return {org,actor,parent,version};
   }
@@ -299,5 +305,76 @@ test('TA-003-S3C PG17: exact evidence/run/profile/reconciliation closure and S3B
       }
       await writer.run('commit;');const response=await pending;assert.equal(response.err,'');assert.deepEqual(JSON.parse(lastLine(response.out)),denied);
     }finally{await writer.run('rollback;');}
+  });
+  await t.test('B1(a): late merge member absent from immutable contributingCandidateIds makes IDENTITY incomplete and member admission UNKNOWN',async()=>{
+    const org=await c.newOrg(),actor=await c.mkUser(org,[c.memberRole]);
+    const detached=()=>{const k=kit(org,'MODEL',undefined,false),end=k.sql.indexOf('insert into gov_repo.reconciliation_decisions');assert.ok(end>0);
+      return {...k,sql:k.sql.slice(0,end)+`update gov_repo.acquisition_runs set status='SUCCEEDED',completed_at=clock_timestamp() where run_id='run-${k.label}';`};};
+    const a=detached(),b=detached(),late=detached(),id='merge-'+a.label;
+    await c.owner(a.sql+b.sql+late.sql+`
+      insert into gov_repo.reconciliation_decisions(decision_id,organisation_id,family,outcome,candidate_kind,authority_kind,authority_reference,reason_code,decided_at,
+        candidate_merge_id,contract_version,envelope,envelope_hash)
+      values('decision-${id}','${org}','CANDIDATE_MERGE','MERGE_CANDIDATES','MODEL','HUMAN','fixture-admin','MANUAL_APPROVAL',now(),'${id}','1.1',
+        jsonb_build_object('contributingCandidateIds',jsonb_build_array(${lit(b.candidate)},${lit(a.candidate)}),'assertionIds','[]'::jsonb,'evidenceIds','[]'::jsonb),repeat('a',64));
+      insert into gov_repo.reconciliation_decision_merge_members values('decision-${id}','${org}',${lit(a.candidate)}),('decision-${id}','${org}',${lit(b.candidate)});
+      insert into gov_repo.reconciliation_decisions(decision_id,organisation_id,family,outcome,candidate_kind,authority_kind,authority_reference,reason_code,decided_at,
+        subject_candidate_merge_id,canonical_object_id,canonical_object_kind,contract_version,envelope,envelope_hash)
+      values('object-decision-${id}','${org}','OBJECT','CREATE_NEW','MODEL','HUMAN','fixture-admin','MANUAL_APPROVAL',now(),'${id}','object-${id}','MODEL','1.1','{"assertionIds":[],"evidenceIds":[]}',repeat('a',64));
+      insert into gov_repo.canonical_objects(canonical_object_id,organisation_id,kind,created_by_decision_id) values('object-${id}','${org}','MODEL','object-decision-${id}');
+      insert into gov_repo.authorization_decisions(authorization_decision_id,organisation_id,actor_reference,subject_kind,subject_candidate_merge_id,requested_action,result,evaluated_at,policy_reference)
+      values('merge-auth-${id}','${org}','fixture-admin','CANDIDATE_MERGE','${id}','MERGE_CANDIDATES','ALLOW',now(),'fixture'),
+        ('object-auth-${id}','${org}','fixture-admin','CANDIDATE_MERGE','${id}','CREATE_NEW','ALLOW',now(),'fixture');
+      insert into gov_repo.reconciliation_invocations(invocation_id,command_id,command_fingerprint,organisation_id,authorization_decision_id,reconciliation_decision_id,requested_action,actor_kind,actor_reference,requested_at,reason_code)
+      values('merge-inv-${id}','merge-cmd-${id}','fp','${org}','merge-auth-${id}','decision-${id}','MERGE_CANDIDATES','HUMAN','fixture-admin',now(),'MANUAL_APPROVAL'),
+        ('object-inv-${id}','object-cmd-${id}','fp','${org}','object-auth-${id}','object-decision-${id}','CREATE_NEW','HUMAN','fixture-admin',now(),'MANUAL_APPROVAL');`);
+    const r=await at(),before=await readTenantSupport(transport(),principal(actor),r);
+    assert.equal(before.type,'HUB_TENANT_SUPPORT_V1');if(before.type!=='HUB_TENANT_SUPPORT_V1')return;
+    assert.ok(before.components.find(c=>c.component==='IDENTITY')!.complete,'valid immutable merge set can be proved, including non-sorted declaration');
+    assert.equal(before.members.filter(m=>m.record_type==='CANDIDATE').length,2);
+    assert.ok(before.members.filter(m=>m.record_type==='JUNCTION'&&m.metadata.kind==='MERGE_CANDIDATE').every(m=>m.temporal.state==='PROVEN'&&m.admission.state==='PROVEN'));
+    await c.svc(`insert into gov_repo.reconciliation_decision_merge_members values('decision-${id}','${org}',${lit(late.candidate)});`);
+    const after=await readTenantSupport(transport(),principal(actor),r);assert.equal(after.type,'HUB_TENANT_SUPPORT_V1');if(after.type!=='HUB_TENANT_SUPPORT_V1')return;
+    assert.ok(!after.components.find(c=>c.component==='IDENTITY')!.complete);
+    const member=after.members.find(m=>m.key===`CANDIDATE:${late.candidate}`)!;
+    assert.equal(member.temporal.state,'PROVEN','own immutable row time is separate from admitting membership');
+    assert.equal(member.admission.state,'UNKNOWN');assert.deepEqual(member.admission.reason_codes,['TEMPORAL_PROOF_UNAVAILABLE']);
+    assert.ok(member.admitted_by.some(k=>after.members.find(m=>m.key===k)?.temporal.state==='UNKNOWN'));
+    const forged=transport((w:any)=>{const p=JSON.parse(w.proof.payload),c=p.components.find((c:any)=>c.component==='IDENTITY');c.complete=true;c.temporal_state='PROVEN';c.reason_codes=[];w.proof.payload=JSON.stringify(p);w.proof.digest=hash(w.proof.payload);return w;});
+    assert.equal((await readTenantSupport(forged,principal(actor),r)).type,'HUB_TENANT_SUPPORT_UNKNOWN_V1');
+    // Even member + component flags rewritten together cannot hide the path.
+    for(const omitParent of [false,true]){
+      const forgedMember=transport((w:any)=>{const p=JSON.parse(w.proof.payload);
+        for(const page of w.pages)for(const row of page.members){const m=JSON.parse(row.payload);if(m.key===member.key){m.admission={state:'PROVEN',reason_codes:[]};if(omitParent)m.admitted_by=[];row.payload=JSON.stringify(m);row.digest=hash(row.payload);}}
+        p.membership_digest=hash(w.pages.flatMap((page:any)=>page.members.map((row:any)=>row.digest)).join(''));
+        const c=p.components.find((c:any)=>c.component==='IDENTITY');c.complete=true;c.temporal_state='PROVEN';c.reason_codes=[];
+        w.proof.payload=JSON.stringify(p);w.proof.digest=hash(w.proof.payload);return w;});
+      assert.equal((await readTenantSupport(forgedMember,principal(actor),r)).type,'HUB_TENANT_SUPPORT_UNKNOWN_V1');
+    }
+  });
+  await t.test('B1(b): late proposal-only evidence without assertions makes EVIDENCE incomplete despite own PROVEN timestamps',async()=>{
+    const y=await estate(true,false),id='proposal-only-'+y.version!.label;
+    await c.owner(`insert into gov_repo.discovery_evidence(organisation_id,evidence_id,handling,captured_at,content_hash,contract_version,envelope,envelope_hash)
+      values('${y.org}','${id}','HASH_ONLY',now(),repeat('c',64),'1.0','{}',repeat('a',64));`);
+    const r=await at(),before=await readTenantSupport(transport(),principal(y.actor),r);assert.equal(before.type,'HUB_TENANT_SUPPORT_V1');if(before.type!=='HUB_TENANT_SUPPORT_V1')return;
+    assert.equal(before.members.filter(m=>m.record_type==='ASSERTION'||m.record_type==='EVIDENCE').length,0);
+    assert.equal(before.components.find(c=>c.component==='EVIDENCE')!.complete,true);
+    await c.svc(`insert into gov_repo.agent_version_technical_profile_proposal_field_evidence values('${y.org}','proposal-${y.version!.label}','behaviorFingerprint','${id}');`);
+    const after=await readTenantSupport(transport(),principal(y.actor),r);assert.equal(after.type,'HUB_TENANT_SUPPORT_V1');if(after.type!=='HUB_TENANT_SUPPORT_V1')return;
+    assert.equal(after.members.filter(m=>m.record_type==='ASSERTION').length,0);
+    const member=after.members.find(m=>m.key===`EVIDENCE:${id}`)!;assert.equal(member.temporal.state,'PROVEN');assert.equal(member.admission.state,'UNKNOWN');
+    assert.equal(after.components.find(c=>c.component==='EVIDENCE')!.complete,false);
+    const forge=transport((w:any)=>{const p=JSON.parse(w.proof.payload),c=p.components.find((c:any)=>c.component==='EVIDENCE');c.complete=true;c.temporal_state='PROVEN';c.reason_codes=[];w.proof.payload=JSON.stringify(p);w.proof.digest=hash(w.proof.payload);return w;});
+    assert.equal((await readTenantSupport(forge,principal(y.actor),r)).type,'HUB_TENANT_SUPPORT_UNKNOWN_V1');
+  });
+  await t.test('B1 sweep: all five components reject completeness when any admitting path is UNKNOWN, even with an alternative proved path',async()=>{
+    const v=await readTenantSupport(transport(),principal(x.actor),await at());assert.equal(v.type,'HUB_TENANT_SUPPORT_V1');if(v.type!=='HUB_TENANT_SUPPORT_V1')return;
+    const affected=[...new Set(v.members.filter(m=>m.admission.state==='UNKNOWN').map(m=>m.component))].sort();
+    assert.deepEqual(affected,['EVIDENCE','IDENTITY','PROFILE','RECONCILIATION','RUNS']);
+    for(const component of affected)assert.equal(v.components.find(c=>c.component===component)!.complete,false,component);
+    const c=v.members.find(m=>m.record_type==='CANDIDATE'&&m.metadata.candidate_kind==='AGENT_VERSION')!;
+    assert.ok(c.admitted_by.some(k=>v.members.find(m=>m.key===k)?.record_type==='DECISION'));
+    assert.ok(c.admitted_by.some(k=>v.members.find(m=>m.key===k)?.record_type==='PROPOSAL'));assert.equal(c.admission.state,'UNKNOWN');
+    for(const component of affected){const forged=transport((w:any)=>{const p=JSON.parse(w.proof.payload),c=p.components.find((c:any)=>c.component===component);c.complete=true;c.temporal_state='PROVEN';c.reason_codes=[];w.proof.payload=JSON.stringify(p);w.proof.digest=hash(w.proof.payload);return w;});
+      assert.equal((await readTenantSupport(forged,principal(x.actor),await at())).type,'HUB_TENANT_SUPPORT_UNKNOWN_V1',component);}
   });
 });

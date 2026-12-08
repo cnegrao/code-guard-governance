@@ -33,7 +33,7 @@ function transport(mutate: (value: any) => any = x => x, size = 5): TenantInvent
 test('S3A static: historical migrations exact, one additive RPC, no anon/authenticated grants, no internal grant expansion', () => {
   const diff = execFileSync('git', ['diff', '--name-only', '3cbc41b8f4d81f660f18ee549b7b8868a88d72a5', '--', ':(glob)**/migrations/**'], { cwd: root, encoding: 'utf8' });
   // Untracked candidate migration is absent from git diff until staged.
-  const allowed = ['supabase/migrations/20261207021500_ta003_s3c_evidence_profiles_v1.sql', migration, 'supabase/migrations/20261205010000_ta003_s3b_tenant_identity_lookup_v1.sql'];
+  const allowed = ['supabase/migrations/20261207021500_ta003_s3c_evidence_profiles_v1.sql', 'supabase/migrations/20261207190000_ta003_s3c_admission_paths_v2.sql', migration, 'supabase/migrations/20261205010000_ta003_s3b_tenant_identity_lookup_v1.sql'];
   assert.ok(diff.trim() === '' || diff.trim().split(/\r?\n/).every(path => allowed.includes(path)), diff);
   const sql = readFileSync(new URL(`../../../${migration}`, import.meta.url), 'utf8');
   const code = sql.replace(/--[^\n]*/g, '');

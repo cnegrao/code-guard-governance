@@ -136,7 +136,7 @@ export const assertCanonicalMigrationSuffix = (anchor: string) => {
   }));
   actual.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
   const frozen = JSON.parse(readFileSync(new URL('../fixtures/sr2-dependency-manifest-v4.json', import.meta.url), 'utf8')) as FrozenDependencyManifest;
-  validateCanonicalChainWithTa003S3cSuccessor(actual, frozen, readApprovedMigrationBaseline(), anchor);
+  validateCanonicalChainWithTa003S3cB1Successor(actual, frozen, readApprovedMigrationBaseline(), anchor);
 };
 
 export const validateCanonicalChainWithE1Successors = (
@@ -192,7 +192,9 @@ export const validateCanonicalChainWithSec01Successor = (
   actual: readonly MigrationEntry[], frozen: FrozenDependencyManifest,
   approved: readonly Migration[], anchor: string,
 ) => {
-  if (actual.some(entry => entry.name === REGISTERED_TA003_S3C_SUPPORT.name)) {
+  if (actual.some(entry => entry.name === REGISTERED_TA003_S3C_B1.name)) {
+    validateCanonicalChainWithTa003S3cB1Successor(actual, frozen, approved, anchor);
+  } else if (actual.some(entry => entry.name === REGISTERED_TA003_S3C_SUPPORT.name)) {
     validateCanonicalChainWithTa003S3cSuccessor(actual, frozen, approved, anchor);
   } else if (actual.some(entry => entry.name === REGISTERED_TA003_S3B_IDENTITY.name)) {
     validateCanonicalChainWithTa003S3bSuccessor(actual, frozen, approved, anchor);
@@ -230,4 +232,18 @@ export const validateCanonicalChainWithTa003S3cSuccessor = (
  assert.equal(entry.kind,'file','TA-003-S3C regular file required');
  assert.equal(typeof entry.contents,'string','TA-003-S3C content required');
  assert.equal(sha256Lf(entry.contents!),REGISTERED_TA003_S3C_SUPPORT.sha256_lf,'TA-003-S3C immutable receipt mismatch');
+};
+
+// Exact additive successor correcting the blocking S3C admission-path finding.
+export const REGISTERED_TA003_S3C_B1 = {name:'20261207190000_ta003_s3c_admission_paths_v2.sql',sha256_lf:'6627833ac72955655b4d46ab0b6412970ff0516e2cc620befa4e2b535a9943af'} as const;
+export const validateCanonicalChainWithTa003S3cB1Successor = (
+ actual: readonly MigrationEntry[], frozen: FrozenDependencyManifest, approved: readonly Migration[], anchor: string,
+) => {
+ validateCanonicalChainWithTa003S3cSuccessor(actual.slice(0,approved.length+6),frozen,approved,anchor);
+ const successors=actual.slice(approved.length+6);
+ assert.deepEqual(successors.map(e=>e.name),[REGISTERED_TA003_S3C_B1.name],'TA-003-S3C-B1 exact successor inventory/order');
+ const entry=successors[0]!;
+ assert.equal(entry.kind,'file','TA-003-S3C-B1 regular file required');
+ assert.equal(typeof entry.contents,'string','TA-003-S3C-B1 content required');
+ assert.equal(sha256Lf(entry.contents!),REGISTERED_TA003_S3C_B1.sha256_lf,'TA-003-S3C-B1 immutable receipt mismatch');
 };
