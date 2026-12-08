@@ -1,5 +1,22 @@
 # M16 credential + eligibility security — disposable PostgreSQL 17
 
+## TA-003-S3D — technical and execution field component
+
+`ta003-s3d-technical-execution.test.ts` applies the additive S3D migration after
+the frozen S3C B1 prefix. It checks original catalog/ACL preservation, exact
+DATA_ASSET/DATA_ELEMENT technical and AGENT_VERSION execution lineage, all
+policy/state versions, hostile foreign-owner/target joins, post-cutoff field and
+junction insertion, rehashed proof/admission tampering, principal expiry during
+acquisition, lock timeouts and one-statement snapshot races. No hosted target is
+accepted by this harness. New component dates without own immutable temporal
+proof remain UNKNOWN/null and TECHNICAL/EXECUTION incomplete, even when empty.
+
+Run from `apps/dashboard`:
+
+```sh
+node --conditions=react-server --import tsx --test tests/postgres-m16/ta003-s3d-technical-execution.test.ts
+```
+
 ## TA-002a-2 — legacy LX03 RPC catalog regression
 
 `ta-002a-2-legacy-rpc-catalog.test.ts` replays every canonical migration verbatim
