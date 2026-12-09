@@ -9,6 +9,7 @@ import {
   REGISTERED_TA003_S3C_SUPPORT, validateCanonicalChainWithTa003S3cSuccessor,
   REGISTERED_TA003_S3C_B1, validateCanonicalChainWithTa003S3cB1Successor,
   REGISTERED_TA003_S3D_FIELDS, validateCanonicalChainWithTa003S3dSuccessor,
+  REGISTERED_TA003_S3E_M16, validateCanonicalChainWithTa003S3eSuccessor,
   assertCanonicalMigrationSuffix, readApprovedMigrationBaseline,
   validateCanonicalChainWithE1Successors, validateCanonicalChainWithSec01Successor,
   validateCanonicalChainWithOperatorInvitation, validateCanonicalMigrationChain,
@@ -431,4 +432,32 @@ test('S3B successor: non-files, absent bytes and fixture regeneration cannot aut
   const extended = fixture(); extended.migrations.push({ name: identityEntry().name, sha256_lf: digest(identityEntry().contents!) });
   extended.document.horizon.through = identityEntry().name;
   rejects(() => checkS3b(s3bEntries(), extended), /fixture mismatch/);
+});
+
+const m16Entry=():MigrationEntry=>({name:REGISTERED_TA003_S3E_M16.name,kind:'file',contents:readFileSync(new URL('../../../supabase/migrations/'+REGISTERED_TA003_S3E_M16.name,import.meta.url),'utf8')});
+const m16Entries=()=>[...fieldsEntries(),m16Entry()];
+const checkS3e=(actual=m16Entries(),frozen=fixture())=>validateCanonicalChainWithTa003S3eSuccessor(actual,frozen,approved,approved[0]!.name);
+test('S3E successor: only exact name/hash after frozen S3D; CRLF and compatibility entry preserve every historical validator',()=>{
+  assert.equal(digest(m16Entry().contents!),REGISTERED_TA003_S3E_M16.sha256_lf);checkS3e();
+  checkS3e(m16Entries().map(e=>({...e,contents:e.contents!.replace(/\r?\n/g,'\r\n')})));
+  validateCanonicalChainWithSec01Successor(m16Entries(),fixture(),approved,approved[0]!.name);
+  rejects(()=>validateCanonicalChainWithTa003S3dSuccessor(m16Entries(),fixture(),approved,approved[0]!.name),/inventory/);
+});
+test('S3E successor: edits, omission, duplication, reorder, rename, nonfile and unknown append fail closed',()=>{
+  for(let i=0;i<m16Entries().length;i++){
+    const edited=m16Entries();edited[i]!.contents+='\nGRANT service_role TO authenticated;';rejects(()=>checkS3e(edited),/historical migration mutation|immutable receipt/);
+    const missing=m16Entries();missing.splice(i,1);rejects(()=>checkS3e(missing),/inventory/);
+    const duplicate=m16Entries();duplicate.splice(i,0,duplicate[i]!);rejects(()=>checkS3e(duplicate),/inventory/);
+    const renamed=m16Entries();renamed[i]!.name='20990101000000_unapproved.sql';rejects(()=>checkS3e(renamed),/inventory/);
+    if(i<m16Entries().length-1){const swapped=m16Entries();[swapped[i],swapped[i+1]]=[swapped[i+1]!,swapped[i]!];rejects(()=>checkS3e(swapped),/inventory/);}
+  }
+  for(const kind of ['directory','symlink','other'] as const)rejects(()=>checkS3e([...fieldsEntries(),{...m16Entry(),kind}]),/regular file/);
+  rejects(()=>checkS3e([...fieldsEntries(),{...m16Entry(),contents:undefined}]),/content required/);
+  rejects(()=>checkS3e([...m16Entries(),{...m16Entry(),name:'20990101000000_unapproved.sql'}]),/inventory/);
+});
+test('S3E successor: regenerating a historical fixture or extending its horizon never authorizes a mutation',()=>{
+  const changed=m16Entries();changed[0]!.contents+='\nSELECT 1;';const regenerated=fixture();regenerated.migrations[0]!.sha256_lf=digest(changed[0]!.contents!);
+  rejects(()=>checkS3e(changed,regenerated),/historical migration mutation/);
+  const extended=fixture();extended.migrations.push({name:m16Entry().name,sha256_lf:digest(m16Entry().contents!)});extended.document.horizon.through=m16Entry().name;
+  rejects(()=>checkS3e(m16Entries(),extended),/fixture mismatch/);
 });

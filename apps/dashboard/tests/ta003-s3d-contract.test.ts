@@ -9,7 +9,7 @@ const migration='supabase/migrations/20261208152355_ta003_s3d_technical_executio
 test('S3D: additive only; exact service_role EXECUTE, unchanged historical migrations, single acquisition and principal revalidation',()=>{
   const root=fileURLToPath(new URL('../../../',import.meta.url));
   const paths=execFileSync('git',['diff','--name-only','89f08856c5566a456222b87d6ad5338ce8bd0f66','--',':(glob)**/migrations/**'],{cwd:root,encoding:'utf8'}).trim();
-  assert.ok(paths===''||paths===migration,paths);
+  assert.ok(paths===''||paths.split(/\r?\n/).every(p=>[migration,'supabase/migrations/20261209023402_ta003_s3e_m16_passport_v1.sql'].includes(p)),paths);
   const sql=readFileSync(new URL('../../../'+migration,import.meta.url),'utf8').replace(/--[^\n]*/g,'');
   assert.equal((sql.match(/CREATE FUNCTION /g)??[]).length,1);
   assert.equal((sql.match(/GRANT EXECUTE /g)??[]).length,1);

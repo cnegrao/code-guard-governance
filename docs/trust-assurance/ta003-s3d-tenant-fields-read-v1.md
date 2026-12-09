@@ -78,6 +78,13 @@ PARTIAL_ACQUISITION, evaluation UNKNOWN and exposure HOLD. It is an authorized
 diagnostic component, not a tenant assurance verdict or complete historical read.
 No new permissions or canonical-table columns are introduced to cure these gaps.
 
+S3E clarification (2026-12-09): TECH/EXEC members **never represent the value
+as-of effective_at**. The adapter marks each as DATABASE_SNAPSHOT_ONLY and marks
+decision rows with decided_at > effective_at using decided_after_effective_at=true
+(full microsecond precision). This is diagnostic labeling, not temporal proof.
+The new S3E migration replaces only the Hub field RPC to reject self-reference,
+cycles and previous_state_id chains without a root directly in SQL.
+
 Execution review has no separate persisted review record in these sources. The
 read retains the original execution decision/actor and exact policy/snapshot
 context, plus the original identity's reconciliation review lineage. It does not

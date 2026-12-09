@@ -311,7 +311,17 @@ export async function readTenantFields(transport: TenantFieldsTransport, princip
       acquisition: Object.freeze({ state: 'PARTIAL_ACQUISITION' as const, reason_codes: Object.freeze(['FIELDS_COMPONENT_ONLY_NOT_FULL_SCOPE_MANIFEST']) }),
       evaluation: Object.freeze({ state: 'UNKNOWN' as const, reason_codes: Object.freeze(['FIELDS_METADATA_NOT_ASSURANCE']) }),
       exposure: Object.freeze({ level: 'INTERNAL_REVIEW' as const, state: 'HOLD' as const, reason_codes: Object.freeze(['S3_AND_ADVERSARIAL_REVIEW_PENDING']) }),
-      members: Object.freeze(members) });
+      members: Object.freeze(members.map(m => m.record_type.startsWith('TECH_') || m.record_type.startsWith('EXEC_')
+        ? Object.freeze({ ...m, diagnostic: Object.freeze({ basis: 'DATABASE_SNAPSHOT_ONLY' as const,
+          decided_after_effective_at: m.metadata.decided_at ? diagnosticInstant(m.metadata.decided_at) > request.effective_at : null }) }) : m)) });
   } catch { return unknown(); }
 }
 export type TenantFieldsResult = Awaited<ReturnType<typeof readTenantFields>>;
+
+/** Source decision times are diagnostics, never the value at effective_at.
+ * Compare full PostgreSQL microsecond precision, without Date truncation. */
+function diagnosticInstant(value: string): string {
+  const m = /^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d:\d\d)(?:\.(\d{1,6}))?(?:\+00(?::00)?|Z)$/.exec(value);
+  requireContract(m);
+  return `${m[1]}T${m[2]}.${(m[3] ?? '').padEnd(6,'0')}Z`;
+}

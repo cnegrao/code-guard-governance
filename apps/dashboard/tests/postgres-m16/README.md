@@ -1,5 +1,14 @@
 # M16 credential + eligibility security — disposable PostgreSQL 17
 
+## TA-003-S3E — M16 Passport / conflict composition
+
+`ta003-s3e-m16-passport.test.ts` checks one-statement M16/support snapshots, exact
+ACL/catalog preservation, unchanged upstream row equivalence, opaque denial,
+cutoff/revocation/late-support UNKNOWN, rehashed proof/partial pages, expiry and
+revocation serialization. It checks SQL TECH/EXEC self/two-node cycles and missing
+roots, and post-effective diagnostic marking. Policy descriptors stay unavailable
+without an as-of contract. Uses the existing local PG17 harness; no hosted target.
+
 ## TA-003-S3D — technical and execution field component
 
 `ta003-s3d-technical-execution.test.ts` applies the additive S3D migration after
