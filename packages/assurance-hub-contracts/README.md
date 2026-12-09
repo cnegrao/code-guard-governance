@@ -219,3 +219,13 @@ it does not accept edited result objects, renderer fields or arithmetic aliases.
 The test-only dashboard bridge uses the existing CI workflows. The
 [S4 evidence](../../docs/codex/evidence/2026-12-02-ta-003-s4-product-projections.md)
 contains the predicate map, counts and full pin audit.
+
+## S3E TENANT M16
+
+The tenant-m16 export composes Passport/conflict with the S3A-D exact graph in
+one database instruction; it makes one RPC and reuses the field parser in memory.
+Every M16 component remains UNKNOWN/complete=false where own temporal admission
+proof is absent; policy descriptors are unavailable without an as-of contract.
+TECH/EXEC fields are always diagnostic, with post-effective decisions and states
+marked (state recorded_at is the fallback when decided_at is absent).
+See [the S3E contract](../../docs/trust-assurance/ta003-s3e-tenant-m16-read-v1.md).

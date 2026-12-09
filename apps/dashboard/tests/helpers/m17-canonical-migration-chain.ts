@@ -136,7 +136,7 @@ export const assertCanonicalMigrationSuffix = (anchor: string) => {
   }));
   actual.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
   const frozen = JSON.parse(readFileSync(new URL('../fixtures/sr2-dependency-manifest-v4.json', import.meta.url), 'utf8')) as FrozenDependencyManifest;
-  validateCanonicalChainWithTa003S3dSuccessor(actual, frozen, readApprovedMigrationBaseline(), anchor);
+  validateCanonicalChainWithTa003S3eSuccessor(actual, frozen, readApprovedMigrationBaseline(), anchor);
 };
 
 export const validateCanonicalChainWithE1Successors = (
@@ -192,7 +192,9 @@ export const validateCanonicalChainWithSec01Successor = (
   actual: readonly MigrationEntry[], frozen: FrozenDependencyManifest,
   approved: readonly Migration[], anchor: string,
 ) => {
-  if (actual.some(entry => entry.name === REGISTERED_TA003_S3D_FIELDS.name)) {
+  if (actual.some(entry => entry.name === REGISTERED_TA003_S3E_M16.name)) {
+    validateCanonicalChainWithTa003S3eSuccessor(actual, frozen, approved, anchor);
+  } else if (actual.some(entry => entry.name === REGISTERED_TA003_S3D_FIELDS.name)) {
     validateCanonicalChainWithTa003S3dSuccessor(actual, frozen, approved, anchor);
   } else if (actual.some(entry => entry.name === REGISTERED_TA003_S3C_B1.name)) {
     validateCanonicalChainWithTa003S3cB1Successor(actual, frozen, approved, anchor);
@@ -262,4 +264,15 @@ export const validateCanonicalChainWithTa003S3dSuccessor = (
  assert.equal(entry.kind,'file','TA-003-S3D regular file required');
  assert.equal(typeof entry.contents,'string','TA-003-S3D content required');
  assert.equal(sha256Lf(entry.contents!),REGISTERED_TA003_S3D_FIELDS.sha256_lf,'TA-003-S3D immutable receipt mismatch');
+};
+
+// S3E exact local/CI successor, no generic append or hosted authority.
+export const REGISTERED_TA003_S3E_M16={name:'20261209023402_ta003_s3e_m16_passport_v1.sql',sha256_lf:'6fa6ca24db0dc75c8fe73d4d846d6d1643e96ffc7cccd3d3074d1e65825cc97d'} as const;
+export const validateCanonicalChainWithTa003S3eSuccessor=(actual:readonly MigrationEntry[],frozen:FrozenDependencyManifest,approved:readonly Migration[],anchor:string)=>{
+ validateCanonicalChainWithTa003S3dSuccessor(actual.slice(0,approved.length+8),frozen,approved,anchor);
+ const successors=actual.slice(approved.length+8);
+ assert.deepEqual(successors.map(e=>e.name),[REGISTERED_TA003_S3E_M16.name],'TA-003-S3E exact successor inventory/order');
+ const entry=successors[0]!;assert.equal(entry.kind,'file','TA-003-S3E regular file required');
+ assert.equal(typeof entry.contents,'string','TA-003-S3E content required');
+ assert.equal(sha256Lf(entry.contents!),REGISTERED_TA003_S3E_M16.sha256_lf,'TA-003-S3E immutable receipt mismatch');
 };

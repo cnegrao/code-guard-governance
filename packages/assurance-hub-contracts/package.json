@@ -11,7 +11,8 @@
     "./tenant-inventory": "./src/tenant-inventory.ts",
     "./tenant-identity": "./src/tenant-identity.ts",
     "./tenant-support": "./src/tenant-support.ts",
-    "./tenant-fields": "./src/tenant-fields.ts"
+    "./tenant-fields": "./src/tenant-fields.ts",
+    "./tenant-m16": "./src/tenant-m16.ts"
   },
   "types": "src/index.ts",
   "dependencies": {

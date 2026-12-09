@@ -8,7 +8,7 @@ test('S3C B1: only additive RPC replacement, exact transport ACL, one snapshot a
   const name='supabase/migrations/20261207190000_ta003_s3c_admission_paths_v2.sql';
   const root=fileURLToPath(new URL('../../../',import.meta.url));
   const paths=execFileSync('git',['diff','--name-only','eba32ab183dbb740352f929f2ec29d4c40e74977','--',':(glob)**/migrations/**'],{cwd:root,encoding:'utf8'}).trim();
-  assert.ok(paths===''||[name,'supabase/migrations/20261208152355_ta003_s3d_technical_execution_v1.sql'].includes(paths)||paths.split(/\r?\n/).every(p=>[name,'supabase/migrations/20261208152355_ta003_s3d_technical_execution_v1.sql'].includes(p)),paths);
+  assert.ok(paths===''||[name,'supabase/migrations/20261209023402_ta003_s3e_m16_passport_v1.sql', 'supabase/migrations/20261208152355_ta003_s3d_technical_execution_v1.sql'].includes(paths)||paths.split(/\r?\n/).every(p=>[name,'supabase/migrations/20261209023402_ta003_s3e_m16_passport_v1.sql', 'supabase/migrations/20261208152355_ta003_s3d_technical_execution_v1.sql'].includes(p)),paths);
   const sql=readFileSync(new URL('../../../'+name,import.meta.url),'utf8').replace(/--[^\n]*/g,'');
   assert.equal((sql.match(/CREATE OR REPLACE FUNCTION/g)??[]).length,1);
   assert.match(sql,/CREATE OR REPLACE FUNCTION gov_repo\.hub_read_tenant_support_v1/);

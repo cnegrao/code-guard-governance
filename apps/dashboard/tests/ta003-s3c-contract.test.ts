@@ -29,7 +29,7 @@ function rehash(v:any,edit:(m:any)=>void){const row=v.pages[0].members[0],m=JSON
 test('S3C static: historical migrations unchanged; only three explicit Hub ACLs and single-statement acquisitions',()=>{
   const root=fileURLToPath(new URL('../../../',import.meta.url));
   const paths=execFileSync('git',['diff','--name-only','3d728b4d482d0e76514f7dce7d2100a429aadd85','--',':(glob)**/migrations/**'],{cwd:root,encoding:'utf8'}).trim();
-  assert.ok(paths===''||paths.split(/\r?\n/).every(p=>[migration, "supabase/migrations/20261208152355_ta003_s3d_technical_execution_v1.sql",'supabase/migrations/20261207190000_ta003_s3c_admission_paths_v2.sql'].includes(p)),paths);
+  assert.ok(paths===''||paths.split(/\r?\n/).every(p=>[migration, 'supabase/migrations/20261209023402_ta003_s3e_m16_passport_v1.sql', "supabase/migrations/20261208152355_ta003_s3d_technical_execution_v1.sql",'supabase/migrations/20261207190000_ta003_s3c_admission_paths_v2.sql'].includes(p)),paths);
   const sql=readFileSync(new URL('../../../'+migration,import.meta.url),'utf8').replace(/--[^\n]*/g,'');
   assert.equal((sql.match(/CREATE FUNCTION /g)??[]).length,1);assert.equal((sql.match(/CREATE OR REPLACE FUNCTION /g)??[]).length,2);
   assert.equal((sql.match(/GRANT EXECUTE /g)??[]).length,3);assert.equal((sql.match(/TO service_role;/g)??[]).length,3);
