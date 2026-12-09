@@ -10,10 +10,13 @@
     "./product-repository": "./src/product-repository.ts",
     "./tenant-inventory": "./src/tenant-inventory.ts",
     "./tenant-identity": "./src/tenant-identity.ts",
-    "./tenant-support": "./src/tenant-support.ts"
+    "./tenant-support": "./src/tenant-support.ts",
+    "./tenant-fields": "./src/tenant-fields.ts"
   },
   "types": "src/index.ts",
-  "dependencies": { "@council/canonical-contracts": "^0.1.0" },
+  "dependencies": {
+    "@council/canonical-contracts": "^0.1.0"
+  },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "node --test test/*.test.mjs"

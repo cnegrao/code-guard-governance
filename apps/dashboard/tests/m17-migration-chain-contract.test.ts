@@ -8,6 +8,7 @@ import {
   REGISTERED_TA003_S3B_IDENTITY, validateCanonicalChainWithTa003S3bSuccessor,
   REGISTERED_TA003_S3C_SUPPORT, validateCanonicalChainWithTa003S3cSuccessor,
   REGISTERED_TA003_S3C_B1, validateCanonicalChainWithTa003S3cB1Successor,
+  REGISTERED_TA003_S3D_FIELDS, validateCanonicalChainWithTa003S3dSuccessor,
   assertCanonicalMigrationSuffix, readApprovedMigrationBaseline,
   validateCanonicalChainWithE1Successors, validateCanonicalChainWithSec01Successor,
   validateCanonicalChainWithOperatorInvitation, validateCanonicalMigrationChain,
@@ -318,6 +319,34 @@ const checkS3c = (actual = s3cEntries(), frozen = fixture()) =>
 const b1Entry = (): MigrationEntry => ({name:REGISTERED_TA003_S3C_B1.name,kind:'file',
   contents:readFileSync(new URL('../../../supabase/migrations/'+REGISTERED_TA003_S3C_B1.name,import.meta.url),'utf8')});
 const b1Entries = () => [...s3cEntries(),b1Entry()];
+const fieldsEntry = (): MigrationEntry => ({name:REGISTERED_TA003_S3D_FIELDS.name,kind:'file',
+  contents:readFileSync(new URL('../../../supabase/migrations/'+REGISTERED_TA003_S3D_FIELDS.name,import.meta.url),'utf8')});
+const fieldsEntries = () => [...b1Entries(),fieldsEntry()];
+const checkS3d = (actual=fieldsEntries(),frozen=fixture()) => validateCanonicalChainWithTa003S3dSuccessor(actual,frozen,approved,approved[0]!.name);
+test('S3D successor: only exact name/hash after frozen B1; CRLF and compatibility entry preserve every historical validator',()=>{
+  assert.equal(digest(fieldsEntry().contents!),REGISTERED_TA003_S3D_FIELDS.sha256_lf);checkS3d();
+  checkS3d(fieldsEntries().map(e=>({...e,contents:e.contents!.replace(/\r?\n/g,'\r\n')})));
+  validateCanonicalChainWithSec01Successor(fieldsEntries(),fixture(),approved,approved[0]!.name);
+  rejects(()=>validateCanonicalChainWithTa003S3cB1Successor(fieldsEntries(),fixture(),approved,approved[0]!.name),/inventory/);
+});
+test('S3D successor: edits, omission, duplication, reorder, rename, nonfile and unknown append fail closed',()=>{
+  for(let i=0;i<fieldsEntries().length;i++){
+    const edited=fieldsEntries();edited[i]!.contents+='\nGRANT service_role TO authenticated;';rejects(()=>checkS3d(edited),/historical migration mutation|immutable receipt/);
+    const missing=fieldsEntries();missing.splice(i,1);rejects(()=>checkS3d(missing),/inventory/);
+    const duplicate=fieldsEntries();duplicate.splice(i,0,duplicate[i]!);rejects(()=>checkS3d(duplicate),/inventory/);
+    const renamed=fieldsEntries();renamed[i]!.name='20990101000000_unapproved.sql';rejects(()=>checkS3d(renamed),/inventory/);
+    if(i<fieldsEntries().length-1){const swapped=fieldsEntries();[swapped[i],swapped[i+1]]=[swapped[i+1]!,swapped[i]!];rejects(()=>checkS3d(swapped),/inventory/);}
+  }
+  for(const kind of ['directory','symlink','other'] as const)rejects(()=>checkS3d([...b1Entries(),{...fieldsEntry(),kind}]),/regular file/);
+  rejects(()=>checkS3d([...b1Entries(),{...fieldsEntry(),contents:undefined}]),/content required/);
+  rejects(()=>checkS3d([...fieldsEntries(),{...fieldsEntry(),name:'20990101000000_unapproved.sql'}]),/inventory/);
+});
+test('S3D successor: regenerating a historical fixture or extending its horizon never authorizes a mutation',()=>{
+  const changed=fieldsEntries();changed[0]!.contents+='\nSELECT 1;';const regenerated=fixture();regenerated.migrations[0]!.sha256_lf=digest(changed[0]!.contents!);
+  rejects(()=>checkS3d(changed,regenerated),/historical migration mutation/);
+  const extended=fixture();extended.migrations.push({name:fieldsEntry().name,sha256_lf:digest(fieldsEntry().contents!)});extended.document.horizon.through=fieldsEntry().name;
+  rejects(()=>checkS3d(fieldsEntries(),extended),/fixture mismatch/);
+});
 const checkB1 = (actual=b1Entries(),frozen=fixture()) => validateCanonicalChainWithTa003S3cB1Successor(actual,frozen,approved,approved[0]!.name);
 
 test('S3C B1 successor: exact additive correction after byte-frozen published S3C, including compatibility entry',()=>{
