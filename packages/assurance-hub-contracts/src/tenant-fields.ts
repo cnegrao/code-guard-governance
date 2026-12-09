@@ -313,10 +313,14 @@ export async function readTenantFields(transport: TenantFieldsTransport, princip
       exposure: Object.freeze({ level: 'INTERNAL_REVIEW' as const, state: 'HOLD' as const, reason_codes: Object.freeze(['S3_AND_ADVERSARIAL_REVIEW_PENDING']) }),
       members: Object.freeze(members.map(m => m.record_type.startsWith('TECH_') || m.record_type.startsWith('EXEC_')
         ? Object.freeze({ ...m, diagnostic: Object.freeze({ basis: 'DATABASE_SNAPSHOT_ONLY' as const,
-          decided_after_effective_at: m.metadata.decided_at ? diagnosticInstant(m.metadata.decided_at) > request.effective_at : null }) }) : m)) });
+          decided_after_effective_at: diagnosticSourceInstant(m) === null ? null : diagnosticInstant(diagnosticSourceInstant(m)!) > request.effective_at }) }) : m)) });
   } catch { return unknown(); }
 }
 export type TenantFieldsResult = Awaited<ReturnType<typeof readTenantFields>>;
+
+function diagnosticSourceInstant(member: TenantFieldsMember): string | null {
+  return member.metadata.decided_at ?? (member.record_type.endsWith('_STATE') ? member.metadata.recorded_at ?? null : null);
+}
 
 /** Source decision times are diagnostics, never the value at effective_at.
  * Compare full PostgreSQL microsecond precision, without Date truncation. */

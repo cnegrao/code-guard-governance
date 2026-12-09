@@ -226,5 +226,6 @@ The tenant-m16 export composes Passport/conflict with the S3A-D exact graph in
 one database instruction; it makes one RPC and reuses the field parser in memory.
 Every M16 component remains UNKNOWN/complete=false where own temporal admission
 proof is absent; policy descriptors are unavailable without an as-of contract.
-TECH/EXEC fields are always diagnostic, with post-effective decisions marked.
+TECH/EXEC fields are always diagnostic, with post-effective decisions and states
+marked (state recorded_at is the fallback when decided_at is absent).
 See [the S3E contract](../../docs/trust-assurance/ta003-s3e-tenant-m16-read-v1.md).

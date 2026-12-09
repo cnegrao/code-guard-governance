@@ -29,6 +29,17 @@ test('TA-003-S3E PG17: atomic M16 Passport conflict policy and S3D cycle guards'
   await c.owner(readFileSync(join(dir,migration),'utf8'));
   assert.equal(await c.owner(`select jsonb_agg(to_jsonb(p) order by oid)::text from pg_proc p where pronamespace='gov_repo'::regnamespace and proname not in ('hub_read_tenant_fields_v1','hub_read_tenant_m16_v1')`),before);
   assert.equal(await privileges(),beforePrivileges);
+  await t.test('preflight rejects VOLATILE on each transitive dependency and frame_identity without persisting catalog changes',async()=>{
+    const names=['l14_governance_party_valid_state_v1','l14_domain_valid_state_v1','l14_policy_version_valid_state_v1','l14_control_definition_valid_state_v1','l14_resolve_relationship_state_target_v1','frame_identity'];
+    const functions=JSON.parse(await c.owner(`select json_agg(json_build_object('sig',oid::regprocedure::text,'name',proname,'volatility',provolatile)) from pg_proc where pronamespace='gov_repo'::regnamespace and proname in (${names.map(n=>`'${n}'`).join(',')})`)) as {sig:string;name:string;volatility:string}[];
+    assert.equal(functions.length,6);
+    const preflight=readFileSync(join(dir,migration),'utf8').split('DO $preflight$')[1]!.split('END $preflight$;')[0]!;
+    for(const f of functions){
+      assert.equal(f.volatility,f.name==='frame_identity'?'i':'s');
+      await c.rejects(c.owner(`begin; alter function ${f.sig} volatile; DO $preflight$${preflight}END $preflight$; rollback;`),'55000');
+      assert.equal(await c.owner(`select provolatile from pg_proc where oid='${f.sig}'::regprocedure`),f.volatility);
+    }
+  });
   const principal = (a: Actor) => ({ organisationId:a.org,actorUserId:a.id,credentialEpoch:a.epoch,
     issuedAtSeconds:Math.floor(Date.now()/1000)-10,expiresAtSeconds:Math.floor(Date.now()/1000)+3600 });
   const at = async (): Promise<TenantInventoryRequest> => {
@@ -181,7 +192,94 @@ test('TA-003-S3E PG17: atomic M16 Passport conflict policy and S3D cycle guards'
     }
     const baseline=await readTenantFields(transport(),principal(y.actor),r);assert.equal(baseline.type,'HUB_TENANT_FIELDS_V1',JSON.stringify(baseline));
     if(baseline.type==='HUB_TENANT_FIELDS_V1')for(const m of baseline.members.filter(m=>m.record_type.startsWith('TECH_')||m.record_type.startsWith('EXEC_'))){assert.equal(m.temporal.state,'UNKNOWN');assert.equal((m as any).diagnostic.basis,'DATABASE_SNAPSHOT_ONLY');}
-    if(baseline.type==='HUB_TENANT_FIELDS_V1')for(const tag of ['TECH_DECISION','EXEC_DECISION'])assert.equal((baseline.members.find(m=>m.record_type===tag&&m.record_id.startsWith('after-')) as any).diagnostic.decided_after_effective_at,true);
+    if(baseline.type==='HUB_TENANT_FIELDS_V1')for(const tag of ['TECH_DECISION','EXEC_DECISION','TECH_STATE','EXEC_STATE']){
+      const later=baseline.members.find(m=>m.record_type===tag&&m.record_id.startsWith('after-')) as any;
+      assert.equal(later.diagnostic.decided_after_effective_at,true,tag);
+      if(tag.endsWith('_STATE'))assert.equal(later.metadata.decided_at,undefined,'state flag uses its own diagnostic recorded_at');
+      const original=baseline.members.find(m=>m.record_type===tag&&!m.record_id.startsWith('after-')) as any;
+      assert.equal(original.diagnostic.decided_after_effective_at,false,tag);
+    }
+  });
+  await t.test('root-only chain walk: valid-wire differential; 5000 TECH and EXEC revisions have bounded time, buffers and no path arrays',async()=>{
+    const y=await fields();
+    async function appendChain(prefix:'tech'|'exec',first:number,last:number){
+      const table=prefix==='tech'?'technical':'execution',obj=prefix==='tech'?y.asset:y.version;
+      const root=`${prefix}-state-${obj.label}`,decision=`${prefix}-dec-${obj.label}`;
+      await c.owner(`begin;
+        insert into gov_repo.${table}_field_decisions
+        select (jsonb_populate_record(null::gov_repo.${table}_field_decisions,to_jsonb(d)||jsonb_build_object(
+          'decision_id','linear-${prefix}-decision-'||i,'expected_current_state_id',case when i=1 then ${lit(root)} else 'linear-${prefix}-state-'||(i-1) end))).*
+        from gov_repo.${table}_field_decisions d cross join generate_series(${first},${last}) i where d.organisation_id='${y.org}' and d.decision_id=${lit(decision)} order by i;
+        insert into gov_repo.${table}_field_states
+        select (jsonb_populate_record(null::gov_repo.${table}_field_states,to_jsonb(s)||jsonb_build_object(
+          'state_id','linear-${prefix}-state-'||i,'decision_id','linear-${prefix}-decision-'||i,
+          'previous_state_id',case when i=1 then ${lit(root)} else 'linear-${prefix}-state-'||(i-1) end))).*
+        from gov_repo.${table}_field_states s cross join generate_series(${first},${last}) i where s.organisation_id='${y.org}' and s.state_id=${lit(root)} order by i;
+        commit;`);
+    }
+    for(const prefix of ['tech','exec'] as const)await appendChain(prefix,1,31);
+    const signatures=[TENANT_FIELDS_RPC,TENANT_M16_RPC].map(rpc=>`gov_repo.${rpc}(uuid,uuid,bigint,bigint,timestamptz,timestamptz,timestamptz,integer,uuid)`);
+    const definitions=(await Promise.all(signatures.map(sig=>c.owner(`select pg_get_functiondef('${sig}'::regprocedure)`)))).map(def=>def.replaceAll('\r\n','\n'));
+    const start=definitions[0]!.indexOf('tech_chain('),end=definitions[0]!.indexOf('  ), component_status',start);
+    const kernel=definitions[0]!.slice(start,end);
+    assert.ok(kernel.length>0&&definitions[1]!.includes(kernel),'both RPCs use the same detector');
+    const oldDefinitions=definitions.map(def=>{
+      for(const prefix of ['tech','exec']){
+        const a=def.indexOf(`${prefix}_chain(`),b=def.indexOf(prefix==='tech'?'  ), exec_chain(':'  ), component_status',a);
+        assert.ok(a>0&&b>a);
+        def=def.slice(0,a)+`${prefix}_chain(origin,state_id,previous_state_id,path,cycle) AS (
+          SELECT state_id,state_id,previous_state_id,ARRAY[state_id]::text[],false FROM ${prefix}_states
+          UNION ALL SELECT c.origin,p.state_id,p.previous_state_id,c.path||p.state_id,p.state_id=ANY(c.path)
+          FROM ${prefix}_chain c JOIN ${prefix}_states p ON p.state_id=c.previous_state_id WHERE NOT c.cycle
+`+def.slice(b);
+        def=def.replace(`OR EXISTS(SELECT 1 FROM ${prefix}_state_counts s LEFT JOIN ${prefix}_chain_counts c USING(canonical_object_id,field_key)
+      WHERE c.reached IS DISTINCT FROM s.total)`,`OR EXISTS(SELECT 1 FROM ${prefix}_chain WHERE cycle)
+          OR EXISTS(SELECT 1 FROM ${prefix}_states s WHERE NOT EXISTS(SELECT 1 FROM ${prefix}_chain c WHERE c.origin=s.state_id AND c.previous_state_id IS NULL))`);
+      }
+      assert.ok(!def.includes('tech_state_counts')&&!def.includes('exec_state_counts'),'old detector fixture must replace both definitions and guards');
+      return def;
+    });
+    const r={...await at(),page_size:1000},healthy=await Promise.all([TENANT_FIELDS_RPC,TENANT_M16_RPC].map(rpc=>raw(y.actor,r,rpc)));
+    try{
+      for(const def of oldDefinitions)await c.owner(def);
+      for(const [i,rpc]of [TENANT_FIELDS_RPC,TENANT_M16_RPC].entries()){
+        const prior=await raw(y.actor,r,rpc),current=healthy[i]!;
+        const base=(v:any)=>rpc===TENANT_FIELDS_RPC?v:v.fields;
+        assert.equal(current.type,rpc===TENANT_FIELDS_RPC?'HUB_TENANT_FIELDS_WIRE_V1':'HUB_TENANT_M16_WIRE_V1');
+        assert.equal(prior.type,current.type);
+        assert.deepEqual(base(prior).pages,base(current).pages,'identical ordered payloads/digests for every valid historical member');
+        assert.deepEqual(JSON.parse(base(prior).proof.payload).components,JSON.parse(base(current).proof.payload).components);
+      }
+    }finally{for(const def of definitions)await c.owner(def);}
+    for(const prefix of ['tech','exec'] as const)await appendChain(prefix,32,4999);
+    const detector=`WITH RECURSIVE tech_states AS MATERIALIZED (select * from gov_repo.technical_field_states where organisation_id='${y.org}'),
+      exec_states AS MATERIALIZED (select * from gov_repo.execution_field_states where organisation_id='${y.org}'),
+      ${kernel.replaceAll('p_verified_organisation_id',`'${y.org}'::uuid`)}
+      ) SELECT (SELECT count(*) FROM tech_chain) tech_reached,(SELECT count(*) FROM exec_chain) exec_reached,
+      EXISTS(SELECT 1 FROM tech_state_counts s LEFT JOIN tech_chain_counts c USING(canonical_object_id,field_key) WHERE c.reached IS DISTINCT FROM s.total)
+      OR EXISTS(SELECT 1 FROM exec_state_counts s LEFT JOIN exec_chain_counts c USING(canonical_object_id,field_key) WHERE c.reached IS DISTINCT FROM s.total) invalid`;
+    const result=JSON.parse(await c.owner(`select row_to_json(d) from (${detector}) d`));
+    assert.deepEqual(result,{tech_reached:5001,exec_reached:5000,invalid:false});
+    const plan=JSON.parse(await c.owner(`begin; set local statement_timeout='10s'; set local work_mem='4MB'; EXPLAIN(ANALYZE,BUFFERS,FORMAT JSON) ${detector}; commit;`))[0];
+    const walk=(p:any):any[]=>[p,...(p.Plans??[]).flatMap(walk)],nodes=walk(plan.Plan);
+    assert.deepEqual(nodes.filter(n=>n['Node Type']==='Recursive Union').map(n=>n['Actual Rows']).sort((a,b)=>a-b),[5000,5001]);
+    assert.ok(plan['Execution Time']<5000,`detector ${plan['Execution Time']}ms`);
+    assert.ok((plan.Plan['Temp Written Blocks']??0)<128,'no path-array spill');
+    for(const table of ['technical_field_states','execution_field_states'])
+      assert.ok(nodes.some(n=>n['Node Type']==='Index Scan'&&n['Relation Name']===table&&n['Actual Loops']>=5000&&n['Index Cond'].includes('previous_state_id')),'parameterized successor index: '+table);
+    t.diagnostic(`5000 revisions per chain: ${plan['Execution Time']}ms, shared hits ${plan.Plan['Shared Hit Blocks']}, temp written ${plan.Plan['Temp Written Blocks']??0}; recursive rows 5001/5000 including second TECH root`);
+    // Closed 5000-state cycles have no root; no recursion is entered. Then test
+    // an orphaned 5000-state chain. Both use the exact production detector CTEs.
+    for(const mode of ['cycle','orphan']){
+      for(const [prefix,table,obj]of [['tech','technical',y.asset],['exec','execution',y.version]] as const){
+        const rules=await c.owner(`select coalesce(string_agg(format('alter table gov_repo.%I disable rule %I;',c.relname,r.rulename),' '),'') from pg_rewrite r join pg_class c on c.oid=r.ev_class where c.oid='gov_repo.${table}_field_states'::regclass and r.rulename<>'_RETURN'`);
+        await c.sql(`begin; alter table gov_repo.${table}_field_states disable trigger all; ${rules}
+          update gov_repo.${table}_field_states set previous_state_id=${lit(mode==='cycle'?`linear-${prefix}-state-4999`:'missing-root')} where organisation_id='${y.org}' and state_id=${lit(`${prefix}-state-${obj.label}`)};
+          ${rules.replaceAll('disable rule','enable rule')} alter table gov_repo.${table}_field_states enable trigger all; commit;`,'m16_bootstrap');
+      }
+      const invalid=JSON.parse(await c.owner(`select row_to_json(d) from (${detector}) d`));
+      assert.equal(invalid.invalid,true,mode);assert.equal(invalid.tech_reached,1);assert.equal(invalid.exec_reached,0);
+    }
   });
   const rk=await responsibilityKit(c),ctx=await rk.setup();
   await hubReceipts(ctx.org,ctx.objects as unknown as Record<string,string>);

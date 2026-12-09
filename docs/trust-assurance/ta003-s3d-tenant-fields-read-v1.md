@@ -82,6 +82,9 @@ S3E clarification (2026-12-09): TECH/EXEC members **never represent the value
 as-of effective_at**. The adapter marks each as DATABASE_SNAPSHOT_ONLY and marks
 decision rows with decided_at > effective_at using decided_after_effective_at=true
 (full microsecond precision). This is diagnostic labeling, not temporal proof.
+S3E adversarial follow-up adds recorded_at as the fallback diagnostic instant for
+TECH_STATE/EXEC_STATE when decided_at is absent. It never fills a temporal proof
+coordinate or turns a component complete.
 The new S3E migration replaces only the Hub field RPC to reject self-reference,
 cycles and previous_state_id chains without a root directly in SQL.
 

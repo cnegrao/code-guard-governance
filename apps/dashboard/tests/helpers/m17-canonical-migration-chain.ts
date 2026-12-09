@@ -267,7 +267,7 @@ export const validateCanonicalChainWithTa003S3dSuccessor = (
 };
 
 // S3E exact local/CI successor, no generic append or hosted authority.
-export const REGISTERED_TA003_S3E_M16={name:'20261209023402_ta003_s3e_m16_passport_v1.sql',sha256_lf:'d33b05bccabe5cc88ae190fbdbf7cd7f2f5828605e152d335f49b89aa3821acd'} as const;
+export const REGISTERED_TA003_S3E_M16={name:'20261209023402_ta003_s3e_m16_passport_v1.sql',sha256_lf:'6fa6ca24db0dc75c8fe73d4d846d6d1643e96ffc7cccd3d3074d1e65825cc97d'} as const;
 export const validateCanonicalChainWithTa003S3eSuccessor=(actual:readonly MigrationEntry[],frozen:FrozenDependencyManifest,approved:readonly Migration[],anchor:string)=>{
  validateCanonicalChainWithTa003S3dSuccessor(actual.slice(0,approved.length+8),frozen,approved,anchor);
  const successors=actual.slice(approved.length+8);

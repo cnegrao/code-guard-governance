@@ -16,10 +16,16 @@ test('S3E: only additive Hub functions, exact EXECUTE ACL, two revalidations eac
   assert.equal((sql.match(/PERFORM 1 FROM gov_repo\.l14_session_basis_v1/g)??[]).length,4);
   assert.equal((sql.match(/INTO v_result FROM proof/g)??[]).length,2);
   for(const p of ['tech','exec']){
-    assert.equal((sql.match(new RegExp(`${p}_chain\\(origin,state_id,previous_state_id,path,cycle\\)`,'g'))??[]).length,2);
-    assert.equal((sql.match(new RegExp(`FROM ${p}_chain WHERE cycle`,'g'))??[]).length,2);
-    assert.equal((sql.match(new RegExp(`c.origin=s.state_id AND c.previous_state_id IS NULL`,'g'))??[]).length,4);
+    assert.equal((sql.match(new RegExp(`${p}_chain\\(canonical_object_id,field_key,state_id\\)`,'g'))??[]).length,2);
+    assert.equal((sql.match(new RegExp(`FROM ${p}_states WHERE previous_state_id IS NULL`,'g'))??[]).length,2);
+    assert.equal((sql.match(new RegExp(`FROM ${p}_state_counts s LEFT JOIN ${p}_chain_counts c USING\\(canonical_object_id,field_key\\)`,'g'))??[]).length,2);
   }
+  assert.doesNotMatch(sql,/\bpath\|\||\bANY\(c\.path\)|chain\(origin/);
+  assert.equal((sql.match(/WHERE c.reached IS DISTINCT FROM s.total/g)??[]).length,4);
+  for(const n of ['governance_party_valid_state','domain_valid_state','policy_version_valid_state','control_definition_valid_state','resolve_relationship_state_target'])
+    assert.match(sql,new RegExp(`'l14_${n}_v1'`));
+  assert.match(sql,/proname=ANY\(v_names\)\)<>15/);
+  assert.match(sql,/to_regprocedure\('gov_repo\.frame_identity\(text\[\]\)'\)[\s\S]*p\.provolatile='i'/);
   for(const f of ['responsibility_assignment','business_context_assignment','policy_applicability','control_applicability','control_assessment'])
     assert.match(sql,new RegExp(`gov_repo\\.l14_${f}_valid_state_v1`));
   assert.match(sql,/'AS_OF_CONTRACT_UNAVAILABLE'/);

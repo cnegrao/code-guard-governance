@@ -58,15 +58,30 @@ MVCC snapshot, digest or alternate proved path never dates an unproved membershi
 | TECHNICAL / EXECUTION | S3D sources have no own immutable dual-time proof for fields/memberships. | Always UNKNOWN/complete=false. All TECH/EXEC rows are diagnostics of database_snapshot, **never the value as-of**. |
 
 The adapter marks every TECH/EXEC member `diagnostic.basis=DATABASE_SNAPSHOT_ONLY`.
-For TECH_DECISION/EXEC_DECISION, `diagnostic.decided_after_effective_at` compares
-the source instant with full microsecond precision and is true after effective_at.
-Other TECH/EXEC rows have that flag null. Source decision dates stay diagnostic;
+`diagnostic.decided_after_effective_at` uses decided_at when present, and uses
+the original diagnostic recorded_at for TECH_STATE/EXEC_STATE when decided_at is
+absent. It compares the source instant with full microsecond precision and is
+true after effective_at. Other rows without either applicable instant retain null.
+These dates stay diagnostic;
 effective_from/recorded_at of unproved temporal axes remain null.
 
-The additive S3D replacement also walks previous_state_id recursively to a root,
-per TECH/EXEC state. Self-reference, a repeated ID or a chain without a null-root
-returns v_unknown directly in SQL. The independent adapter cycle guard remains.
+The additive S3D replacement walks **forward only from previous_state_id IS NULL
+roots**, carrying only object/field/state identities. Counts reached are compared
+with total states per (canonical_object_id, field_key). Any unreached state
+(self-reference, cycle or orphan) returns v_unknown. Existing unique
+(organisation_id, previous_state_id) indexes prevent branching. The recursive
+successor lookup uses those indexes and OFFSET 0 to preserve parameterization;
+it never carries a path array or rescans a materialized history at every depth.
+Each reachable state is emitted once; state/count storage is linear. The
+independent adapter cycle guard remains.
 No upstream writer, field semantics or historical migration changes.
+
+The SQL preflight pins all ten direct STABLE current/valid-state helpers and
+five transitive STABLE dependencies: l14_governance_party_valid_state_v1,
+l14_domain_valid_state_v1, l14_policy_version_valid_state_v1,
+l14_control_definition_valid_state_v1 and l14_resolve_relationship_state_target_v1.
+frame_identity(text[]) must remain IMMUTABLE. Changing any of these to VOLATILE
+fails the migration/build; six rollback-only PG counterexamples prove the guard.
 
 ## Exact functions and grants
 

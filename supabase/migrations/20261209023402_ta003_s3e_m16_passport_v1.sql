@@ -6,15 +6,20 @@ DECLARE v_names text[] := ARRAY[
  'l14_business_context_assignments_current_v1','l14_business_context_assignment_valid_state_v1',
  'l14_policy_applicabilities_current_v1','l14_policy_applicability_valid_state_v1',
  'l14_control_applicabilities_current_v1','l14_control_applicability_valid_state_v1',
- 'l14_control_assessments_current_v1','l14_control_assessment_valid_state_v1'];
+ 'l14_control_assessments_current_v1','l14_control_assessment_valid_state_v1',
+ 'l14_governance_party_valid_state_v1','l14_domain_valid_state_v1',
+ 'l14_policy_version_valid_state_v1','l14_control_definition_valid_state_v1',
+ 'l14_resolve_relationship_state_target_v1'];
 BEGIN
  IF current_user<>'postgres' OR current_setting('server_version_num')::integer NOT BETWEEN 170000 AND 179999
  OR to_regprocedure('gov_repo.hub_read_tenant_fields_v1(uuid,uuid,bigint,bigint,timestamptz,timestamptz,timestamptz,integer,uuid)') IS NULL
- OR (SELECT count(*) FROM pg_proc WHERE pronamespace='gov_repo'::regnamespace AND proname=ANY(v_names))<>10
+ OR (SELECT count(*) FROM pg_proc WHERE pronamespace='gov_repo'::regnamespace AND proname=ANY(v_names))<>15
  OR EXISTS(SELECT 1 FROM pg_proc p WHERE p.pronamespace='gov_repo'::regnamespace AND p.proname=ANY(v_names)
    AND (p.provolatile<>'s' OR p.prosecdef OR pg_get_userbyid(p.proowner)<>'postgres'
      OR has_function_privilege('service_role',p.oid,'EXECUTE') OR has_function_privilege('anon',p.oid,'EXECUTE')
      OR has_function_privilege('authenticated',p.oid,'EXECUTE')))
+ OR NOT EXISTS(SELECT 1 FROM pg_proc p WHERE p.oid=to_regprocedure('gov_repo.frame_identity(text[])')
+   AND p.provolatile='i' AND NOT p.prosecdef AND pg_get_userbyid(p.proowner)='postgres')
  THEN RAISE EXCEPTION 'TA003_S3E_PREFLIGHT' USING ERRCODE='55000'; END IF;
 END $preflight$;
 CREATE OR REPLACE FUNCTION gov_repo.hub_read_tenant_fields_v1(
@@ -544,14 +549,36 @@ BEGIN
     SELECT n.*,ARRAY(SELECT e.parent_key FROM admission_edges e WHERE e.child_key=n.key ORDER BY e.parent_key COLLATE "C") AS admitted_by,
       CASE WHEN EXISTS(SELECT 1 FROM admission_unknown u WHERE u.key=n.key) THEN 'UNKNOWN' ELSE 'PROVEN' END AS admission_state
     FROM nodes n
-  ), tech_chain(origin,state_id,previous_state_id,path,cycle) AS (
-    SELECT state_id,state_id,previous_state_id,ARRAY[state_id]::text[],false FROM tech_states
-    UNION ALL SELECT c.origin,p.state_id,p.previous_state_id,c.path||p.state_id,p.state_id=ANY(c.path)
-    FROM tech_chain c JOIN tech_states p ON p.state_id=c.previous_state_id WHERE NOT c.cycle
-  ), exec_chain(origin,state_id,previous_state_id,path,cycle) AS (
-    SELECT state_id,state_id,previous_state_id,ARRAY[state_id]::text[],false FROM exec_states
-    UNION ALL SELECT c.origin,p.state_id,p.previous_state_id,c.path||p.state_id,p.state_id=ANY(c.path)
-    FROM exec_chain c JOIN exec_states p ON p.state_id=c.previous_state_id WHERE NOT c.cycle
+  ), tech_chain(canonical_object_id,field_key,state_id) AS (
+    -- Root-only forward walk. Existing unique(org,previous_state_id) forbids branches.
+    -- OFFSET 0 preserves a parameterized lookup through the existing successor index:
+    -- it prevents a planner choice that rescans the materialized history at every depth.
+    SELECT canonical_object_id,field_key,state_id FROM tech_states WHERE previous_state_id IS NULL
+    UNION ALL SELECT p.canonical_object_id,p.field_key,p.state_id FROM tech_chain c
+    CROSS JOIN LATERAL (
+      SELECT s.canonical_object_id,s.field_key,s.state_id FROM gov_repo.technical_field_states s
+      WHERE s.organisation_id=p_verified_organisation_id AND s.previous_state_id=c.state_id
+        AND s.canonical_object_id=c.canonical_object_id AND s.field_key=c.field_key OFFSET 0
+    ) p
+  ), tech_chain_counts AS MATERIALIZED (
+    SELECT canonical_object_id,field_key,count(*) AS reached FROM tech_chain GROUP BY canonical_object_id,field_key
+  ), tech_state_counts AS MATERIALIZED (
+    SELECT canonical_object_id,field_key,count(*) AS total FROM tech_states GROUP BY canonical_object_id,field_key
+  ), exec_chain(canonical_object_id,field_key,state_id) AS (
+    -- Root-only forward walk. Existing unique(org,previous_state_id) forbids branches.
+    -- OFFSET 0 preserves a parameterized lookup through the existing successor index:
+    -- it prevents a planner choice that rescans the materialized history at every depth.
+    SELECT canonical_object_id,field_key,state_id FROM exec_states WHERE previous_state_id IS NULL
+    UNION ALL SELECT p.canonical_object_id,p.field_key,p.state_id FROM exec_chain c
+    CROSS JOIN LATERAL (
+      SELECT s.canonical_object_id,s.field_key,s.state_id FROM gov_repo.execution_field_states s
+      WHERE s.organisation_id=p_verified_organisation_id AND s.previous_state_id=c.state_id
+        AND s.canonical_object_id=c.canonical_object_id AND s.field_key=c.field_key OFFSET 0
+    ) p
+  ), exec_chain_counts AS MATERIALIZED (
+    SELECT canonical_object_id,field_key,count(*) AS reached FROM exec_chain GROUP BY canonical_object_id,field_key
+  ), exec_state_counts AS MATERIALIZED (
+    SELECT canonical_object_id,field_key,count(*) AS total FROM exec_states GROUP BY canonical_object_id,field_key
   ), component_status AS MATERIALIZED (
     -- Empty profile/run components cannot attest historical absence either.
     SELECT c.component,
@@ -600,10 +627,10 @@ BEGIN
     OR EXISTS(SELECT 1 FROM nodes GROUP BY key HAVING count(*)<>1)
     OR EXISTS(SELECT 1 FROM admission_edges e WHERE NOT EXISTS(SELECT 1 FROM nodes n WHERE n.key=e.parent_key) OR NOT EXISTS(SELECT 1 FROM nodes n WHERE n.key=e.child_key))
 
-    OR EXISTS(SELECT 1 FROM tech_chain WHERE cycle)
-    OR EXISTS(SELECT 1 FROM tech_states s WHERE NOT EXISTS(SELECT 1 FROM tech_chain c WHERE c.origin=s.state_id AND c.previous_state_id IS NULL))
-    OR EXISTS(SELECT 1 FROM exec_chain WHERE cycle)
-    OR EXISTS(SELECT 1 FROM exec_states s WHERE NOT EXISTS(SELECT 1 FROM exec_chain c WHERE c.origin=s.state_id AND c.previous_state_id IS NULL))
+    OR EXISTS(SELECT 1 FROM tech_state_counts s LEFT JOIN tech_chain_counts c USING(canonical_object_id,field_key)
+      WHERE c.reached IS DISTINCT FROM s.total)
+    OR EXISTS(SELECT 1 FROM exec_state_counts s LEFT JOIN exec_chain_counts c USING(canonical_object_id,field_key)
+      WHERE c.reached IS DISTINCT FROM s.total)
     -- Do not let an invalid tenant-bearing root disappear in an inner join.
     OR EXISTS(SELECT 1 FROM gov_repo.technical_field_states t WHERE t.organisation_id=p_verified_organisation_id
       AND NOT EXISTS(SELECT 1 FROM objects o WHERE o.canonical_object_id=t.canonical_object_id AND o.kind=t.object_kind))
@@ -1208,14 +1235,36 @@ BEGIN
     SELECT n.*,ARRAY(SELECT e.parent_key FROM admission_edges e WHERE e.child_key=n.key ORDER BY e.parent_key COLLATE "C") AS admitted_by,
       CASE WHEN EXISTS(SELECT 1 FROM admission_unknown u WHERE u.key=n.key) THEN 'UNKNOWN' ELSE 'PROVEN' END AS admission_state
     FROM nodes n
-  ), tech_chain(origin,state_id,previous_state_id,path,cycle) AS (
-    SELECT state_id,state_id,previous_state_id,ARRAY[state_id]::text[],false FROM tech_states
-    UNION ALL SELECT c.origin,p.state_id,p.previous_state_id,c.path||p.state_id,p.state_id=ANY(c.path)
-    FROM tech_chain c JOIN tech_states p ON p.state_id=c.previous_state_id WHERE NOT c.cycle
-  ), exec_chain(origin,state_id,previous_state_id,path,cycle) AS (
-    SELECT state_id,state_id,previous_state_id,ARRAY[state_id]::text[],false FROM exec_states
-    UNION ALL SELECT c.origin,p.state_id,p.previous_state_id,c.path||p.state_id,p.state_id=ANY(c.path)
-    FROM exec_chain c JOIN exec_states p ON p.state_id=c.previous_state_id WHERE NOT c.cycle
+  ), tech_chain(canonical_object_id,field_key,state_id) AS (
+    -- Root-only forward walk. Existing unique(org,previous_state_id) forbids branches.
+    -- OFFSET 0 preserves a parameterized lookup through the existing successor index:
+    -- it prevents a planner choice that rescans the materialized history at every depth.
+    SELECT canonical_object_id,field_key,state_id FROM tech_states WHERE previous_state_id IS NULL
+    UNION ALL SELECT p.canonical_object_id,p.field_key,p.state_id FROM tech_chain c
+    CROSS JOIN LATERAL (
+      SELECT s.canonical_object_id,s.field_key,s.state_id FROM gov_repo.technical_field_states s
+      WHERE s.organisation_id=p_verified_organisation_id AND s.previous_state_id=c.state_id
+        AND s.canonical_object_id=c.canonical_object_id AND s.field_key=c.field_key OFFSET 0
+    ) p
+  ), tech_chain_counts AS MATERIALIZED (
+    SELECT canonical_object_id,field_key,count(*) AS reached FROM tech_chain GROUP BY canonical_object_id,field_key
+  ), tech_state_counts AS MATERIALIZED (
+    SELECT canonical_object_id,field_key,count(*) AS total FROM tech_states GROUP BY canonical_object_id,field_key
+  ), exec_chain(canonical_object_id,field_key,state_id) AS (
+    -- Root-only forward walk. Existing unique(org,previous_state_id) forbids branches.
+    -- OFFSET 0 preserves a parameterized lookup through the existing successor index:
+    -- it prevents a planner choice that rescans the materialized history at every depth.
+    SELECT canonical_object_id,field_key,state_id FROM exec_states WHERE previous_state_id IS NULL
+    UNION ALL SELECT p.canonical_object_id,p.field_key,p.state_id FROM exec_chain c
+    CROSS JOIN LATERAL (
+      SELECT s.canonical_object_id,s.field_key,s.state_id FROM gov_repo.execution_field_states s
+      WHERE s.organisation_id=p_verified_organisation_id AND s.previous_state_id=c.state_id
+        AND s.canonical_object_id=c.canonical_object_id AND s.field_key=c.field_key OFFSET 0
+    ) p
+  ), exec_chain_counts AS MATERIALIZED (
+    SELECT canonical_object_id,field_key,count(*) AS reached FROM exec_chain GROUP BY canonical_object_id,field_key
+  ), exec_state_counts AS MATERIALIZED (
+    SELECT canonical_object_id,field_key,count(*) AS total FROM exec_states GROUP BY canonical_object_id,field_key
   ), component_status AS MATERIALIZED (
     -- Empty profile/run components cannot attest historical absence either.
     SELECT c.component,
@@ -1546,10 +1595,10 @@ SELECT 'CONTROL_ASSESSMENT'::text,NULL::text,NULL::text,NULL::text,NULL::text,NU
     OR EXISTS(SELECT 1 FROM nodes GROUP BY key HAVING count(*)<>1)
     OR EXISTS(SELECT 1 FROM admission_edges e WHERE NOT EXISTS(SELECT 1 FROM nodes n WHERE n.key=e.parent_key) OR NOT EXISTS(SELECT 1 FROM nodes n WHERE n.key=e.child_key))
 
-    OR EXISTS(SELECT 1 FROM tech_chain WHERE cycle)
-    OR EXISTS(SELECT 1 FROM tech_states s WHERE NOT EXISTS(SELECT 1 FROM tech_chain c WHERE c.origin=s.state_id AND c.previous_state_id IS NULL))
-    OR EXISTS(SELECT 1 FROM exec_chain WHERE cycle)
-    OR EXISTS(SELECT 1 FROM exec_states s WHERE NOT EXISTS(SELECT 1 FROM exec_chain c WHERE c.origin=s.state_id AND c.previous_state_id IS NULL))
+    OR EXISTS(SELECT 1 FROM tech_state_counts s LEFT JOIN tech_chain_counts c USING(canonical_object_id,field_key)
+      WHERE c.reached IS DISTINCT FROM s.total)
+    OR EXISTS(SELECT 1 FROM exec_state_counts s LEFT JOIN exec_chain_counts c USING(canonical_object_id,field_key)
+      WHERE c.reached IS DISTINCT FROM s.total)
     -- Do not let an invalid tenant-bearing root disappear in an inner join.
     OR EXISTS(SELECT 1 FROM gov_repo.technical_field_states t WHERE t.organisation_id=p_verified_organisation_id
       AND NOT EXISTS(SELECT 1 FROM objects o WHERE o.canonical_object_id=t.canonical_object_id AND o.kind=t.object_kind))
