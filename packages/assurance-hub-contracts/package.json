@@ -12,7 +12,8 @@
     "./tenant-identity": "./src/tenant-identity.ts",
     "./tenant-support": "./src/tenant-support.ts",
     "./tenant-fields": "./src/tenant-fields.ts",
-    "./tenant-m16": "./src/tenant-m16.ts"
+    "./tenant-m16": "./src/tenant-m16.ts",
+    "./tenant-risk": "./src/tenant-risk.ts"
   },
   "types": "src/index.ts",
   "dependencies": {
