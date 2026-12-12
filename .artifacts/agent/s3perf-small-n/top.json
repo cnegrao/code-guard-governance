@@ -1,0 +1,981 @@
+{
+  "nodes": 390,
+  "flagged": 0,
+  "plans": {
+    "250": [
+      {
+        "duration_ms": 11477.708,
+        "query": "WITH RECURSIVE objects AS MATERIALIZED (\n    SELECT o.*, d.decided_at, d.recorded_at AS decision_recorded_at,\n      d.contract_version, d.envelope_has"
+      },
+      {
+        "duration_ms": 11612.039,
+        "query": "EXPLAIN (ANALYZE, BUFFERS, VERBOSE, FORMAT JSON)\n   with started as materialized(select clock_timestamp() started_at),\n   acquired as materialized(sel"
+      }
+    ],
+    "500": [],
+    "1000": [],
+    "2000": []
+  },
+  "top": [
+    {
+      "id": "N0001",
+      "label": "CTE Scan / CTE=proof / alias=proof",
+      "anchor": "assembly:0",
+      "volumes": {
+        "250": {
+          "loops": 1,
+          "rows_per_loop": 1,
+          "filter_removed_per_loop": 0,
+          "join_removed_per_loop": 0,
+          "returned_work": 1,
+          "tuple_work": 1,
+          "ms_per_loop": 11475.498,
+          "total_ms": 11475.498,
+          "estimated_total_cost": 67557286.1,
+          "shared_hits": 4620,
+          "shared_reads": 0,
+          "temp_read": 0,
+          "temp_written": 0
+        }
+      },
+      "ratios": {
+        "250-500": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "500-1000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "1000-2000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        }
+      }
+    },
+    {
+      "id": "N0373",
+      "label": "InitPlan 115 / Hash Join / join=Left",
+      "anchor": "InitPlan 115",
+      "volumes": {
+        "250": {
+          "loops": 1,
+          "rows_per_loop": 0,
+          "filter_removed_per_loop": 8905,
+          "join_removed_per_loop": 0,
+          "returned_work": 0,
+          "tuple_work": 8905,
+          "ms_per_loop": 5639.23,
+          "total_ms": 5639.23,
+          "estimated_total_cost": 101689.66,
+          "shared_hits": 0,
+          "shared_reads": 0,
+          "temp_read": 0,
+          "temp_written": 0
+        }
+      },
+      "ratios": {
+        "250-500": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "500-1000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "1000-2000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        }
+      }
+    },
+    {
+      "id": "N0374",
+      "label": "Nested Loop / join=Left",
+      "anchor": "InitPlan 115",
+      "volumes": {
+        "250": {
+          "loops": 1,
+          "rows_per_loop": 8905,
+          "filter_removed_per_loop": 0,
+          "join_removed_per_loop": 65736710,
+          "returned_work": 8905,
+          "tuple_work": 65745615,
+          "ms_per_loop": 5632.019,
+          "total_ms": 5632.019,
+          "estimated_total_cost": 76914.13,
+          "shared_hits": 0,
+          "shared_reads": 0,
+          "temp_read": 0,
+          "temp_written": 0
+        }
+      },
+      "ratios": {
+        "250-500": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "500-1000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "1000-2000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        }
+      }
+    },
+    {
+      "id": "N0366",
+      "label": "InitPlan 113 / CTE Scan / CTE=nodes / alias=n_5",
+      "anchor": "InitPlan 113",
+      "volumes": {
+        "250": {
+          "loops": 1,
+          "rows_per_loop": 0,
+          "filter_removed_per_loop": 7383,
+          "join_removed_per_loop": 0,
+          "returned_work": 0,
+          "tuple_work": 7383,
+          "ms_per_loop": 5391.613,
+          "total_ms": 5391.613,
+          "estimated_total_cost": 327282.55,
+          "shared_hits": 0,
+          "shared_reads": 0,
+          "temp_read": 0,
+          "temp_written": 0
+        }
+      },
+      "ratios": {
+        "250-500": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "500-1000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "1000-2000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        }
+      }
+    },
+    {
+      "id": "N0367",
+      "label": "SubPlan 112 / Hash Join / join=Right Anti",
+      "anchor": "SubPlan 112",
+      "volumes": {
+        "250": {
+          "loops": 7383,
+          "rows_per_loop": 0,
+          "filter_removed_per_loop": 0,
+          "join_removed_per_loop": 0,
+          "returned_work": 0,
+          "tuple_work": 0,
+          "ms_per_loop": 0.728,
+          "total_ms": 5374.824,
+          "estimated_total_cost": 198.78,
+          "shared_hits": 0,
+          "shared_reads": 0,
+          "temp_read": 0,
+          "temp_written": 0
+        }
+      },
+      "ratios": {
+        "250-500": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "500-1000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "1000-2000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        }
+      }
+    },
+    {
+      "id": "N0368",
+      "label": "CTE Scan / CTE=nodes / alias=target",
+      "anchor": "SubPlan 112",
+      "volumes": {
+        "250": {
+          "loops": 5343,
+          "rows_per_loop": 7383,
+          "filter_removed_per_loop": 0,
+          "join_removed_per_loop": 0,
+          "returned_work": 39447369,
+          "tuple_work": 39447369,
+          "ms_per_loop": 0.537,
+          "total_ms": 2869.1910000000003,
+          "estimated_total_cost": 163.76,
+          "shared_hits": 0,
+          "shared_reads": 0,
+          "temp_read": 0,
+          "temp_written": 0
+        }
+      },
+      "ratios": {
+        "250-500": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "500-1000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "1000-2000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        }
+      }
+    },
+    {
+      "id": "N0376",
+      "label": "CTE Scan / CTE=admission_vertices / alias=p_17",
+      "anchor": "InitPlan 115",
+      "volumes": {
+        "250": {
+          "loops": 8905,
+          "rows_per_loop": 7383,
+          "filter_removed_per_loop": 0,
+          "join_removed_per_loop": 0,
+          "returned_work": 65745615,
+          "tuple_work": 65745615,
+          "ms_per_loop": 0.304,
+          "total_ms": 2707.12,
+          "estimated_total_cost": 163.76,
+          "shared_hits": 0,
+          "shared_reads": 0,
+          "temp_read": 0,
+          "temp_written": 0
+        }
+      },
+      "ratios": {
+        "250-500": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "500-1000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "1000-2000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        }
+      }
+    },
+    {
+      "id": "N0346",
+      "label": "CTE proof / Result",
+      "anchor": "CTE proof",
+      "volumes": {
+        "250": {
+          "loops": 1,
+          "rows_per_loop": 1,
+          "filter_removed_per_loop": 0,
+          "join_removed_per_loop": 0,
+          "returned_work": 1,
+          "tuple_work": 1,
+          "ms_per_loop": 377.863,
+          "total_ms": 377.863,
+          "estimated_total_cost": 12572583.61,
+          "shared_hits": 4620,
+          "shared_reads": 0,
+          "temp_read": 0,
+          "temp_written": 0
+        }
+      },
+      "ratios": {
+        "250-500": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "500-1000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "1000-2000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        }
+      }
+    },
+    {
+      "id": "N0347",
+      "label": "InitPlan 105 / Aggregate",
+      "anchor": "InitPlan 105",
+      "volumes": {
+        "250": {
+          "loops": 1,
+          "rows_per_loop": 1,
+          "filter_removed_per_loop": 0,
+          "join_removed_per_loop": 0,
+          "returned_work": 1,
+          "tuple_work": 1,
+          "ms_per_loop": 239.643,
+          "total_ms": 239.643,
+          "estimated_total_cost": 0.21,
+          "shared_hits": 4617,
+          "shared_reads": 0,
+          "temp_read": 0,
+          "temp_written": 0
+        }
+      },
+      "ratios": {
+        "250-500": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "500-1000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "1000-2000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        }
+      }
+    },
+    {
+      "id": "N0348",
+      "label": "Sort",
+      "anchor": "InitPlan 105",
+      "volumes": {
+        "250": {
+          "loops": 1,
+          "rows_per_loop": 5,
+          "filter_removed_per_loop": 0,
+          "join_removed_per_loop": 0,
+          "returned_work": 5,
+          "tuple_work": 5,
+          "ms_per_loop": 239.618,
+          "total_ms": 239.618,
+          "estimated_total_cost": 0.17,
+          "shared_hits": 4617,
+          "shared_reads": 0,
+          "temp_read": 0,
+          "temp_written": 0
+        }
+      },
+      "ratios": {
+        "250-500": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "500-1000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "1000-2000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        }
+      }
+    },
+    {
+      "id": "N0337",
+      "label": "CTE component_status / Function Scan / alias=c_10",
+      "anchor": "CTE component_status",
+      "volumes": {
+        "250": {
+          "loops": 1,
+          "rows_per_loop": 5,
+          "filter_removed_per_loop": 0,
+          "join_removed_per_loop": 0,
+          "returned_work": 5,
+          "tuple_work": 5,
+          "ms_per_loop": 239.604,
+          "total_ms": 239.604,
+          "estimated_total_cost": 2809.55,
+          "shared_hits": 4617,
+          "shared_reads": 0,
+          "temp_read": 0,
+          "temp_written": 0
+        }
+      },
+      "ratios": {
+        "250-500": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "500-1000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "1000-2000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        }
+      }
+    },
+    {
+      "id": "N0349",
+      "label": "CTE Scan / CTE=component_status / alias=component_status",
+      "anchor": "InitPlan 105",
+      "volumes": {
+        "250": {
+          "loops": 1,
+          "rows_per_loop": 5,
+          "filter_removed_per_loop": 0,
+          "join_removed_per_loop": 0,
+          "returned_work": 5,
+          "tuple_work": 5,
+          "ms_per_loop": 239.604,
+          "total_ms": 239.604,
+          "estimated_total_cost": 0.1,
+          "shared_hits": 4617,
+          "shared_reads": 0,
+          "temp_read": 0,
+          "temp_written": 0
+        }
+      },
+      "ratios": {
+        "250-500": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "500-1000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "1000-2000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        }
+      }
+    },
+    {
+      "id": "N0340",
+      "label": "SubPlan 97 / CTE Scan / CTE=admitted_nodes / alias=n_3",
+      "anchor": "SubPlan 97",
+      "volumes": {
+        "250": {
+          "loops": 3,
+          "rows_per_loop": 1,
+          "filter_removed_per_loop": 5009,
+          "join_removed_per_loop": 0,
+          "returned_work": 3,
+          "tuple_work": 15030,
+          "ms_per_loop": 79.714,
+          "total_ms": 239.142,
+          "estimated_total_cost": 1655063.69,
+          "shared_hits": 4617,
+          "shared_reads": 0,
+          "temp_read": 0,
+          "temp_written": 0
+        }
+      },
+      "ratios": {
+        "250-500": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "500-1000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "1000-2000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        }
+      }
+    },
+    {
+      "id": "N0328",
+      "label": "CTE admitted_nodes / Merge Join / join=Left",
+      "anchor": "CTE admitted_nodes",
+      "volumes": {
+        "250": {
+          "loops": 1,
+          "rows_per_loop": 7383,
+          "filter_removed_per_loop": 0,
+          "join_removed_per_loop": 0,
+          "returned_work": 7383,
+          "tuple_work": 7383,
+          "ms_per_loop": 233.907,
+          "total_ms": 233.907,
+          "estimated_total_cost": 1122486,
+          "shared_hits": 4617,
+          "shared_reads": 0,
+          "temp_read": 0,
+          "temp_written": 0
+        }
+      },
+      "ratios": {
+        "250-500": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "500-1000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "1000-2000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        }
+      }
+    },
+    {
+      "id": "N0329",
+      "label": "Merge Join / join=Left",
+      "anchor": "CTE admitted_nodes",
+      "volumes": {
+        "250": {
+          "loops": 1,
+          "rows_per_loop": 7383,
+          "filter_removed_per_loop": 0,
+          "join_removed_per_loop": 0,
+          "returned_work": 7383,
+          "tuple_work": 7383,
+          "ms_per_loop": 209.656,
+          "total_ms": 209.656,
+          "estimated_total_cost": 863.71,
+          "shared_hits": 4617,
+          "shared_reads": 0,
+          "temp_read": 0,
+          "temp_written": 0
+        }
+      },
+      "ratios": {
+        "250-500": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "500-1000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "1000-2000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        }
+      }
+    },
+    {
+      "id": "N0330",
+      "label": "Sort",
+      "anchor": "CTE admitted_nodes",
+      "volumes": {
+        "250": {
+          "loops": 1,
+          "rows_per_loop": 7383,
+          "filter_removed_per_loop": 0,
+          "join_removed_per_loop": 0,
+          "returned_work": 7383,
+          "tuple_work": 7383,
+          "ms_per_loop": 176.256,
+          "total_ms": 176.256,
+          "estimated_total_cost": 716.42,
+          "shared_hits": 4617,
+          "shared_reads": 0,
+          "temp_read": 0,
+          "temp_written": 0
+        }
+      },
+      "ratios": {
+        "250-500": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "500-1000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "1000-2000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        }
+      }
+    },
+    {
+      "id": "N0331",
+      "label": "CTE Scan / CTE=nodes / alias=n_2",
+      "anchor": "CTE admitted_nodes",
+      "volumes": {
+        "250": {
+          "loops": 1,
+          "rows_per_loop": 7383,
+          "filter_removed_per_loop": 0,
+          "join_removed_per_loop": 0,
+          "returned_work": 7383,
+          "tuple_work": 7383,
+          "ms_per_loop": 172.554,
+          "total_ms": 172.554,
+          "estimated_total_cost": 163.76,
+          "shared_hits": 4617,
+          "shared_reads": 0,
+          "temp_read": 0,
+          "temp_written": 0
+        }
+      },
+      "ratios": {
+        "250-500": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "500-1000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "1000-2000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        }
+      }
+    },
+    {
+      "id": "N0260",
+      "label": "CTE nodes / CTE Scan / CTE=classified / alias=classified",
+      "anchor": "CTE nodes",
+      "volumes": {
+        "250": {
+          "loops": 1,
+          "rows_per_loop": 7383,
+          "filter_removed_per_loop": 0,
+          "join_removed_per_loop": 0,
+          "returned_work": 7383,
+          "tuple_work": 7383,
+          "ms_per_loop": 168.787,
+          "total_ms": 168.787,
+          "estimated_total_cost": 368.46,
+          "shared_hits": 4617,
+          "shared_reads": 0,
+          "temp_read": 0,
+          "temp_written": 0
+        }
+      },
+      "ratios": {
+        "250-500": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "500-1000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "1000-2000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        }
+      }
+    },
+    {
+      "id": "N0256",
+      "label": "CTE classified / CTE Scan / CTE=nodes_raw / alias=n",
+      "anchor": "CTE classified",
+      "volumes": {
+        "250": {
+          "loops": 1,
+          "rows_per_loop": 7383,
+          "filter_removed_per_loop": 0,
+          "join_removed_per_loop": 0,
+          "returned_work": 7383,
+          "tuple_work": 7383,
+          "ms_per_loop": 164.054,
+          "total_ms": 164.054,
+          "estimated_total_cost": 697597.13,
+          "shared_hits": 4617,
+          "shared_reads": 0,
+          "temp_read": 0,
+          "temp_written": 0
+        }
+      },
+      "ratios": {
+        "250-500": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "500-1000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "1000-2000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        }
+      }
+    },
+    {
+      "id": "N0220",
+      "label": "CTE nodes_raw / Append",
+      "anchor": "CTE nodes_raw",
+      "volumes": {
+        "250": {
+          "loops": 1,
+          "rows_per_loop": 7383,
+          "filter_removed_per_loop": 0,
+          "join_removed_per_loop": 0,
+          "returned_work": 7383,
+          "tuple_work": 7383,
+          "ms_per_loop": 152.567,
+          "total_ms": 152.567,
+          "estimated_total_cost": 82792.93,
+          "shared_hits": 536,
+          "shared_reads": 0,
+          "temp_read": 0,
+          "temp_written": 0
+        }
+      },
+      "ratios": {
+        "250-500": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "500-1000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        },
+        "1000-2000": {
+          "loops": null,
+          "rows_per_loop": null,
+          "returned_work": null,
+          "tuple_work": null,
+          "total_ms": null,
+          "estimated_total_cost": null
+        }
+      }
+    }
+  ]
+}

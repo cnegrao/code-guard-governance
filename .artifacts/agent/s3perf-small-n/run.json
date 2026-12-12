@@ -1,0 +1,60 @@
+{
+  "authorization": "Carlos: push branch, no PR, no code change; S3C 250/500/1000/2000 once each, 60s, full EXPLAIN ANALYZE BUFFERS",
+  "source_head": "7ca468fb229d4af6a5de6503ea94687b9f4e2ace",
+  "status": "ERROR_STOP",
+  "samples": [
+    {
+      "size": 250,
+      "status": "PREPARING",
+      "fixture": {
+        "size": 250,
+        "subjectPrefix": "canonical-object:s3-perf-admitted-",
+        "statePrefix": "s3-perf-admitted-state-",
+        "tables": [
+          "discovery_evidence",
+          "acquisition_runs",
+          "discovery_findings",
+          "discovery_candidates",
+          "source_assertions",
+          "reconciliation_decisions",
+          "canonical_objects",
+          "canonical_normalized_object_mappings",
+          "source_assertion_evidence",
+          "reconciliation_decision_assertions",
+          "reconciliation_decision_evidence",
+          "review_subjects",
+          "authorization_decisions",
+          "reconciliation_invocations",
+          "materialization_operations",
+          "outbox_events",
+          "agent_version_technical_profile_proposals",
+          "agent_version_technical_profiles",
+          "agent_version_technical_profile_materializations",
+          "execution_source_snapshots",
+          "execution_source_heads",
+          "execution_source_facts",
+          "execution_field_policies",
+          "execution_field_policy_heads",
+          "execution_field_decisions",
+          "execution_field_states",
+          "l14_proposals",
+          "l14_responsibility_assignment_proposals",
+          "l14_authorization_decisions",
+          "l14_authorization_decision_roles",
+          "l14_authorization_decision_rules",
+          "l14_governance_decisions",
+          "l14_fact_states",
+          "l14_responsibility_assignment_states"
+        ],
+        "templateStateId": "a89638c8-3a2f-4178-95c9-e823ca90b1c8"
+      }
+    }
+  ],
+  "events": [
+    "2026-12-12T12:30:16.316Z Real PG17 server: PostgreSQL 17.11 on x86_64-windows, compiled by msvc-19.44.35228, 64-bit at 127.0.0.1:51357; owned disposable cluster verified",
+    "2026-12-12T12:30:36.641Z Preparing 250 exact M16 keys; proportional complete graph, profiles, execution states and two live proposals/key",
+    "2026-12-12T12:30:43.547Z Disposable PostgreSQL stopped; temporary cluster removed"
+  ],
+  "migration_sha256": "8cc240315b3fcf17d48129cb112e83a49d20174c4fd9a1400b3da8472780d0bc",
+  "error": "Error: ERROR:  3F000: schema \"pg_temp\" does not exist\r\nLOCATION:  get_namespace_oid, namespace.c:3547\n    at run (D:\\code-guard-governance\\.worktrees\\ta-003-s3-perf\\.artifacts\\agent\\s3perf-small-n\\run.ts:60:105)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async measure (D:\\code-guard-governance\\.worktrees\\ta-003-s3-perf\\.artifacts\\agent\\s3perf-small-n\\run.ts:61:3)\n    at async main (D:\\code-guard-governance\\.worktrees\\ta-003-s3-perf\\.artifacts\\agent\\s3perf-small-n\\run.ts:94:58)"
+}

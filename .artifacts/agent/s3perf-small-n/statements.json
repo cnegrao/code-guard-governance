@@ -1,0 +1,15 @@
+{
+  "250": [
+    {
+      "duration_ms": 11477.708,
+      "query": "WITH RECURSIVE objects AS MATERIALIZED (\n    SELECT o.*, d.decided_at, d.recorded_at AS decision_recorded_at,\n      d.contract_version, d.envelope_has"
+    },
+    {
+      "duration_ms": 11612.039,
+      "query": "EXPLAIN (ANALYZE, BUFFERS, VERBOSE, FORMAT JSON)\n   with started as materialized(select clock_timestamp() started_at),\n   acquired as materialized(sel"
+    }
+  ],
+  "500": [],
+  "1000": [],
+  "2000": []
+}
