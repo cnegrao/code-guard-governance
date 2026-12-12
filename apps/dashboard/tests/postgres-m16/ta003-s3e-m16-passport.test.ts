@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {admissionDifferential} from '../helpers/ta003-s3-perf-differential';
 import { readTenantM16,TENANT_M16_RPC,type TenantM16Transport } from '../../../../packages/assurance-hub-contracts/src/tenant-m16';
 import { responsibilityKit } from '../helpers/m16-l14-responsibility-fixtures';
 import { readProjectionKit } from '../helpers/m16-l14-read-projection-fixtures';
@@ -19,7 +20,7 @@ const denied = { type: 'HUB_ACCESS_DENIED_V1', mode: 'TENANT_ASSURANCE', state: 
 const hash = (s: string) => createHash('sha256').update(s).digest('hex');
 
 test('TA-003-S3E PG17: atomic M16 Passport conflict policy and S3D cycle guards', { timeout: 1_200_000 }, async t => {
-  const c = await l14Cluster(m => t.diagnostic(m), { horizon: 'M17S7B' });
+  let c = await l14Cluster(m => t.diagnostic(m), { horizon: 'M17S7B' });
   t.after(() => c.stop());
   for (const f of readdirSync(dir).filter(n => /^\d{14}_.*\.sql$/.test(n)
     && n > '20261019130000_m17_s7b_passport_risk_overlay_v1.sql' && n < migration).sort()) await c.owner(readFileSync(join(dir,f),'utf8'));
@@ -29,6 +30,7 @@ test('TA-003-S3E PG17: atomic M16 Passport conflict policy and S3D cycle guards'
   await c.owner(readFileSync(join(dir,migration),'utf8'));
   assert.equal(await c.owner(`select jsonb_agg(to_jsonb(p) order by oid)::text from pg_proc p where pronamespace='gov_repo'::regnamespace and proname not in ('hub_read_tenant_fields_v1','hub_read_tenant_m16_v1')`),before);
   assert.equal(await privileges(),beforePrivileges);
+  c=await admissionDifferential(c,'20261209023402_ta003_s3e_m16_passport_v1.sql');
   await t.test('preflight rejects VOLATILE on each transitive dependency and frame_identity without persisting catalog changes',async()=>{
     const names=['l14_governance_party_valid_state_v1','l14_domain_valid_state_v1','l14_policy_version_valid_state_v1','l14_control_definition_valid_state_v1','l14_resolve_relationship_state_target_v1','frame_identity'];
     const functions=JSON.parse(await c.owner(`select json_agg(json_build_object('sig',oid::regprocedure::text,'name',proname,'volatility',provolatile)) from pg_proc where pronamespace='gov_repo'::regnamespace and proname in (${names.map(n=>`'${n}'`).join(',')})`)) as {sig:string;name:string;volatility:string}[];

@@ -10,6 +10,7 @@ import {
   REGISTERED_TA003_S3C_B1, validateCanonicalChainWithTa003S3cB1Successor,
   REGISTERED_TA003_S3D_FIELDS, validateCanonicalChainWithTa003S3dSuccessor,
   REGISTERED_TA003_S3E_M16, validateCanonicalChainWithTa003S3eSuccessor,
+  REGISTERED_TA003_S3_PERF, validateCanonicalChainWithTa003S3PerfSuccessor,
   assertCanonicalMigrationSuffix, readApprovedMigrationBaseline,
   validateCanonicalChainWithE1Successors, validateCanonicalChainWithSec01Successor,
   validateCanonicalChainWithOperatorInvitation, validateCanonicalMigrationChain,
@@ -437,6 +438,22 @@ test('S3B successor: non-files, absent bytes and fixture regeneration cannot aut
 const m16Entry=():MigrationEntry=>({name:REGISTERED_TA003_S3E_M16.name,kind:'file',contents:readFileSync(new URL('../../../supabase/migrations/'+REGISTERED_TA003_S3E_M16.name,import.meta.url),'utf8')});
 const m16Entries=()=>[...fieldsEntries(),m16Entry()];
 const checkS3e=(actual=m16Entries(),frozen=fixture())=>validateCanonicalChainWithTa003S3eSuccessor(actual,frozen,approved,approved[0]!.name);
+
+const perfEntry=():MigrationEntry=>({name:REGISTERED_TA003_S3_PERF.name,kind:'file',contents:readFileSync(new URL('../../../supabase/migrations/'+REGISTERED_TA003_S3_PERF.name,import.meta.url),'utf8')});
+const perfEntries=()=>[...m16Entries(),perfEntry()];
+const checkPerf=(actual=perfEntries())=>validateCanonicalChainWithTa003S3PerfSuccessor(actual,fixture(),approved,approved[0]!.name);
+test('S3-PERF successor: exact S3E prefix and LF receipt only; compatibility and hostile mutations fail closed',()=>{
+ checkPerf();checkPerf(perfEntries().map(e=>({...e,contents:e.contents!.replace(/\r?\n/g,'\r\n')})));
+ validateCanonicalChainWithSec01Successor(perfEntries(),fixture(),approved,approved[0]!.name);
+ for(let i=0;i<perfEntries().length;i++){
+  const edited=perfEntries();edited[i]!.contents+='\nSELECT 1;';rejects(()=>checkPerf(edited),/historical migration mutation|immutable receipt/);
+  const missing=perfEntries();missing.splice(i,1);rejects(()=>checkPerf(missing),/inventory/);
+  const duplicate=perfEntries();duplicate.splice(i,0,duplicate[i]!);rejects(()=>checkPerf(duplicate),/inventory/);
+ }
+ for(const entry of [{...perfEntry(),kind:'symlink' as const},{...perfEntry(),contents:undefined},{...perfEntry(),name:'20990101000000_ta003_unknown.sql'}])rejects(()=>checkPerf([...m16Entries(),entry]),/regular file|content required|inventory/);
+ rejects(()=>checkPerf([...perfEntries(),perfEntry()]),/inventory/);
+ rejects(()=>validateCanonicalChainWithTa003S3eSuccessor(perfEntries(),fixture(),approved,approved[0]!.name),/inventory/);
+});
 test('S3E successor: only exact name/hash after frozen S3D; CRLF and compatibility entry preserve every historical validator',()=>{
   assert.equal(digest(m16Entry().contents!),REGISTERED_TA003_S3E_M16.sha256_lf);checkS3e();
   checkS3e(m16Entries().map(e=>({...e,contents:e.contents!.replace(/\r?\n/g,'\r\n')})));

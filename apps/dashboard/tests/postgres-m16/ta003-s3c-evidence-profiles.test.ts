@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {admissionDifferential} from '../helpers/ta003-s3-perf-differential';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -16,7 +17,7 @@ const denied = { type: 'HUB_ACCESS_DENIED_V1', mode: 'TENANT_ASSURANCE', state: 
 const hash = (s: string) => createHash('sha256').update(s).digest('hex');
 
 test('TA-003-S3C PG17: exact evidence/run/profile/reconciliation closure and S3B minor corrections', { timeout: 1_200_000 }, async t => {
-  const c = await l14Cluster(m => t.diagnostic(m), { horizon: 'M17S7B' });
+  let c = await l14Cluster(m => t.diagnostic(m), { horizon: 'M17S7B' });
   t.after(() => c.stop());
   for (const f of readdirSync(dir).filter(n => /^\d{14}_.*\.sql$/.test(n)
     && n > '20261019130000_m17_s7b_passport_risk_overlay_v1.sql' && n < migration).sort()) await c.owner(readFileSync(join(dir,f),'utf8'));
@@ -33,6 +34,7 @@ test('TA-003-S3C PG17: exact evidence/run/profile/reconciliation closure and S3B
   const priorPrivileges=await privs(),priorRoutines=await old();
   await c.owner(readFileSync(join(dir,'20261207190000_ta003_s3c_admission_paths_v2.sql'),'utf8'));
   assert.equal(await privs(),priorPrivileges);assert.equal(await old(),priorRoutines);
+  c=await admissionDifferential(c,'20261207190000_ta003_s3c_admission_paths_v2.sql');
   const principal = (a: Actor) => ({ organisationId:a.org,actorUserId:a.id,credentialEpoch:a.epoch,
     issuedAtSeconds:Math.floor(Date.now()/1000)-10,expiresAtSeconds:Math.floor(Date.now()/1000)+3600 });
   const at = async (): Promise<TenantInventoryRequest> => {

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {admissionDifferential} from '../helpers/ta003-s3-perf-differential';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -16,7 +17,7 @@ const denied = { type: 'HUB_ACCESS_DENIED_V1', mode: 'TENANT_ASSURANCE', state: 
 const hash = (s: string) => createHash('sha256').update(s).digest('hex');
 
 test('TA-003-S3D PG17: technical and execution fields with exact typed lineage', { timeout: 1_200_000 }, async t => {
-  const c = await l14Cluster(m => t.diagnostic(m), { horizon: 'M17S7B' });
+  let c = await l14Cluster(m => t.diagnostic(m), { horizon: 'M17S7B' });
   t.after(() => c.stop());
   for (const f of readdirSync(dir).filter(n => /^\d{14}_.*\.sql$/.test(n)
     && n > '20261019130000_m17_s7b_passport_risk_overlay_v1.sql' && n < migration).sort()) await c.owner(readFileSync(join(dir,f),'utf8'));
@@ -26,6 +27,7 @@ test('TA-003-S3D PG17: technical and execution fields with exact typed lineage',
   await c.owner(readFileSync(join(dir,migration),'utf8'));
   assert.equal(await c.owner(`select jsonb_agg(to_jsonb(p) order by oid)::text from pg_proc p where pronamespace='gov_repo'::regnamespace and proname<>'hub_read_tenant_fields_v1'`),before);
   assert.equal(await privileges(),beforePrivileges);
+  c=await admissionDifferential(c,'20261208152355_ta003_s3d_technical_execution_v1.sql');
   const principal = (a: Actor) => ({ organisationId:a.org,actorUserId:a.id,credentialEpoch:a.epoch,
     issuedAtSeconds:Math.floor(Date.now()/1000)-10,expiresAtSeconds:Math.floor(Date.now()/1000)+3600 });
   const at = async (): Promise<TenantInventoryRequest> => {
