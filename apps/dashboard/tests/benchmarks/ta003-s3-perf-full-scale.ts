@@ -14,8 +14,17 @@ import {lit,named} from '../helpers/m16-governed-write-fixtures';
 import {perfReaders,perfMigration} from '../helpers/ta003-s3-perf-differential';
 
 const out=resolve('.artifacts/agent/s3-perf-scale');mkdirSync(out,{recursive:true});
-const receipt=join(out,'result.json');
+// Preserve the two known preparation receipts verbatim, neither contains a
+// baseline observation or capacity sample. Never restart a capacity run.
+const receipt=join(out,'capacity.json');
 if(existsSync(receipt))throw Error('Measurement already recorded; do not repeat or erase automatically.');
+for(const name of ['result.json','measurement.json'])if(existsSync(join(out,name))){
+ const prior=JSON.parse(readFileSync(join(out,name),'utf8'));
+ assert.equal(prior.status,'FULL_SCALE_ERROR_STOP');
+ assert.match(prior.error,/template must be fully acquired|duplicate key value violates unique constraint "outbox_events_pkey"/);
+ assert.ok(prior.volumes.every((v:any)=>!v.fixture&&!v.before&&v.readings.length===0));
+ assert.ok(!prior.events.some((e:string)=>/sample|baseline/.test(e)),'prior measured work forbids another run');
+}
 const migrations=resolve('supabase/migrations');
 const record:{status:string;source_sha256:string;volumes:any[];events:string[];gate?:any;error?:string}={status:'STARTED',source_sha256:createHash('sha256').update(readFileSync(join(migrations,perfMigration),'utf8').replaceAll('\r\n','\n')).digest('hex'),volumes:[],events:[]};
 const save=()=>writeFileSync(receipt,JSON.stringify(record,null,2));
@@ -33,7 +42,7 @@ async function measure(size:number){
   await c.owner(object.sql+version.sql);
   const pin=await rk.party(ctx,'perf'),logical=rk.keyOf('AGENT',object.objectId,'BUSINESS_OWNER',pin.partyId);
   const assignment=await rk.assign(ctx,'perf',logical,pin);
-  await c.owner(`insert into gov_repo.agent_version_technical_profile_proposals(organisation_id,proposal_id,agent_version_candidate_id,behavior_fingerprint_algorithm,behavior_fingerprint_schema_version,behavior_fingerprint_value,contract_version)
+  await c.owner(`begin; insert into gov_repo.agent_version_technical_profile_proposals(organisation_id,proposal_id,agent_version_candidate_id,behavior_fingerprint_algorithm,behavior_fingerprint_schema_version,behavior_fingerprint_value,contract_version)
     values('${ctx.org}','proposal-${version.label}',${lit(version.candidate)},'sha256','1',repeat('b',64),'1.0');
    insert into gov_repo.agent_version_technical_profiles(organisation_id,canonical_object_id,source_proposal_id,behavior_fingerprint_algorithm,behavior_fingerprint_schema_version,behavior_fingerprint_value)
     values('${ctx.org}',${lit(version.objectId)},'proposal-${version.label}','sha256','1',repeat('b',64));
@@ -45,7 +54,7 @@ async function measure(size:number){
    insert into gov_repo.execution_field_policies values('${ctx.org}','exec-policy-${version.label}','v1','REQUESTED_SCOPE','catalog','fixture',${lit(version.connection)},'CONTRIBUTING');
    insert into gov_repo.execution_field_policy_heads values('${ctx.org}','exec-policy-${version.label}','v1');
    insert into gov_repo.execution_field_decisions values('${ctx.org}','exec-dec-${version.label}',${lit(version.objectId)},'AGENT_VERSION','exec-${version.label}','REQUESTED_SCOPE',null,'exec-policy-${version.label}','v1','ACCEPT_PROPOSED','fixture-admin',now(),repeat('b',64));
-   insert into gov_repo.execution_field_states values('${ctx.org}','exec-state-${version.label}',${lit(version.objectId)},'REQUESTED_SCOPE','exec-${version.label}','exec-dec-${version.label}',null,now());`);
+   insert into gov_repo.execution_field_states values('${ctx.org}','exec-state-${version.label}',${lit(version.objectId)},'REQUESTED_SCOPE','exec-${version.label}','exec-dec-${version.label}',null,now()); commit;`);
   // Fixture admission precondition at template size, before the capacity run.
   // This is functional setup, not a discarded 4k/20k warm-up sample.
   await c.owner('select pg_sleep(0.12)');

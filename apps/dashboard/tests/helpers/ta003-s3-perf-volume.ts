@@ -45,7 +45,7 @@ export async function seedAdmittedPerfVolume(c:L14Cluster,org:string,label:strin
   if(cols[table]!.includes('envelope_hash')&&cols[table]!.includes('envelope'))extra+=`||jsonb_build_object('envelope_hash',encode(sha256(convert_to((${value}->'envelope')::text,'UTF8')),'hex'))`;
   if(table==='outbox_events'){
    extra+=`||jsonb_build_object('payload_hash',encode(sha256(convert_to((${value}->'payload')::text,'UTF8')),'hex'))`;
-   if(cols[table]!.includes('outbox_event_id'))extra+=`||jsonb_build_object('outbox_event_id',md5('s3-perf-admitted-event-'||i)::uuid)`;
+   if(cols[table]!.includes('outbox_event_id'))extra+=`||jsonb_build_object('outbox_event_id',md5('s3-perf-admitted-event-'||i||':'||(s.row->>'outbox_event_id'))::uuid)`;
   }
   if(live)extra+=`||jsonb_build_object('proposal_id',md5('s3-perf-admitted-live-'||i||'-'||j)::uuid)`;
   return `insert into gov_repo.${table}(${cols[table]!.join(',')}) select ${cols[table]!.map(n=>'v.'+n).join(',')} from jsonb_array_elements(${lit(JSON.stringify(rows[table]))}::jsonb) s(row) cross join generate_series(1,${size}) i ${live?'cross join generate_series(1,2) j':''} cross join lateral jsonb_populate_record(null::gov_repo.${table},${value}||${extra}) v;`;
