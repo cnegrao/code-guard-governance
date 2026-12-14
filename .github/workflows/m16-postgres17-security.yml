@@ -41,7 +41,17 @@ jobs:
           echo "deb [signed-by=/usr/share/keyrings/pgdg.gpg] http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
             | sudo tee /etc/apt/sources.list.d/pgdg.list
           sudo apt-get update
-          sudo apt-get install -y postgresql-17 postgresql-17-pgvector
+          sudo apt-get install -y postgresql-17 postgresql-server-dev-17 build-essential git
+      # Keep the fixture's exact extension version independent of PGDG updates.
+      # Select PG17 explicitly: runner PATH may resolve another pg_config.
+      - name: Build and install pgvector v0.8.7 for PostgreSQL 17
+        run: |
+          set -euo pipefail
+          git clone --branch v0.8.7 --depth 1 https://github.com/pgvector/pgvector.git "$RUNNER_TEMP/pgvector"
+          test "$(git -C "$RUNNER_TEMP/pgvector" rev-parse HEAD)" = f37c13f68b57d2c3472b2214fbcff699d6d34876
+          make -C "$RUNNER_TEMP/pgvector" PG_CONFIG=/usr/lib/postgresql/17/bin/pg_config
+          sudo make -C "$RUNNER_TEMP/pgvector" PG_CONFIG=/usr/lib/postgresql/17/bin/pg_config install
+          grep -Fx "default_version = '0.8.7'" "$(/usr/lib/postgresql/17/bin/pg_config --sharedir)/extension/vector.control"
       # Fails the job outright if PG17 did not actually get installed, rather
       # than letting a later step silently resolve some other PostgreSQL
       # version from PATH. M16_PG17_BIN is the harness's own explicit
