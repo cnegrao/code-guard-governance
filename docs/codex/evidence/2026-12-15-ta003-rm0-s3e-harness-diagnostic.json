@@ -1,0 +1,27 @@
+[
+  {
+    "path": "wire.proof.digest",
+    "a": "4607528ef9250737cccb4e1f9c94ea841fd7092d05e719efc519ee8304afbc6a",
+    "b": "ddada8dd112db50e0da4935d13677291ee41f281f5433297d2d58411d11a27e2"
+  },
+  {
+    "path": "wire.proof.payload.JSON.base_proof_digest",
+    "a": "9402d8c6b87e8944e1b4590565ae6e32ebad235a40ad6ab25a59991b085b6871",
+    "b": "dba68af7a2323b9d8f162a5ae5ddd68cc1625f3f247887f5104b1efddc38be4e"
+  },
+  {
+    "path": "wire.proof.payload.JSON.database_snapshot",
+    "a": "2465:2465:",
+    "b": "2468:2468:"
+  },
+  {
+    "path": "wire.fields.proof.digest",
+    "a": "9402d8c6b87e8944e1b4590565ae6e32ebad235a40ad6ab25a59991b085b6871",
+    "b": "dba68af7a2323b9d8f162a5ae5ddd68cc1625f3f247887f5104b1efddc38be4e"
+  },
+  {
+    "path": "wire.fields.proof.payload.JSON.database_snapshot",
+    "a": "2465:2465:",
+    "b": "2468:2468:"
+  }
+]

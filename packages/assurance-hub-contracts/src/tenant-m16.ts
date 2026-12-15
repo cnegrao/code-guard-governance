@@ -26,7 +26,9 @@ const logicalKey=object({subject_kind:enumeration(['RESPONSIBILITY_ASSIGNMENT','
   target_type:n,target_canonical_kind:n,target_canonical_object_id:n,target_relationship_id:n,target_relationship_state_id:n,
   responsibility_role:n,governance_party_id:n,semantic_kind:n,policy_id:n,control_definition_id:n,control_applicability_state_id:n});
 const passportKey=object({target_kind:enumeration(['AGENT','AGENT_VERSION']),target_canonical_object_id:text});
-const unknown=()=>Object.freeze({type:'HUB_TENANT_M16_UNKNOWN_V1' as const,snapshot:Object.freeze({state:'UNKNOWN' as const,reason_codes:Object.freeze(['M16_ACQUISITION_UNPROVEN'])})});
+export const TENANT_M16_UNKNOWN_REASON_CODES=['M16_ACQUISITION_UNPROVEN','CAPACITY_UNVERIFIED'] as const;
+const unknownWire=object({type:literal('HUB_TENANT_M16_UNKNOWN_V1'),snapshot:object({state:literal('UNKNOWN'),reason_codes:array(enumeration(TENANT_M16_UNKNOWN_REASON_CODES),1)})});
+const unknown=()=>unknownWire({type:'HUB_TENANT_M16_UNKNOWN_V1',snapshot:{state:'UNKNOWN',reason_codes:['M16_ACQUISITION_UNPROVEN']}});
 const frame=(a:readonly string[])=>a.map(s=>`${Buffer.byteLength(s,'utf8')}:${s}`).join('');
 const binary=(a:string,b:string)=>Buffer.compare(Buffer.from(a),Buffer.from(b));
 const rowData=object({read_id:enumeration(['R-M16-PASSPORT','R-M16-CONFLICT']),logical_key:fieldWire,upstream_row:fieldWire});
@@ -36,13 +38,19 @@ export async function readTenantM16(transport:TenantM16Transport,principal:Tenan
  try {
   principal=normalizeTenantPrincipal(principal);
   let acquired:ReturnType<typeof wire>|undefined;
+  let unavailable:ReturnType<typeof unknownWire>|undefined;
   const replay:TenantFieldsTransport={async rpc(_name,args){
     const response=await transport.rpc(TENANT_M16_RPC,args);
     if(response.error)return response;
     if(response.data&&typeof response.data==='object'&&'type'in response.data&&response.data.type==='HUB_ACCESS_DENIED_V1')return response;
+    if(response.data&&typeof response.data==='object'&&'type'in response.data&&response.data.type==='HUB_TENANT_M16_UNKNOWN_V1'){
+      const value=unknownWire(response.data);requireContract(value.snapshot.reason_codes.length===1);unavailable=value;
+      return {data:{type:'HUB_TENANT_FIELDS_UNKNOWN_V1',snapshot:{state:'UNKNOWN',reason_codes:['FIELDS_ACQUISITION_UNPROVEN']}},error:null};
+    }
     acquired=wire(response.data);return {data:acquired.fields,error:null};
   }};
   const base=await readTenantFields(replay,principal,request);
+  if(unavailable)return unavailable;
   if(base.type==='HUB_ACCESS_DENIED_V1')return base;
   if(base.type!=='HUB_TENANT_FIELDS_V1'||!acquired)return unknown();
   const v=acquired;requireContract(hash(v.proof.payload)===v.proof.digest);

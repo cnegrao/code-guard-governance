@@ -10,6 +10,7 @@ import {
   REGISTERED_TA003_S3C_B1, validateCanonicalChainWithTa003S3cB1Successor,
   REGISTERED_TA003_S3D_FIELDS, validateCanonicalChainWithTa003S3dSuccessor,
   REGISTERED_TA003_S3E_M16, validateCanonicalChainWithTa003S3eSuccessor,
+  REGISTERED_TA003_RM0_CAPACITY, validateCanonicalChainWithTa003Rm0Successor,
   assertCanonicalMigrationSuffix, readApprovedMigrationBaseline,
   validateCanonicalChainWithE1Successors, validateCanonicalChainWithSec01Successor,
   validateCanonicalChainWithOperatorInvitation, validateCanonicalMigrationChain,
@@ -437,6 +438,24 @@ test('S3B successor: non-files, absent bytes and fixture regeneration cannot aut
 const m16Entry=():MigrationEntry=>({name:REGISTERED_TA003_S3E_M16.name,kind:'file',contents:readFileSync(new URL('../../../supabase/migrations/'+REGISTERED_TA003_S3E_M16.name,import.meta.url),'utf8')});
 const m16Entries=()=>[...fieldsEntries(),m16Entry()];
 const checkS3e=(actual=m16Entries(),frozen=fixture())=>validateCanonicalChainWithTa003S3eSuccessor(actual,frozen,approved,approved[0]!.name);
+
+const capacityEntry=():MigrationEntry=>({name:REGISTERED_TA003_RM0_CAPACITY.name,kind:'file',contents:readFileSync(new URL('../../../supabase/migrations/'+REGISTERED_TA003_RM0_CAPACITY.name,import.meta.url),'utf8')});
+const capacityEntries=()=>[...m16Entries(),capacityEntry()];
+const checkRm0=(actual=capacityEntries(),frozen=fixture())=>validateCanonicalChainWithTa003Rm0Successor(actual,frozen,approved,approved[0]!.name);
+test('RM-0 exact successor: full immutable prefix, name/hash, CRLF; no omission, append, reorder, mutation or nonfile',()=>{
+ checkRm0();assert.equal(digest(capacityEntry().contents!),REGISTERED_TA003_RM0_CAPACITY.sha256_lf);
+ checkRm0(capacityEntries().map(e=>({...e,contents:e.contents!.replace(/\r?\n/g,'\r\n')})));
+ validateCanonicalChainWithSec01Successor(capacityEntries(),fixture(),approved,approved[0]!.name);
+ for(let i=0;i<capacityEntries().length;i++){
+  const edited=capacityEntries();edited[i]!.contents+='\nSELECT 1;';rejects(()=>checkRm0(edited),/historical migration mutation|immutable receipt/);
+  const missing=capacityEntries();missing.splice(i,1);rejects(()=>checkRm0(missing),/inventory/);
+  const duplicate=capacityEntries();duplicate.splice(i,0,duplicate[i]!);rejects(()=>checkRm0(duplicate),/inventory/);
+  if(i<capacityEntries().length-1){const swapped=capacityEntries();[swapped[i],swapped[i+1]]=[swapped[i+1]!,swapped[i]!];rejects(()=>checkRm0(swapped),/inventory/);}
+ }
+ for(const kind of ['directory','symlink','other'] as const)rejects(()=>checkRm0([...m16Entries(),{...capacityEntry(),kind}]),/regular file/);
+ rejects(()=>checkRm0([...capacityEntries(),{...capacityEntry(),name:'20990101000000_unapproved.sql'}]),/inventory/);
+ rejects(()=>checkRm0([...m16Entries(),{...capacityEntry(),contents:undefined}]),/content required/);
+});
 test('S3E successor: only exact name/hash after frozen S3D; CRLF and compatibility entry preserve every historical validator',()=>{
   assert.equal(digest(m16Entry().contents!),REGISTERED_TA003_S3E_M16.sha256_lf);checkS3e();
   checkS3e(m16Entries().map(e=>({...e,contents:e.contents!.replace(/\r?\n/g,'\r\n')})));
