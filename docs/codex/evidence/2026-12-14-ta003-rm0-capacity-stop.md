@@ -141,6 +141,19 @@ Verificação final e publicação/CI ainda pendentes neste checkpoint.
 
 ### Verificação final concluída
 
+Correção de harness após o primeiro commit/PR #129: o workflow Dashboard tests
+executou 2.052 testes da seleção principal e encontrou somente cinco falhas nas
+listas históricas de nomes de migrations de S3A/S3B/S3C/B1/S3D. A migration RM-0
+ainda não rastreada não aparecia no `git diff` durante o primeiro check local;
+no commit passou a aparecer e essas listas não tinham sua admissão explícita.
+Corrigido cada teste para aceitar **somente o nome registrado** em
+REGISTERED_TA003_RM0_CAPACITY; o guard canônico de nome+SHA e os ataques em
+memória permanecem intactos. Não há exceção genérica de append, mudança na
+migration, orçamento, runtime ou matriz. Validação focada pós-commit: **77
+testes PASS** (contratos 14+B1 1+estáticos 3+cadeia 59), run
+`88f3214c-8252-490d-be0d-ed326a3abcc9`. A CI do novo HEAD será o gate final;
+não houve nova regressão completa local nem nova medição de desempenho.
+
 Typecheck assurance-hub-contracts PASS em
 `616e2f31-41f4-4e67-a09f-ed8181e175c4-0`; o compilador do dashboard encontrou
 somente a inferência de `undefined` nos objetos heterogêneos de overrides do
