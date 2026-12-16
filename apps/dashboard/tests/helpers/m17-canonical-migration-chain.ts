@@ -280,7 +280,7 @@ export const validateCanonicalChainWithTa003S3eSuccessor=(actual:readonly Migrat
 };
 
 // Carlos-authorized RM-0 exact local/CI receipt. No generic append or hosted authority.
-export const REGISTERED_TA003_RM0_CAPACITY={name:'20261215010000_ta003_rm0_tenant_capacity_guard_v1.sql',sha256_lf:'d7ef01c12be9b3e02818136b3c7a166e8c941b1798502777f871dd3c0205f0e8'} as const;
+export const REGISTERED_TA003_RM0_CAPACITY={name:'20261215010000_ta003_rm0_tenant_capacity_guard_v1.sql',sha256_lf:'362413cb6a8168dd6112451b76f6fbb7ebeeab863e69c6ca118b7f4e50bd4bf3'} as const;
 export const validateCanonicalChainWithTa003Rm0Successor=(actual:readonly MigrationEntry[],frozen:FrozenDependencyManifest,approved:readonly Migration[],anchor:string)=>{
  validateCanonicalChainWithTa003S3eSuccessor(actual.slice(0,approved.length+9),frozen,approved,anchor);
  const successors=actual.slice(approved.length+9);

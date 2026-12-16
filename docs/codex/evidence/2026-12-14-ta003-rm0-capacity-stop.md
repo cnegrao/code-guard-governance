@@ -1,5 +1,11 @@
 # EV-RM-0 — guarda de capacidade best-effort — 15/12/2026
 
+**SUPERSEDIDO pela revisão adversarial B1.** Os PASS e orçamentos abaixo são
+históricos: a pré-contagem temporal não cobria o trabalho inicial do pesado com
+cutoff antigo. A correção em curso está em
+[EV-RM-0-B1](2026-12-15-ta003-rm0-b1-org-only.md); não reutiliza a calibração nem
+o recibo de capacidade anteriores como aceite da nova métrica por organização.
+
 **Estado corrente: LOCAL PASS / pronto para PR e revisão adversarial.** Critério
 limitado e 157 testes de integração PASS; três testes estáticos finais PASS;
 typechecks do pacote e dashboard PASS. Uma matriz de desempenho (27 chamadas),

@@ -19,8 +19,8 @@ DECLARE
  v_result jsonb;
  v_authorized boolean := false;
  -- RM-0 measured source-row proxy: 54 indexed base-table branches, not payload evidence.
- -- Largest measured <=2s: 3309 units (64 cloned keys), median 1840.402 ms.
- -- Budget = floor(3309 * 0.80); EV-RM-0, 20% volume safety margin.
+ -- B1 largest measured <=2s: 3309 org-row units (64 cloned keys), median 1845.707 ms.
+ -- B1 budget = floor(3309 * 0.80); EV-RM-0-B1, 20% volume safety margin.
  v_capacity_budget CONSTANT bigint := 2647;
  v_source_units bigint;
  v_denied CONSTANT jsonb := '{"type":"HUB_ACCESS_DENIED_V1","mode":"TENANT_ASSURANCE","state":"ACCESS_DENIED"}'::jsonb;
@@ -37,116 +37,116 @@ BEGIN
  OR p_page_size IS NULL OR p_page_size NOT BETWEEN 1 AND 1000 OR p_acquisition_id IS NULL THEN RETURN v_unknown; END IF;
 
  -- DEC-TA-003-RM0-BEST-EFFORT: separate snapshot, after authorization.
- -- Parent timestamps scope resource counting only; they never prove child temporality.
+ -- B1: count every tenant row; no temporal or parent-dependent admission.
  -- Saturate at budget+1: do not count or expose the actual over-budget volume.
  SELECT count(*) INTO v_source_units FROM (
- (SELECT 1 FROM gov_repo.acquisition_runs t WHERE t.organisation_id=p_verified_organisation_id AND t.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.acquisition_runs WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.agent_version_technical_profile_field_assertions t JOIN gov_repo.agent_version_technical_profiles p ON p.organisation_id=t.organisation_id AND p.canonical_object_id=t.canonical_object_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.agent_version_technical_profile_field_assertions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.agent_version_technical_profile_field_evidence t JOIN gov_repo.agent_version_technical_profiles p ON p.organisation_id=t.organisation_id AND p.canonical_object_id=t.canonical_object_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.agent_version_technical_profile_field_evidence WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.agent_version_technical_profile_materializations t JOIN gov_repo.agent_version_technical_profiles p ON p.organisation_id=t.organisation_id AND p.canonical_object_id=t.canonical_object_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.agent_version_technical_profile_materializations WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.agent_version_technical_profile_proposal_field_assertions t JOIN gov_repo.agent_version_technical_profile_proposals p ON p.organisation_id=t.organisation_id AND p.proposal_id=t.proposal_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.agent_version_technical_profile_proposal_field_assertions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.agent_version_technical_profile_proposal_field_evidence t JOIN gov_repo.agent_version_technical_profile_proposals p ON p.organisation_id=t.organisation_id AND p.proposal_id=t.proposal_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.agent_version_technical_profile_proposal_field_evidence WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.agent_version_technical_profile_proposals t WHERE t.organisation_id=p_verified_organisation_id AND t.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.agent_version_technical_profile_proposals WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.agent_version_technical_profiles t WHERE t.organisation_id=p_verified_organisation_id AND t.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.agent_version_technical_profiles WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.authorization_decisions t WHERE t.organisation_id=p_verified_organisation_id AND t.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.authorization_decisions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.canonical_normalized_object_mappings t JOIN gov_repo.canonical_objects p ON p.organisation_id=t.organisation_id AND p.canonical_object_id=t.canonical_object_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.canonical_normalized_object_mappings WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.canonical_objects t WHERE t.organisation_id=p_verified_organisation_id AND t.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.canonical_objects WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.canonical_relationships t WHERE t.organisation_id=p_verified_organisation_id AND t.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.canonical_relationships WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.discovery_candidates t WHERE t.organisation_id=p_verified_organisation_id AND t.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.discovery_candidates WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.discovery_evidence t WHERE t.organisation_id=p_verified_organisation_id AND t.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.discovery_evidence WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.execution_field_decisions t JOIN gov_repo.canonical_objects p ON p.organisation_id=t.organisation_id AND p.canonical_object_id=t.canonical_object_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.execution_field_decisions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.execution_field_policies t WHERE t.organisation_id=p_verified_organisation_id AND EXISTS(SELECT 1 FROM gov_repo.execution_field_decisions d JOIN gov_repo.canonical_objects o ON o.organisation_id=d.organisation_id AND o.canonical_object_id=d.canonical_object_id WHERE d.organisation_id=t.organisation_id AND d.policy_id=t.policy_id AND d.policy_version=t.version AND o.created_at<=p_recorded_cutoff) LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.execution_field_policies WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.execution_field_policy_heads t WHERE t.organisation_id=p_verified_organisation_id AND EXISTS(SELECT 1 FROM gov_repo.execution_field_decisions d JOIN gov_repo.canonical_objects o ON o.organisation_id=d.organisation_id AND o.canonical_object_id=d.canonical_object_id WHERE d.organisation_id=t.organisation_id AND d.policy_id=t.policy_id AND o.created_at<=p_recorded_cutoff) LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.execution_field_policy_heads WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.execution_field_states t JOIN gov_repo.canonical_objects p ON p.organisation_id=t.organisation_id AND p.canonical_object_id=t.canonical_object_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.execution_field_states WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.execution_source_facts t JOIN gov_repo.execution_source_snapshots p ON p.organisation_id=t.organisation_id AND p.snapshot_id=t.snapshot_id JOIN gov_repo.discovery_candidates o ON o.organisation_id=p.organisation_id AND o.candidate_id=p.candidate_id WHERE t.organisation_id=p_verified_organisation_id AND o.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.execution_source_facts WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.execution_source_snapshots t JOIN gov_repo.discovery_candidates p ON p.organisation_id=t.organisation_id AND p.candidate_id=t.candidate_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.execution_source_snapshots WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_authorization_decisions t WHERE t.organisation_id=p_verified_organisation_id AND t.evaluated_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_authorization_decisions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_business_context_assignment_proposals t JOIN gov_repo.l14_proposals p ON p.organisation_id=t.organisation_id AND p.proposal_id=t.proposal_id WHERE t.organisation_id=p_verified_organisation_id AND p.submitted_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_business_context_assignment_proposals WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_business_context_assignment_states t JOIN gov_repo.l14_fact_states p ON p.organisation_id=t.organisation_id AND p.fact_state_id=t.fact_state_id WHERE t.organisation_id=p_verified_organisation_id AND p.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_business_context_assignment_states WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_control_applicability_proposals t JOIN gov_repo.l14_proposals p ON p.organisation_id=t.organisation_id AND p.proposal_id=t.proposal_id WHERE t.organisation_id=p_verified_organisation_id AND p.submitted_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_control_applicability_proposals WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_control_applicability_states t JOIN gov_repo.l14_fact_states p ON p.organisation_id=t.organisation_id AND p.fact_state_id=t.fact_state_id WHERE t.organisation_id=p_verified_organisation_id AND p.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_control_applicability_states WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_control_assessment_proposals t JOIN gov_repo.l14_proposals p ON p.organisation_id=t.organisation_id AND p.proposal_id=t.proposal_id WHERE t.organisation_id=p_verified_organisation_id AND p.submitted_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_control_assessment_proposals WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_control_assessment_states t JOIN gov_repo.l14_fact_states p ON p.organisation_id=t.organisation_id AND p.fact_state_id=t.fact_state_id WHERE t.organisation_id=p_verified_organisation_id AND p.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_control_assessment_states WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_fact_states t WHERE t.organisation_id=p_verified_organisation_id AND t.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_fact_states WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_governance_decisions t WHERE t.organisation_id=p_verified_organisation_id AND t.decided_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_governance_decisions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_policy_applicability_proposals t JOIN gov_repo.l14_proposals p ON p.organisation_id=t.organisation_id AND p.proposal_id=t.proposal_id WHERE t.organisation_id=p_verified_organisation_id AND p.submitted_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_policy_applicability_proposals WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_policy_applicability_states t JOIN gov_repo.l14_fact_states p ON p.organisation_id=t.organisation_id AND p.fact_state_id=t.fact_state_id WHERE t.organisation_id=p_verified_organisation_id AND p.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_policy_applicability_states WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_proposals t WHERE t.organisation_id=p_verified_organisation_id AND t.submitted_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_proposals WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_responsibility_assignment_proposals t JOIN gov_repo.l14_proposals p ON p.organisation_id=t.organisation_id AND p.proposal_id=t.proposal_id WHERE t.organisation_id=p_verified_organisation_id AND p.submitted_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_responsibility_assignment_proposals WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_responsibility_assignment_states t JOIN gov_repo.l14_fact_states p ON p.organisation_id=t.organisation_id AND p.fact_state_id=t.fact_state_id WHERE t.organisation_id=p_verified_organisation_id AND p.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_responsibility_assignment_states WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_support_links t JOIN gov_repo.discovery_evidence p ON p.organisation_id=t.organisation_id AND p.evidence_id=t.evidence_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_support_links WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.materialization_operations t WHERE t.organisation_id=p_verified_organisation_id AND t.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.materialization_operations WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.outbox_events t WHERE t.organisation_id=p_verified_organisation_id AND t.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.outbox_events WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.reconciliation_decision_assertions t JOIN gov_repo.reconciliation_decisions p ON p.organisation_id=t.organisation_id AND p.decision_id=t.decision_id WHERE t.organisation_id=p_verified_organisation_id AND p.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.reconciliation_decision_assertions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.reconciliation_decision_evidence t JOIN gov_repo.reconciliation_decisions p ON p.organisation_id=t.organisation_id AND p.decision_id=t.decision_id WHERE t.organisation_id=p_verified_organisation_id AND p.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.reconciliation_decision_evidence WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.reconciliation_decision_merge_members t JOIN gov_repo.reconciliation_decisions p ON p.organisation_id=t.organisation_id AND p.decision_id=t.decision_id WHERE t.organisation_id=p_verified_organisation_id AND p.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.reconciliation_decision_merge_members WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.reconciliation_decisions t WHERE t.organisation_id=p_verified_organisation_id AND t.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.reconciliation_decisions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.reconciliation_invocations t WHERE t.organisation_id=p_verified_organisation_id AND t.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.reconciliation_invocations WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.review_subjects t WHERE t.organisation_id=p_verified_organisation_id AND t.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.review_subjects WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.source_assertion_evidence t JOIN gov_repo.source_assertions p ON p.organisation_id=t.organisation_id AND p.assertion_id=t.assertion_id WHERE t.organisation_id=p_verified_organisation_id AND p.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.source_assertion_evidence WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.source_assertions t WHERE t.organisation_id=p_verified_organisation_id AND t.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.source_assertions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.technical_fact_observation_assertions t JOIN gov_repo.technical_fact_observations p ON p.organisation_id=t.organisation_id AND p.observation_id=t.observation_id JOIN gov_repo.discovery_candidates o ON o.organisation_id=p.organisation_id AND o.candidate_id=p.candidate_id WHERE t.organisation_id=p_verified_organisation_id AND o.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.technical_fact_observation_assertions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.technical_fact_observation_evidence t JOIN gov_repo.technical_fact_observations p ON p.organisation_id=t.organisation_id AND p.observation_id=t.observation_id JOIN gov_repo.discovery_candidates o ON o.organisation_id=p.organisation_id AND o.candidate_id=p.candidate_id WHERE t.organisation_id=p_verified_organisation_id AND o.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.technical_fact_observation_evidence WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.technical_fact_observations t JOIN gov_repo.discovery_candidates p ON p.organisation_id=t.organisation_id AND p.candidate_id=t.candidate_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.technical_fact_observations WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.technical_fact_proposals t JOIN gov_repo.discovery_candidates p ON p.organisation_id=t.organisation_id AND p.candidate_id=t.candidate_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.technical_fact_proposals WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.technical_field_decision_observations t JOIN gov_repo.technical_field_decisions p ON p.organisation_id=t.organisation_id AND p.decision_id=t.decision_id JOIN gov_repo.canonical_objects o ON o.organisation_id=p.organisation_id AND o.canonical_object_id=p.canonical_object_id WHERE t.organisation_id=p_verified_organisation_id AND o.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.technical_field_decision_observations WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.technical_field_decisions t JOIN gov_repo.canonical_objects p ON p.organisation_id=t.organisation_id AND p.canonical_object_id=t.canonical_object_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.technical_field_decisions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.technical_field_policies t WHERE t.organisation_id=p_verified_organisation_id AND EXISTS(SELECT 1 FROM gov_repo.technical_field_decisions d JOIN gov_repo.canonical_objects o ON o.organisation_id=d.organisation_id AND o.canonical_object_id=d.canonical_object_id WHERE d.organisation_id=t.organisation_id AND d.policy_id=t.policy_id AND d.policy_version=t.version AND o.created_at<=p_recorded_cutoff) LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.technical_field_policies WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.technical_field_policy_heads t WHERE t.organisation_id=p_verified_organisation_id AND EXISTS(SELECT 1 FROM gov_repo.technical_field_decisions d JOIN gov_repo.canonical_objects o ON o.organisation_id=d.organisation_id AND o.canonical_object_id=d.canonical_object_id WHERE d.organisation_id=t.organisation_id AND d.policy_id=t.policy_id AND o.created_at<=p_recorded_cutoff) LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.technical_field_policy_heads WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.technical_field_states t JOIN gov_repo.canonical_objects p ON p.organisation_id=t.organisation_id AND p.canonical_object_id=t.canonical_object_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.technical_field_states WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  LIMIT v_capacity_budget+1
  ) capacity_source;
  IF v_source_units>v_capacity_budget THEN
@@ -574,8 +574,8 @@ DECLARE
  v_result jsonb;
  v_authorized boolean := false;
  -- RM-0 measured source-row proxy: 54 indexed base-table branches, not payload evidence.
- -- Largest measured <=2s: 2525 units (48 cloned keys), median 1477.468 ms.
- -- Budget = floor(2525 * 0.80); EV-RM-0, 20% volume safety margin.
+ -- B1 largest measured <=2s: 2525 org-row units (48 cloned keys), median 1548.968 ms.
+ -- B1 budget = floor(2525 * 0.80); EV-RM-0-B1, 20% volume safety margin.
  v_capacity_budget CONSTANT bigint := 2020;
  v_source_units bigint;
  v_denied CONSTANT jsonb := '{"type":"HUB_ACCESS_DENIED_V1","mode":"TENANT_ASSURANCE","state":"ACCESS_DENIED"}'::jsonb;
@@ -592,116 +592,116 @@ BEGIN
  OR p_page_size IS NULL OR p_page_size NOT BETWEEN 1 AND 1000 OR p_acquisition_id IS NULL THEN RETURN v_unknown; END IF;
 
  -- DEC-TA-003-RM0-BEST-EFFORT: separate snapshot, after authorization.
- -- Parent timestamps scope resource counting only; they never prove child temporality.
+ -- B1: count every tenant row; no temporal or parent-dependent admission.
  -- Saturate at budget+1: do not count or expose the actual over-budget volume.
  SELECT count(*) INTO v_source_units FROM (
- (SELECT 1 FROM gov_repo.acquisition_runs t WHERE t.organisation_id=p_verified_organisation_id AND t.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.acquisition_runs WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.agent_version_technical_profile_field_assertions t JOIN gov_repo.agent_version_technical_profiles p ON p.organisation_id=t.organisation_id AND p.canonical_object_id=t.canonical_object_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.agent_version_technical_profile_field_assertions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.agent_version_technical_profile_field_evidence t JOIN gov_repo.agent_version_technical_profiles p ON p.organisation_id=t.organisation_id AND p.canonical_object_id=t.canonical_object_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.agent_version_technical_profile_field_evidence WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.agent_version_technical_profile_materializations t JOIN gov_repo.agent_version_technical_profiles p ON p.organisation_id=t.organisation_id AND p.canonical_object_id=t.canonical_object_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.agent_version_technical_profile_materializations WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.agent_version_technical_profile_proposal_field_assertions t JOIN gov_repo.agent_version_technical_profile_proposals p ON p.organisation_id=t.organisation_id AND p.proposal_id=t.proposal_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.agent_version_technical_profile_proposal_field_assertions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.agent_version_technical_profile_proposal_field_evidence t JOIN gov_repo.agent_version_technical_profile_proposals p ON p.organisation_id=t.organisation_id AND p.proposal_id=t.proposal_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.agent_version_technical_profile_proposal_field_evidence WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.agent_version_technical_profile_proposals t WHERE t.organisation_id=p_verified_organisation_id AND t.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.agent_version_technical_profile_proposals WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.agent_version_technical_profiles t WHERE t.organisation_id=p_verified_organisation_id AND t.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.agent_version_technical_profiles WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.authorization_decisions t WHERE t.organisation_id=p_verified_organisation_id AND t.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.authorization_decisions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.canonical_normalized_object_mappings t JOIN gov_repo.canonical_objects p ON p.organisation_id=t.organisation_id AND p.canonical_object_id=t.canonical_object_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.canonical_normalized_object_mappings WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.canonical_objects t WHERE t.organisation_id=p_verified_organisation_id AND t.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.canonical_objects WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.canonical_relationships t WHERE t.organisation_id=p_verified_organisation_id AND t.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.canonical_relationships WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.discovery_candidates t WHERE t.organisation_id=p_verified_organisation_id AND t.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.discovery_candidates WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.discovery_evidence t WHERE t.organisation_id=p_verified_organisation_id AND t.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.discovery_evidence WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.execution_field_decisions t JOIN gov_repo.canonical_objects p ON p.organisation_id=t.organisation_id AND p.canonical_object_id=t.canonical_object_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.execution_field_decisions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.execution_field_policies t WHERE t.organisation_id=p_verified_organisation_id AND EXISTS(SELECT 1 FROM gov_repo.execution_field_decisions d JOIN gov_repo.canonical_objects o ON o.organisation_id=d.organisation_id AND o.canonical_object_id=d.canonical_object_id WHERE d.organisation_id=t.organisation_id AND d.policy_id=t.policy_id AND d.policy_version=t.version AND o.created_at<=p_recorded_cutoff) LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.execution_field_policies WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.execution_field_policy_heads t WHERE t.organisation_id=p_verified_organisation_id AND EXISTS(SELECT 1 FROM gov_repo.execution_field_decisions d JOIN gov_repo.canonical_objects o ON o.organisation_id=d.organisation_id AND o.canonical_object_id=d.canonical_object_id WHERE d.organisation_id=t.organisation_id AND d.policy_id=t.policy_id AND o.created_at<=p_recorded_cutoff) LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.execution_field_policy_heads WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.execution_field_states t JOIN gov_repo.canonical_objects p ON p.organisation_id=t.organisation_id AND p.canonical_object_id=t.canonical_object_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.execution_field_states WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.execution_source_facts t JOIN gov_repo.execution_source_snapshots p ON p.organisation_id=t.organisation_id AND p.snapshot_id=t.snapshot_id JOIN gov_repo.discovery_candidates o ON o.organisation_id=p.organisation_id AND o.candidate_id=p.candidate_id WHERE t.organisation_id=p_verified_organisation_id AND o.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.execution_source_facts WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.execution_source_snapshots t JOIN gov_repo.discovery_candidates p ON p.organisation_id=t.organisation_id AND p.candidate_id=t.candidate_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.execution_source_snapshots WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_authorization_decisions t WHERE t.organisation_id=p_verified_organisation_id AND t.evaluated_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_authorization_decisions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_business_context_assignment_proposals t JOIN gov_repo.l14_proposals p ON p.organisation_id=t.organisation_id AND p.proposal_id=t.proposal_id WHERE t.organisation_id=p_verified_organisation_id AND p.submitted_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_business_context_assignment_proposals WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_business_context_assignment_states t JOIN gov_repo.l14_fact_states p ON p.organisation_id=t.organisation_id AND p.fact_state_id=t.fact_state_id WHERE t.organisation_id=p_verified_organisation_id AND p.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_business_context_assignment_states WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_control_applicability_proposals t JOIN gov_repo.l14_proposals p ON p.organisation_id=t.organisation_id AND p.proposal_id=t.proposal_id WHERE t.organisation_id=p_verified_organisation_id AND p.submitted_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_control_applicability_proposals WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_control_applicability_states t JOIN gov_repo.l14_fact_states p ON p.organisation_id=t.organisation_id AND p.fact_state_id=t.fact_state_id WHERE t.organisation_id=p_verified_organisation_id AND p.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_control_applicability_states WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_control_assessment_proposals t JOIN gov_repo.l14_proposals p ON p.organisation_id=t.organisation_id AND p.proposal_id=t.proposal_id WHERE t.organisation_id=p_verified_organisation_id AND p.submitted_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_control_assessment_proposals WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_control_assessment_states t JOIN gov_repo.l14_fact_states p ON p.organisation_id=t.organisation_id AND p.fact_state_id=t.fact_state_id WHERE t.organisation_id=p_verified_organisation_id AND p.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_control_assessment_states WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_fact_states t WHERE t.organisation_id=p_verified_organisation_id AND t.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_fact_states WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_governance_decisions t WHERE t.organisation_id=p_verified_organisation_id AND t.decided_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_governance_decisions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_policy_applicability_proposals t JOIN gov_repo.l14_proposals p ON p.organisation_id=t.organisation_id AND p.proposal_id=t.proposal_id WHERE t.organisation_id=p_verified_organisation_id AND p.submitted_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_policy_applicability_proposals WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_policy_applicability_states t JOIN gov_repo.l14_fact_states p ON p.organisation_id=t.organisation_id AND p.fact_state_id=t.fact_state_id WHERE t.organisation_id=p_verified_organisation_id AND p.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_policy_applicability_states WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_proposals t WHERE t.organisation_id=p_verified_organisation_id AND t.submitted_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_proposals WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_responsibility_assignment_proposals t JOIN gov_repo.l14_proposals p ON p.organisation_id=t.organisation_id AND p.proposal_id=t.proposal_id WHERE t.organisation_id=p_verified_organisation_id AND p.submitted_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_responsibility_assignment_proposals WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_responsibility_assignment_states t JOIN gov_repo.l14_fact_states p ON p.organisation_id=t.organisation_id AND p.fact_state_id=t.fact_state_id WHERE t.organisation_id=p_verified_organisation_id AND p.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_responsibility_assignment_states WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_support_links t JOIN gov_repo.discovery_evidence p ON p.organisation_id=t.organisation_id AND p.evidence_id=t.evidence_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_support_links WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.materialization_operations t WHERE t.organisation_id=p_verified_organisation_id AND t.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.materialization_operations WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.outbox_events t WHERE t.organisation_id=p_verified_organisation_id AND t.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.outbox_events WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.reconciliation_decision_assertions t JOIN gov_repo.reconciliation_decisions p ON p.organisation_id=t.organisation_id AND p.decision_id=t.decision_id WHERE t.organisation_id=p_verified_organisation_id AND p.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.reconciliation_decision_assertions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.reconciliation_decision_evidence t JOIN gov_repo.reconciliation_decisions p ON p.organisation_id=t.organisation_id AND p.decision_id=t.decision_id WHERE t.organisation_id=p_verified_organisation_id AND p.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.reconciliation_decision_evidence WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.reconciliation_decision_merge_members t JOIN gov_repo.reconciliation_decisions p ON p.organisation_id=t.organisation_id AND p.decision_id=t.decision_id WHERE t.organisation_id=p_verified_organisation_id AND p.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.reconciliation_decision_merge_members WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.reconciliation_decisions t WHERE t.organisation_id=p_verified_organisation_id AND t.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.reconciliation_decisions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.reconciliation_invocations t WHERE t.organisation_id=p_verified_organisation_id AND t.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.reconciliation_invocations WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.review_subjects t WHERE t.organisation_id=p_verified_organisation_id AND t.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.review_subjects WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.source_assertion_evidence t JOIN gov_repo.source_assertions p ON p.organisation_id=t.organisation_id AND p.assertion_id=t.assertion_id WHERE t.organisation_id=p_verified_organisation_id AND p.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.source_assertion_evidence WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.source_assertions t WHERE t.organisation_id=p_verified_organisation_id AND t.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.source_assertions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.technical_fact_observation_assertions t JOIN gov_repo.technical_fact_observations p ON p.organisation_id=t.organisation_id AND p.observation_id=t.observation_id JOIN gov_repo.discovery_candidates o ON o.organisation_id=p.organisation_id AND o.candidate_id=p.candidate_id WHERE t.organisation_id=p_verified_organisation_id AND o.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.technical_fact_observation_assertions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.technical_fact_observation_evidence t JOIN gov_repo.technical_fact_observations p ON p.organisation_id=t.organisation_id AND p.observation_id=t.observation_id JOIN gov_repo.discovery_candidates o ON o.organisation_id=p.organisation_id AND o.candidate_id=p.candidate_id WHERE t.organisation_id=p_verified_organisation_id AND o.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.technical_fact_observation_evidence WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.technical_fact_observations t JOIN gov_repo.discovery_candidates p ON p.organisation_id=t.organisation_id AND p.candidate_id=t.candidate_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.technical_fact_observations WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.technical_fact_proposals t JOIN gov_repo.discovery_candidates p ON p.organisation_id=t.organisation_id AND p.candidate_id=t.candidate_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.technical_fact_proposals WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.technical_field_decision_observations t JOIN gov_repo.technical_field_decisions p ON p.organisation_id=t.organisation_id AND p.decision_id=t.decision_id JOIN gov_repo.canonical_objects o ON o.organisation_id=p.organisation_id AND o.canonical_object_id=p.canonical_object_id WHERE t.organisation_id=p_verified_organisation_id AND o.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.technical_field_decision_observations WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.technical_field_decisions t JOIN gov_repo.canonical_objects p ON p.organisation_id=t.organisation_id AND p.canonical_object_id=t.canonical_object_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.technical_field_decisions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.technical_field_policies t WHERE t.organisation_id=p_verified_organisation_id AND EXISTS(SELECT 1 FROM gov_repo.technical_field_decisions d JOIN gov_repo.canonical_objects o ON o.organisation_id=d.organisation_id AND o.canonical_object_id=d.canonical_object_id WHERE d.organisation_id=t.organisation_id AND d.policy_id=t.policy_id AND d.policy_version=t.version AND o.created_at<=p_recorded_cutoff) LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.technical_field_policies WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.technical_field_policy_heads t WHERE t.organisation_id=p_verified_organisation_id AND EXISTS(SELECT 1 FROM gov_repo.technical_field_decisions d JOIN gov_repo.canonical_objects o ON o.organisation_id=d.organisation_id AND o.canonical_object_id=d.canonical_object_id WHERE d.organisation_id=t.organisation_id AND d.policy_id=t.policy_id AND o.created_at<=p_recorded_cutoff) LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.technical_field_policy_heads WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.technical_field_states t JOIN gov_repo.canonical_objects p ON p.organisation_id=t.organisation_id AND p.canonical_object_id=t.canonical_object_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.technical_field_states WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  LIMIT v_capacity_budget+1
  ) capacity_source;
  IF v_source_units>v_capacity_budget THEN
@@ -1378,8 +1378,8 @@ DECLARE
  v_result jsonb;
  v_authorized boolean := false;
  -- RM-0 measured source-row proxy: 54 indexed base-table branches, not payload evidence.
- -- Largest measured <=2s: 2525 units (48 cloned keys), median 1729.97 ms.
- -- Budget = floor(2525 * 0.80); EV-RM-0, 20% volume safety margin.
+ -- B1 largest measured <=2s: 2525 org-row units (48 cloned keys), median 1641.685 ms.
+ -- B1 budget = floor(2525 * 0.80); EV-RM-0-B1, 20% volume safety margin.
  v_capacity_budget CONSTANT bigint := 2020;
  v_source_units bigint;
  v_denied CONSTANT jsonb := '{"type":"HUB_ACCESS_DENIED_V1","mode":"TENANT_ASSURANCE","state":"ACCESS_DENIED"}'::jsonb;
@@ -1396,116 +1396,116 @@ BEGIN
  OR p_page_size IS NULL OR p_page_size NOT BETWEEN 1 AND 1000 OR p_acquisition_id IS NULL THEN RETURN v_unknown; END IF;
 
  -- DEC-TA-003-RM0-BEST-EFFORT: separate snapshot, after authorization.
- -- Parent timestamps scope resource counting only; they never prove child temporality.
+ -- B1: count every tenant row; no temporal or parent-dependent admission.
  -- Saturate at budget+1: do not count or expose the actual over-budget volume.
  SELECT count(*) INTO v_source_units FROM (
- (SELECT 1 FROM gov_repo.acquisition_runs t WHERE t.organisation_id=p_verified_organisation_id AND t.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.acquisition_runs WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.agent_version_technical_profile_field_assertions t JOIN gov_repo.agent_version_technical_profiles p ON p.organisation_id=t.organisation_id AND p.canonical_object_id=t.canonical_object_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.agent_version_technical_profile_field_assertions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.agent_version_technical_profile_field_evidence t JOIN gov_repo.agent_version_technical_profiles p ON p.organisation_id=t.organisation_id AND p.canonical_object_id=t.canonical_object_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.agent_version_technical_profile_field_evidence WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.agent_version_technical_profile_materializations t JOIN gov_repo.agent_version_technical_profiles p ON p.organisation_id=t.organisation_id AND p.canonical_object_id=t.canonical_object_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.agent_version_technical_profile_materializations WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.agent_version_technical_profile_proposal_field_assertions t JOIN gov_repo.agent_version_technical_profile_proposals p ON p.organisation_id=t.organisation_id AND p.proposal_id=t.proposal_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.agent_version_technical_profile_proposal_field_assertions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.agent_version_technical_profile_proposal_field_evidence t JOIN gov_repo.agent_version_technical_profile_proposals p ON p.organisation_id=t.organisation_id AND p.proposal_id=t.proposal_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.agent_version_technical_profile_proposal_field_evidence WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.agent_version_technical_profile_proposals t WHERE t.organisation_id=p_verified_organisation_id AND t.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.agent_version_technical_profile_proposals WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.agent_version_technical_profiles t WHERE t.organisation_id=p_verified_organisation_id AND t.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.agent_version_technical_profiles WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.authorization_decisions t WHERE t.organisation_id=p_verified_organisation_id AND t.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.authorization_decisions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.canonical_normalized_object_mappings t JOIN gov_repo.canonical_objects p ON p.organisation_id=t.organisation_id AND p.canonical_object_id=t.canonical_object_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.canonical_normalized_object_mappings WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.canonical_objects t WHERE t.organisation_id=p_verified_organisation_id AND t.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.canonical_objects WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.canonical_relationships t WHERE t.organisation_id=p_verified_organisation_id AND t.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.canonical_relationships WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.discovery_candidates t WHERE t.organisation_id=p_verified_organisation_id AND t.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.discovery_candidates WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.discovery_evidence t WHERE t.organisation_id=p_verified_organisation_id AND t.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.discovery_evidence WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.execution_field_decisions t JOIN gov_repo.canonical_objects p ON p.organisation_id=t.organisation_id AND p.canonical_object_id=t.canonical_object_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.execution_field_decisions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.execution_field_policies t WHERE t.organisation_id=p_verified_organisation_id AND EXISTS(SELECT 1 FROM gov_repo.execution_field_decisions d JOIN gov_repo.canonical_objects o ON o.organisation_id=d.organisation_id AND o.canonical_object_id=d.canonical_object_id WHERE d.organisation_id=t.organisation_id AND d.policy_id=t.policy_id AND d.policy_version=t.version AND o.created_at<=p_recorded_cutoff) LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.execution_field_policies WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.execution_field_policy_heads t WHERE t.organisation_id=p_verified_organisation_id AND EXISTS(SELECT 1 FROM gov_repo.execution_field_decisions d JOIN gov_repo.canonical_objects o ON o.organisation_id=d.organisation_id AND o.canonical_object_id=d.canonical_object_id WHERE d.organisation_id=t.organisation_id AND d.policy_id=t.policy_id AND o.created_at<=p_recorded_cutoff) LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.execution_field_policy_heads WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.execution_field_states t JOIN gov_repo.canonical_objects p ON p.organisation_id=t.organisation_id AND p.canonical_object_id=t.canonical_object_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.execution_field_states WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.execution_source_facts t JOIN gov_repo.execution_source_snapshots p ON p.organisation_id=t.organisation_id AND p.snapshot_id=t.snapshot_id JOIN gov_repo.discovery_candidates o ON o.organisation_id=p.organisation_id AND o.candidate_id=p.candidate_id WHERE t.organisation_id=p_verified_organisation_id AND o.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.execution_source_facts WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.execution_source_snapshots t JOIN gov_repo.discovery_candidates p ON p.organisation_id=t.organisation_id AND p.candidate_id=t.candidate_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.execution_source_snapshots WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_authorization_decisions t WHERE t.organisation_id=p_verified_organisation_id AND t.evaluated_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_authorization_decisions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_business_context_assignment_proposals t JOIN gov_repo.l14_proposals p ON p.organisation_id=t.organisation_id AND p.proposal_id=t.proposal_id WHERE t.organisation_id=p_verified_organisation_id AND p.submitted_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_business_context_assignment_proposals WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_business_context_assignment_states t JOIN gov_repo.l14_fact_states p ON p.organisation_id=t.organisation_id AND p.fact_state_id=t.fact_state_id WHERE t.organisation_id=p_verified_organisation_id AND p.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_business_context_assignment_states WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_control_applicability_proposals t JOIN gov_repo.l14_proposals p ON p.organisation_id=t.organisation_id AND p.proposal_id=t.proposal_id WHERE t.organisation_id=p_verified_organisation_id AND p.submitted_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_control_applicability_proposals WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_control_applicability_states t JOIN gov_repo.l14_fact_states p ON p.organisation_id=t.organisation_id AND p.fact_state_id=t.fact_state_id WHERE t.organisation_id=p_verified_organisation_id AND p.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_control_applicability_states WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_control_assessment_proposals t JOIN gov_repo.l14_proposals p ON p.organisation_id=t.organisation_id AND p.proposal_id=t.proposal_id WHERE t.organisation_id=p_verified_organisation_id AND p.submitted_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_control_assessment_proposals WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_control_assessment_states t JOIN gov_repo.l14_fact_states p ON p.organisation_id=t.organisation_id AND p.fact_state_id=t.fact_state_id WHERE t.organisation_id=p_verified_organisation_id AND p.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_control_assessment_states WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_fact_states t WHERE t.organisation_id=p_verified_organisation_id AND t.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_fact_states WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_governance_decisions t WHERE t.organisation_id=p_verified_organisation_id AND t.decided_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_governance_decisions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_policy_applicability_proposals t JOIN gov_repo.l14_proposals p ON p.organisation_id=t.organisation_id AND p.proposal_id=t.proposal_id WHERE t.organisation_id=p_verified_organisation_id AND p.submitted_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_policy_applicability_proposals WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_policy_applicability_states t JOIN gov_repo.l14_fact_states p ON p.organisation_id=t.organisation_id AND p.fact_state_id=t.fact_state_id WHERE t.organisation_id=p_verified_organisation_id AND p.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_policy_applicability_states WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_proposals t WHERE t.organisation_id=p_verified_organisation_id AND t.submitted_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_proposals WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_responsibility_assignment_proposals t JOIN gov_repo.l14_proposals p ON p.organisation_id=t.organisation_id AND p.proposal_id=t.proposal_id WHERE t.organisation_id=p_verified_organisation_id AND p.submitted_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_responsibility_assignment_proposals WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_responsibility_assignment_states t JOIN gov_repo.l14_fact_states p ON p.organisation_id=t.organisation_id AND p.fact_state_id=t.fact_state_id WHERE t.organisation_id=p_verified_organisation_id AND p.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_responsibility_assignment_states WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.l14_support_links t JOIN gov_repo.discovery_evidence p ON p.organisation_id=t.organisation_id AND p.evidence_id=t.evidence_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.l14_support_links WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.materialization_operations t WHERE t.organisation_id=p_verified_organisation_id AND t.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.materialization_operations WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.outbox_events t WHERE t.organisation_id=p_verified_organisation_id AND t.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.outbox_events WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.reconciliation_decision_assertions t JOIN gov_repo.reconciliation_decisions p ON p.organisation_id=t.organisation_id AND p.decision_id=t.decision_id WHERE t.organisation_id=p_verified_organisation_id AND p.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.reconciliation_decision_assertions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.reconciliation_decision_evidence t JOIN gov_repo.reconciliation_decisions p ON p.organisation_id=t.organisation_id AND p.decision_id=t.decision_id WHERE t.organisation_id=p_verified_organisation_id AND p.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.reconciliation_decision_evidence WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.reconciliation_decision_merge_members t JOIN gov_repo.reconciliation_decisions p ON p.organisation_id=t.organisation_id AND p.decision_id=t.decision_id WHERE t.organisation_id=p_verified_organisation_id AND p.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.reconciliation_decision_merge_members WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.reconciliation_decisions t WHERE t.organisation_id=p_verified_organisation_id AND t.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.reconciliation_decisions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.reconciliation_invocations t WHERE t.organisation_id=p_verified_organisation_id AND t.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.reconciliation_invocations WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.review_subjects t WHERE t.organisation_id=p_verified_organisation_id AND t.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.review_subjects WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.source_assertion_evidence t JOIN gov_repo.source_assertions p ON p.organisation_id=t.organisation_id AND p.assertion_id=t.assertion_id WHERE t.organisation_id=p_verified_organisation_id AND p.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.source_assertion_evidence WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.source_assertions t WHERE t.organisation_id=p_verified_organisation_id AND t.recorded_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.source_assertions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.technical_fact_observation_assertions t JOIN gov_repo.technical_fact_observations p ON p.organisation_id=t.organisation_id AND p.observation_id=t.observation_id JOIN gov_repo.discovery_candidates o ON o.organisation_id=p.organisation_id AND o.candidate_id=p.candidate_id WHERE t.organisation_id=p_verified_organisation_id AND o.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.technical_fact_observation_assertions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.technical_fact_observation_evidence t JOIN gov_repo.technical_fact_observations p ON p.organisation_id=t.organisation_id AND p.observation_id=t.observation_id JOIN gov_repo.discovery_candidates o ON o.organisation_id=p.organisation_id AND o.candidate_id=p.candidate_id WHERE t.organisation_id=p_verified_organisation_id AND o.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.technical_fact_observation_evidence WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.technical_fact_observations t JOIN gov_repo.discovery_candidates p ON p.organisation_id=t.organisation_id AND p.candidate_id=t.candidate_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.technical_fact_observations WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.technical_fact_proposals t JOIN gov_repo.discovery_candidates p ON p.organisation_id=t.organisation_id AND p.candidate_id=t.candidate_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.technical_fact_proposals WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.technical_field_decision_observations t JOIN gov_repo.technical_field_decisions p ON p.organisation_id=t.organisation_id AND p.decision_id=t.decision_id JOIN gov_repo.canonical_objects o ON o.organisation_id=p.organisation_id AND o.canonical_object_id=p.canonical_object_id WHERE t.organisation_id=p_verified_organisation_id AND o.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.technical_field_decision_observations WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.technical_field_decisions t JOIN gov_repo.canonical_objects p ON p.organisation_id=t.organisation_id AND p.canonical_object_id=t.canonical_object_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.technical_field_decisions WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.technical_field_policies t WHERE t.organisation_id=p_verified_organisation_id AND EXISTS(SELECT 1 FROM gov_repo.technical_field_decisions d JOIN gov_repo.canonical_objects o ON o.organisation_id=d.organisation_id AND o.canonical_object_id=d.canonical_object_id WHERE d.organisation_id=t.organisation_id AND d.policy_id=t.policy_id AND d.policy_version=t.version AND o.created_at<=p_recorded_cutoff) LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.technical_field_policies WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.technical_field_policy_heads t WHERE t.organisation_id=p_verified_organisation_id AND EXISTS(SELECT 1 FROM gov_repo.technical_field_decisions d JOIN gov_repo.canonical_objects o ON o.organisation_id=d.organisation_id AND o.canonical_object_id=d.canonical_object_id WHERE d.organisation_id=t.organisation_id AND d.policy_id=t.policy_id AND o.created_at<=p_recorded_cutoff) LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.technical_field_policy_heads WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  UNION ALL
- (SELECT 1 FROM gov_repo.technical_field_states t JOIN gov_repo.canonical_objects p ON p.organisation_id=t.organisation_id AND p.canonical_object_id=t.canonical_object_id WHERE t.organisation_id=p_verified_organisation_id AND p.created_at<=p_recorded_cutoff LIMIT v_capacity_budget+1)
+ (SELECT 1 FROM gov_repo.technical_field_states WHERE organisation_id=p_verified_organisation_id LIMIT v_capacity_budget+1)
  LIMIT v_capacity_budget+1
  ) capacity_source;
  IF v_source_units>v_capacity_budget THEN

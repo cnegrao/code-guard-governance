@@ -20,13 +20,14 @@ test('RM-0 PG17: demo differential, measured limits, opaque fast capacity and au
  const otherOrg=await c.newOrg(),otherActor=await c.mkUser(otherOrg,[c.memberRole]);
  const at=async()=>{await c.owner('select pg_sleep(0.12)');return c.owner(`select to_char((clock_timestamp()-interval '110 milliseconds') at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`);};
  const args=(time:string,override:Record<string,string>={})=>({...c.principal(ctx.member),p_effective_at:lit(time),p_recorded_cutoff:lit(time),p_page_size:'1000',p_acquisition_id:lit(randomUUID()),...override});
- const metric=async(time:string,org=ctx.org)=>Number(await c.owner(`select count(*) from (${capacityUnion.replaceAll('p_verified_organisation_id',lit(org)).replaceAll('p_recorded_cutoff',lit(time)+'::timestamptz')}) source_units`));
+ const metric=async(_time:string,org=ctx.org)=>Number(await c.owner(`select count(*) from (${capacityUnion.replaceAll('p_verified_organisation_id',lit(org))}) source_units`));
  const measure=async(reader:string,time:string,override:Record<string,string>={})=>JSON.parse(await raw.svc(`with started as materialized(select clock_timestamp() at),acquired as materialized(select gov_repo.${reader}(${named(args(time,override))}) wire,at from started),finished as materialized(select *,clock_timestamp() ended from acquired) select jsonb_build_object('wire',wire,'ms',extract(epoch from(ended-at))*1000) from finished;`));
  const capacity=(reader:string)=>({type:reader.includes('support')?'HUB_TENANT_SUPPORT_UNKNOWN_V1':reader.includes('fields')?'HUB_TENANT_FIELDS_UNKNOWN_V1':'HUB_TENANT_M16_UNKNOWN_V1',snapshot:{state:'UNKNOWN',reason_codes:['CAPACITY_UNVERIFIED']}});
  await t.test('exactly 16 demo objects: main/candidate byte differential; no catalog or ACL drift',async()=>{
   await seedAdmittedRm0Volume(raw,ctx.org,label,assignment.stateId,3);
   const time=await at();assert.equal(await c.owner(`select count(*) from gov_repo.canonical_objects where organisation_id='${ctx.org}'`),'16');
-  assert.equal(await metric('1970-01-01T00:00:00.000000Z'),0,'all branches filter the requested temporal resource scope');
+  const currentUnits=await metric(time);assert.ok(currentUnits>0);
+  assert.equal(await metric('2000-01-01T00:00:00.000000Z'),currentUnits,'capacity counts every organisation row independently of cutoff');
   for(const reader of rm0Readers){
    const value=JSON.parse(await c.svc(`select gov_repo.${reader}(${named(args(time))})`));
    assert.match(value.type,/_WIRE_V1$/);assert.equal((reader.includes('m16')?value.fields:value).complete,false);
@@ -52,9 +53,9 @@ test('RM-0 PG17: demo differential, measured limits, opaque fast capacity and au
   for(const size of [56,112,224]){
    await seedAdmittedRm0Volume(raw,ctx.org,label,assignment.stateId,size,previous+1);previous=size;
    const time=await at(),units=await metric(time);assert.ok(units>2647);
-   for(const reader of rm0Readers){
-    const v=await measure(reader,time);assert.deepEqual(v.wire,capacity(reader));
-    results.capacity.push({reader,keys:size,units,ms:v.ms});
+   for(const reader of rm0Readers)for(const cutoff of [time,'2000-01-01T00:00:00.000000Z']){
+    const v=await measure(reader,time,{p_recorded_cutoff:lit(cutoff)});assert.deepEqual(v.wire,capacity(reader));
+    results.capacity.push({reader,keys:size,units,cutoff,ms:v.ms});
    }
   }
   const time=await at();
@@ -79,6 +80,6 @@ test('RM-0 PG17: demo differential, measured limits, opaque fast capacity and au
    }
   }finally{await lock.run('rollback;');await lock.close();}
  });
- const out=new URL('../../../../.artifacts/agent/',import.meta.url);mkdirSync(out,{recursive:true});writeFileSync(new URL('rm0-functional-bounded-acceptance.json',out),JSON.stringify(results,null,2));
+ const out=new URL('../../../../.artifacts/agent/',import.meta.url);mkdirSync(out,{recursive:true});writeFileSync(new URL('rm0-b1-functional.json',out),JSON.stringify(results,null,2));
  t.diagnostic(JSON.stringify(results));
 });
