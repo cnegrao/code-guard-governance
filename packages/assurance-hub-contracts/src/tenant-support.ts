@@ -73,8 +73,11 @@ const wire = object({ type: literal('HUB_TENANT_SUPPORT_WIRE_V1'), proof: object
 const proofSchema = object({ organisation_id: text, acquisition_id: text, effective_at: timestamp, recorded_cutoff: timestamp,
   database_snapshot: text, resolver_version: literal('TA003_S3C_V2'), resolver_digest: digest, page_size: integer, membership_digest: digest, session_binding: digest,
   components: array(componentStatus,5) });
-const unknown = () => Object.freeze({ type: 'HUB_TENANT_SUPPORT_UNKNOWN_V1' as const,
-  snapshot: Object.freeze({ state: 'UNKNOWN' as const, reason_codes: Object.freeze(['SUPPORT_ACQUISITION_UNPROVEN']) }) });
+export const TENANT_SUPPORT_UNKNOWN_REASON_CODES = ['SUPPORT_ACQUISITION_UNPROVEN','CAPACITY_UNVERIFIED'] as const;
+const unknownWire = object({ type: literal('HUB_TENANT_SUPPORT_UNKNOWN_V1'),
+  snapshot: object({ state: literal('UNKNOWN'), reason_codes: array(enumeration(TENANT_SUPPORT_UNKNOWN_REASON_CODES),1) }) });
+const unknown = () => unknownWire({ type: 'HUB_TENANT_SUPPORT_UNKNOWN_V1',
+  snapshot: { state: 'UNKNOWN', reason_codes: ['SUPPORT_ACQUISITION_UNPROVEN'] } });
 const hash = (s: string) => createHash('sha256').update(s, 'utf8').digest('hex');
 const utc = (s: string) => { timestamp(s); requireContract(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}Z$/.test(s)); return s; };
 
@@ -100,6 +103,11 @@ export async function readTenantSupport(transport: TenantSupportTransport, princ
     });
     if (result.error) return unknown();
     if (result.data && typeof result.data === 'object' && 'type' in result.data && result.data.type === 'HUB_ACCESS_DENIED_V1') return validateHubAccessDenied(result.data);
+    if (result.data && typeof result.data === 'object' && 'type' in result.data && result.data.type === 'HUB_TENANT_SUPPORT_UNKNOWN_V1') {
+      const value = unknownWire(result.data);
+      requireContract(value.snapshot.reason_codes.length === 1);
+      return value;
+    }
     const value = wire(result.data);
     requireContract(hash(value.proof.payload) === value.proof.digest);
     const proof = proofSchema(JSON.parse(value.proof.payload));

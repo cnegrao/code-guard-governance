@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {rm0Differential} from '../helpers/ta003-rm0-differential';
 import { readTenantM16,TENANT_M16_RPC,type TenantM16Transport } from '../../../../packages/assurance-hub-contracts/src/tenant-m16';
 import { responsibilityKit } from '../helpers/m16-l14-responsibility-fixtures';
 import { readProjectionKit } from '../helpers/m16-l14-read-projection-fixtures';
@@ -19,7 +20,7 @@ const denied = { type: 'HUB_ACCESS_DENIED_V1', mode: 'TENANT_ASSURANCE', state: 
 const hash = (s: string) => createHash('sha256').update(s).digest('hex');
 
 test('TA-003-S3E PG17: atomic M16 Passport conflict policy and S3D cycle guards', { timeout: 1_200_000 }, async t => {
-  const c = await l14Cluster(m => t.diagnostic(m), { horizon: 'M17S7B' });
+  let c = await l14Cluster(m => t.diagnostic(m), { horizon: 'M17S7B' });
   t.after(() => c.stop());
   for (const f of readdirSync(dir).filter(n => /^\d{14}_.*\.sql$/.test(n)
     && n > '20261019130000_m17_s7b_passport_risk_overlay_v1.sql' && n < migration).sort()) await c.owner(readFileSync(join(dir,f),'utf8'));
@@ -40,6 +41,7 @@ test('TA-003-S3E PG17: atomic M16 Passport conflict policy and S3D cycle guards'
       assert.equal(await c.owner(`select provolatile from pg_proc where oid='${f.sig}'::regprocedure`),f.volatility);
     }
   });
+  c=await rm0Differential(c,migration);
   const principal = (a: Actor) => ({ organisationId:a.org,actorUserId:a.id,credentialEpoch:a.epoch,
     issuedAtSeconds:Math.floor(Date.now()/1000)-10,expiresAtSeconds:Math.floor(Date.now()/1000)+3600 });
   const at = async (): Promise<TenantInventoryRequest> => {

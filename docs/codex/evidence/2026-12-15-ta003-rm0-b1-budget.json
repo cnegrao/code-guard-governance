@@ -1,0 +1,1218 @@
+{
+  "status": "MEASURED",
+  "base": "50b0901ed4fb4341ff6212918f53ad6907a8945d",
+  "metric": "B1: all organisation source rows in 54 indexed base tables; no cutoff or parent joins",
+  "margin": 0.2,
+  "volumes": [
+    {
+      "size": 1,
+      "metric": 222,
+      "readings": [
+        {
+          "reader": "hub_read_tenant_support_v1",
+          "samples": [
+            {
+              "ms": 85.281,
+              "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+              "bytes": 187090,
+              "nodes": 162,
+              "metric": 222,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 1
+            },
+            {
+              "ms": 49.851,
+              "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+              "bytes": 187090,
+              "nodes": 162,
+              "metric": 222,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 1
+            },
+            {
+              "ms": 44.793,
+              "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+              "bytes": 187090,
+              "nodes": 162,
+              "metric": 222,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 1
+            }
+          ],
+          "median_ms": 49.851
+        },
+        {
+          "reader": "hub_read_tenant_fields_v1",
+          "samples": [
+            {
+              "ms": 95.521,
+              "type": "HUB_TENANT_FIELDS_WIRE_V1",
+              "bytes": 202702,
+              "nodes": 174,
+              "metric": 222,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 1
+            },
+            {
+              "ms": 68.847,
+              "type": "HUB_TENANT_FIELDS_WIRE_V1",
+              "bytes": 202702,
+              "nodes": 174,
+              "metric": 222,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 1
+            },
+            {
+              "ms": 63.335,
+              "type": "HUB_TENANT_FIELDS_WIRE_V1",
+              "bytes": 202702,
+              "nodes": 174,
+              "metric": 222,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 1
+            }
+          ],
+          "median_ms": 68.847
+        },
+        {
+          "reader": "hub_read_tenant_m16_v1",
+          "samples": [
+            {
+              "ms": 127.851,
+              "type": "HUB_TENANT_M16_WIRE_V1",
+              "bytes": 217410,
+              "nodes": 174,
+              "metric": 222,
+              "m16_rows": 6,
+              "read_counts": {
+                "R-M16-CONFLICT": 4,
+                "R-M16-PASSPORT": 2
+              },
+              "clone_objects": 1
+            },
+            {
+              "ms": 98.503,
+              "type": "HUB_TENANT_M16_WIRE_V1",
+              "bytes": 217410,
+              "nodes": 174,
+              "metric": 222,
+              "m16_rows": 6,
+              "read_counts": {
+                "R-M16-CONFLICT": 4,
+                "R-M16-PASSPORT": 2
+              },
+              "clone_objects": 1
+            },
+            {
+              "ms": 87.973,
+              "type": "HUB_TENANT_M16_WIRE_V1",
+              "bytes": 217410,
+              "nodes": 174,
+              "metric": 222,
+              "m16_rows": 6,
+              "read_counts": {
+                "R-M16-CONFLICT": 4,
+                "R-M16-PASSPORT": 2
+              },
+              "clone_objects": 1
+            }
+          ],
+          "median_ms": 98.503
+        }
+      ]
+    },
+    {
+      "size": 4,
+      "metric": 369,
+      "readings": [
+        {
+          "reader": "hub_read_tenant_support_v1",
+          "samples": [
+            {
+              "ms": 101.779,
+              "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+              "bytes": 286642,
+              "nodes": 249,
+              "metric": 369,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 4
+            },
+            {
+              "ms": 102.733,
+              "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+              "bytes": 286642,
+              "nodes": 249,
+              "metric": 369,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 4
+            },
+            {
+              "ms": 85.202,
+              "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+              "bytes": 286642,
+              "nodes": 249,
+              "metric": 369,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 4
+            }
+          ],
+          "median_ms": 101.779
+        },
+        {
+          "reader": "hub_read_tenant_fields_v1",
+          "samples": [
+            {
+              "ms": 138.308,
+              "type": "HUB_TENANT_FIELDS_WIRE_V1",
+              "bytes": 325462,
+              "nodes": 279,
+              "metric": 369,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 4
+            },
+            {
+              "ms": 97.712,
+              "type": "HUB_TENANT_FIELDS_WIRE_V1",
+              "bytes": 325462,
+              "nodes": 279,
+              "metric": 369,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 4
+            },
+            {
+              "ms": 91.554,
+              "type": "HUB_TENANT_FIELDS_WIRE_V1",
+              "bytes": 325462,
+              "nodes": 279,
+              "metric": 369,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 4
+            }
+          ],
+          "median_ms": 97.712
+        },
+        {
+          "reader": "hub_read_tenant_m16_v1",
+          "samples": [
+            {
+              "ms": 148.951,
+              "type": "HUB_TENANT_M16_WIRE_V1",
+              "bytes": 360798,
+              "nodes": 279,
+              "metric": 369,
+              "m16_rows": 15,
+              "read_counts": {
+                "R-M16-CONFLICT": 10,
+                "R-M16-PASSPORT": 5
+              },
+              "clone_objects": 4
+            },
+            {
+              "ms": 136.96,
+              "type": "HUB_TENANT_M16_WIRE_V1",
+              "bytes": 360798,
+              "nodes": 279,
+              "metric": 369,
+              "m16_rows": 15,
+              "read_counts": {
+                "R-M16-CONFLICT": 10,
+                "R-M16-PASSPORT": 5
+              },
+              "clone_objects": 4
+            },
+            {
+              "ms": 142.52,
+              "type": "HUB_TENANT_M16_WIRE_V1",
+              "bytes": 360798,
+              "nodes": 279,
+              "metric": 369,
+              "m16_rows": 15,
+              "read_counts": {
+                "R-M16-CONFLICT": 10,
+                "R-M16-PASSPORT": 5
+              },
+              "clone_objects": 4
+            }
+          ],
+          "median_ms": 142.52
+        }
+      ]
+    },
+    {
+      "size": 8,
+      "metric": 565,
+      "readings": [
+        {
+          "reader": "hub_read_tenant_support_v1",
+          "samples": [
+            {
+              "ms": 113.656,
+              "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+              "bytes": 419378,
+              "nodes": 365,
+              "metric": 565,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 8
+            },
+            {
+              "ms": 91.553,
+              "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+              "bytes": 419378,
+              "nodes": 365,
+              "metric": 565,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 8
+            },
+            {
+              "ms": 119.69,
+              "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+              "bytes": 419378,
+              "nodes": 365,
+              "metric": 565,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 8
+            }
+          ],
+          "median_ms": 113.656
+        },
+        {
+          "reader": "hub_read_tenant_fields_v1",
+          "samples": [
+            {
+              "ms": 200.539,
+              "type": "HUB_TENANT_FIELDS_WIRE_V1",
+              "bytes": 489142,
+              "nodes": 419,
+              "metric": 565,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 8
+            },
+            {
+              "ms": 118.952,
+              "type": "HUB_TENANT_FIELDS_WIRE_V1",
+              "bytes": 489142,
+              "nodes": 419,
+              "metric": 565,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 8
+            },
+            {
+              "ms": 108.052,
+              "type": "HUB_TENANT_FIELDS_WIRE_V1",
+              "bytes": 489142,
+              "nodes": 419,
+              "metric": 565,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 8
+            }
+          ],
+          "median_ms": 118.952
+        },
+        {
+          "reader": "hub_read_tenant_m16_v1",
+          "samples": [
+            {
+              "ms": 200.148,
+              "type": "HUB_TENANT_M16_WIRE_V1",
+              "bytes": 551982,
+              "nodes": 419,
+              "metric": 565,
+              "m16_rows": 27,
+              "read_counts": {
+                "R-M16-CONFLICT": 18,
+                "R-M16-PASSPORT": 9
+              },
+              "clone_objects": 8
+            },
+            {
+              "ms": 160.21,
+              "type": "HUB_TENANT_M16_WIRE_V1",
+              "bytes": 551982,
+              "nodes": 419,
+              "metric": 565,
+              "m16_rows": 27,
+              "read_counts": {
+                "R-M16-CONFLICT": 18,
+                "R-M16-PASSPORT": 9
+              },
+              "clone_objects": 8
+            },
+            {
+              "ms": 160.502,
+              "type": "HUB_TENANT_M16_WIRE_V1",
+              "bytes": 551982,
+              "nodes": 419,
+              "metric": 565,
+              "m16_rows": 27,
+              "read_counts": {
+                "R-M16-CONFLICT": 18,
+                "R-M16-PASSPORT": 9
+              },
+              "clone_objects": 8
+            }
+          ],
+          "median_ms": 160.502
+        }
+      ]
+    },
+    {
+      "size": 16,
+      "metric": 957,
+      "readings": [
+        {
+          "reader": "hub_read_tenant_support_v1",
+          "samples": [
+            {
+              "ms": 212.423,
+              "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+              "bytes": 686306,
+              "nodes": 597,
+              "metric": 957,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 16
+            },
+            {
+              "ms": 245.633,
+              "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+              "bytes": 686306,
+              "nodes": 597,
+              "metric": 957,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 16
+            },
+            {
+              "ms": 271.522,
+              "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+              "bytes": 686306,
+              "nodes": 597,
+              "metric": 957,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 16
+            }
+          ],
+          "median_ms": 245.633
+        },
+        {
+          "reader": "hub_read_tenant_fields_v1",
+          "samples": [
+            {
+              "ms": 325.618,
+              "type": "HUB_TENANT_FIELDS_WIRE_V1",
+              "bytes": 818322,
+              "nodes": 699,
+              "metric": 957,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 16
+            },
+            {
+              "ms": 268.184,
+              "type": "HUB_TENANT_FIELDS_WIRE_V1",
+              "bytes": 818322,
+              "nodes": 699,
+              "metric": 957,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 16
+            },
+            {
+              "ms": 278.974,
+              "type": "HUB_TENANT_FIELDS_WIRE_V1",
+              "bytes": 818322,
+              "nodes": 699,
+              "metric": 957,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 16
+            }
+          ],
+          "median_ms": 278.974
+        },
+        {
+          "reader": "hub_read_tenant_m16_v1",
+          "samples": [
+            {
+              "ms": 437.956,
+              "type": "HUB_TENANT_M16_WIRE_V1",
+              "bytes": 936226,
+              "nodes": 699,
+              "metric": 957,
+              "m16_rows": 51,
+              "read_counts": {
+                "R-M16-CONFLICT": 34,
+                "R-M16-PASSPORT": 17
+              },
+              "clone_objects": 16
+            },
+            {
+              "ms": 441.086,
+              "type": "HUB_TENANT_M16_WIRE_V1",
+              "bytes": 936226,
+              "nodes": 699,
+              "metric": 957,
+              "m16_rows": 51,
+              "read_counts": {
+                "R-M16-CONFLICT": 34,
+                "R-M16-PASSPORT": 17
+              },
+              "clone_objects": 16
+            },
+            {
+              "ms": 353.38,
+              "type": "HUB_TENANT_M16_WIRE_V1",
+              "bytes": 936226,
+              "nodes": 699,
+              "metric": 957,
+              "m16_rows": 51,
+              "read_counts": {
+                "R-M16-CONFLICT": 34,
+                "R-M16-PASSPORT": 17
+              },
+              "clone_objects": 16
+            }
+          ],
+          "median_ms": 437.956
+        }
+      ]
+    },
+    {
+      "size": 24,
+      "metric": 1349,
+      "readings": [
+        {
+          "reader": "hub_read_tenant_support_v1",
+          "samples": [
+            {
+              "ms": 428.286,
+              "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+              "bytes": 953442,
+              "nodes": 829,
+              "metric": 1349,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 24
+            },
+            {
+              "ms": 296.796,
+              "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+              "bytes": 953442,
+              "nodes": 829,
+              "metric": 1349,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 24
+            },
+            {
+              "ms": 452.304,
+              "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+              "bytes": 953442,
+              "nodes": 829,
+              "metric": 1349,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 24
+            }
+          ],
+          "median_ms": 428.286
+        },
+        {
+          "reader": "hub_read_tenant_fields_v1",
+          "samples": [
+            {
+              "ms": 513.663,
+              "type": "HUB_TENANT_FIELDS_WIRE_V1",
+              "bytes": 1147762,
+              "nodes": 979,
+              "metric": 1349,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 24
+            },
+            {
+              "ms": 536.003,
+              "type": "HUB_TENANT_FIELDS_WIRE_V1",
+              "bytes": 1147762,
+              "nodes": 979,
+              "metric": 1349,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 24
+            },
+            {
+              "ms": 453.996,
+              "type": "HUB_TENANT_FIELDS_WIRE_V1",
+              "bytes": 1147762,
+              "nodes": 979,
+              "metric": 1349,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 24
+            }
+          ],
+          "median_ms": 513.663
+        },
+        {
+          "reader": "hub_read_tenant_m16_v1",
+          "samples": [
+            {
+              "ms": 714.05,
+              "type": "HUB_TENANT_M16_WIRE_V1",
+              "bytes": 1320738,
+              "nodes": 979,
+              "metric": 1349,
+              "m16_rows": 75,
+              "read_counts": {
+                "R-M16-CONFLICT": 50,
+                "R-M16-PASSPORT": 25
+              },
+              "clone_objects": 24
+            },
+            {
+              "ms": 547.958,
+              "type": "HUB_TENANT_M16_WIRE_V1",
+              "bytes": 1320738,
+              "nodes": 979,
+              "metric": 1349,
+              "m16_rows": 75,
+              "read_counts": {
+                "R-M16-CONFLICT": 50,
+                "R-M16-PASSPORT": 25
+              },
+              "clone_objects": 24
+            },
+            {
+              "ms": 551.797,
+              "type": "HUB_TENANT_M16_WIRE_V1",
+              "bytes": 1320738,
+              "nodes": 979,
+              "metric": 1349,
+              "m16_rows": 75,
+              "read_counts": {
+                "R-M16-CONFLICT": 50,
+                "R-M16-PASSPORT": 25
+              },
+              "clone_objects": 24
+            }
+          ],
+          "median_ms": 551.797
+        }
+      ]
+    },
+    {
+      "size": 32,
+      "metric": 1741,
+      "readings": [
+        {
+          "reader": "hub_read_tenant_support_v1",
+          "samples": [
+            {
+              "ms": 598.959,
+              "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+              "bytes": 1220626,
+              "nodes": 1061,
+              "metric": 1741,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 32
+            },
+            {
+              "ms": 570.674,
+              "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+              "bytes": 1220626,
+              "nodes": 1061,
+              "metric": 1741,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 32
+            },
+            {
+              "ms": 613.378,
+              "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+              "bytes": 1220626,
+              "nodes": 1061,
+              "metric": 1741,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 32
+            }
+          ],
+          "median_ms": 598.959
+        },
+        {
+          "reader": "hub_read_tenant_fields_v1",
+          "samples": [
+            {
+              "ms": 796.934,
+              "type": "HUB_TENANT_FIELDS_WIRE_V1",
+              "bytes": 1477250,
+              "nodes": 1259,
+              "metric": 1741,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 32
+            },
+            {
+              "ms": 697.432,
+              "type": "HUB_TENANT_FIELDS_WIRE_V1",
+              "bytes": 1477250,
+              "nodes": 1259,
+              "metric": 1741,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 32
+            },
+            {
+              "ms": 777.93,
+              "type": "HUB_TENANT_FIELDS_WIRE_V1",
+              "bytes": 1477250,
+              "nodes": 1259,
+              "metric": 1741,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 32
+            }
+          ],
+          "median_ms": 777.93
+        },
+        {
+          "reader": "hub_read_tenant_m16_v1",
+          "samples": [
+            {
+              "ms": 1020.744,
+              "type": "HUB_TENANT_M16_WIRE_V1",
+              "bytes": 1705298,
+              "nodes": 1259,
+              "metric": 1741,
+              "m16_rows": 99,
+              "read_counts": {
+                "R-M16-CONFLICT": 66,
+                "R-M16-PASSPORT": 33
+              },
+              "clone_objects": 32
+            },
+            {
+              "ms": 918.449,
+              "type": "HUB_TENANT_M16_WIRE_V1",
+              "bytes": 1705298,
+              "nodes": 1259,
+              "metric": 1741,
+              "m16_rows": 99,
+              "read_counts": {
+                "R-M16-CONFLICT": 66,
+                "R-M16-PASSPORT": 33
+              },
+              "clone_objects": 32
+            },
+            {
+              "ms": 914.202,
+              "type": "HUB_TENANT_M16_WIRE_V1",
+              "bytes": 1705298,
+              "nodes": 1259,
+              "metric": 1741,
+              "m16_rows": 99,
+              "read_counts": {
+                "R-M16-CONFLICT": 66,
+                "R-M16-PASSPORT": 33
+              },
+              "clone_objects": 32
+            }
+          ],
+          "median_ms": 918.449
+        }
+      ]
+    },
+    {
+      "size": 48,
+      "metric": 2525,
+      "readings": [
+        {
+          "reader": "hub_read_tenant_support_v1",
+          "samples": [
+            {
+              "ms": 1009.599,
+              "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+              "bytes": 1754898,
+              "nodes": 1525,
+              "metric": 2525,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 48
+            },
+            {
+              "ms": 1098.943,
+              "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+              "bytes": 1754898,
+              "nodes": 1525,
+              "metric": 2525,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 48
+            },
+            {
+              "ms": 1219.065,
+              "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+              "bytes": 1754898,
+              "nodes": 1525,
+              "metric": 2525,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 48
+            }
+          ],
+          "median_ms": 1098.943
+        },
+        {
+          "reader": "hub_read_tenant_fields_v1",
+          "samples": [
+            {
+              "ms": 1538.016,
+              "type": "HUB_TENANT_FIELDS_WIRE_V1",
+              "bytes": 2136130,
+              "nodes": 1819,
+              "metric": 2525,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 48
+            },
+            {
+              "ms": 1548.968,
+              "type": "HUB_TENANT_FIELDS_WIRE_V1",
+              "bytes": 2136130,
+              "nodes": 1819,
+              "metric": 2525,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 48
+            },
+            {
+              "ms": 1667.197,
+              "type": "HUB_TENANT_FIELDS_WIRE_V1",
+              "bytes": 2136130,
+              "nodes": 1819,
+              "metric": 2525,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 48
+            }
+          ],
+          "median_ms": 1548.968
+        },
+        {
+          "reader": "hub_read_tenant_m16_v1",
+          "samples": [
+            {
+              "ms": 1652.177,
+              "type": "HUB_TENANT_M16_WIRE_V1",
+              "bytes": 2474322,
+              "nodes": 1819,
+              "metric": 2525,
+              "m16_rows": 147,
+              "read_counts": {
+                "R-M16-CONFLICT": 98,
+                "R-M16-PASSPORT": 49
+              },
+              "clone_objects": 48
+            },
+            {
+              "ms": 1459.777,
+              "type": "HUB_TENANT_M16_WIRE_V1",
+              "bytes": 2474322,
+              "nodes": 1819,
+              "metric": 2525,
+              "m16_rows": 147,
+              "read_counts": {
+                "R-M16-CONFLICT": 98,
+                "R-M16-PASSPORT": 49
+              },
+              "clone_objects": 48
+            },
+            {
+              "ms": 1641.685,
+              "type": "HUB_TENANT_M16_WIRE_V1",
+              "bytes": 2474322,
+              "nodes": 1819,
+              "metric": 2525,
+              "m16_rows": 147,
+              "read_counts": {
+                "R-M16-CONFLICT": 98,
+                "R-M16-PASSPORT": 49
+              },
+              "clone_objects": 48
+            }
+          ],
+          "median_ms": 1641.685
+        }
+      ]
+    },
+    {
+      "size": 64,
+      "metric": 3309,
+      "readings": [
+        {
+          "reader": "hub_read_tenant_support_v1",
+          "samples": [
+            {
+              "ms": 1845.707,
+              "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+              "bytes": 2289170,
+              "nodes": 1989,
+              "metric": 3309,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 64
+            },
+            {
+              "ms": 1932.353,
+              "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+              "bytes": 2289170,
+              "nodes": 1989,
+              "metric": 3309,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 64
+            },
+            {
+              "ms": 1692.017,
+              "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+              "bytes": 2289170,
+              "nodes": 1989,
+              "metric": 3309,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 64
+            }
+          ],
+          "median_ms": 1845.707
+        },
+        {
+          "reader": "hub_read_tenant_fields_v1",
+          "samples": [
+            {
+              "ms": 2648.898,
+              "type": "HUB_TENANT_FIELDS_WIRE_V1",
+              "bytes": 2795058,
+              "nodes": 2379,
+              "metric": 3309,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 64
+            },
+            {
+              "ms": 2142.001,
+              "type": "HUB_TENANT_FIELDS_WIRE_V1",
+              "bytes": 2795058,
+              "nodes": 2379,
+              "metric": 3309,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 64
+            },
+            {
+              "ms": 2199.295,
+              "type": "HUB_TENANT_FIELDS_WIRE_V1",
+              "bytes": 2795058,
+              "nodes": 2379,
+              "metric": 3309,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 64
+            }
+          ],
+          "median_ms": 2199.295
+        },
+        {
+          "reader": "hub_read_tenant_m16_v1",
+          "samples": [
+            {
+              "ms": 2674.331,
+              "type": "HUB_TENANT_M16_WIRE_V1",
+              "bytes": 3243394,
+              "nodes": 2379,
+              "metric": 3309,
+              "m16_rows": 195,
+              "read_counts": {
+                "R-M16-CONFLICT": 130,
+                "R-M16-PASSPORT": 65
+              },
+              "clone_objects": 64
+            },
+            {
+              "ms": 2603.578,
+              "type": "HUB_TENANT_M16_WIRE_V1",
+              "bytes": 3243394,
+              "nodes": 2379,
+              "metric": 3309,
+              "m16_rows": 195,
+              "read_counts": {
+                "R-M16-CONFLICT": 130,
+                "R-M16-PASSPORT": 65
+              },
+              "clone_objects": 64
+            },
+            {
+              "ms": 2272.071,
+              "type": "HUB_TENANT_M16_WIRE_V1",
+              "bytes": 3243394,
+              "nodes": 2379,
+              "metric": 3309,
+              "m16_rows": 195,
+              "read_counts": {
+                "R-M16-CONFLICT": 130,
+                "R-M16-PASSPORT": 65
+              },
+              "clone_objects": 64
+            }
+          ],
+          "median_ms": 2603.578
+        }
+      ]
+    },
+    {
+      "size": 96,
+      "metric": 4877,
+      "readings": [
+        {
+          "reader": "hub_read_tenant_support_v1",
+          "samples": [
+            {
+              "ms": 2521.334,
+              "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+              "bytes": 3357762,
+              "nodes": 2917,
+              "metric": 4877,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 96
+            },
+            {
+              "ms": 3168.709,
+              "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+              "bytes": 3357762,
+              "nodes": 2917,
+              "metric": 4877,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 96
+            },
+            {
+              "ms": 3181.939,
+              "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+              "bytes": 3357762,
+              "nodes": 2917,
+              "metric": 4877,
+              "m16_rows": 0,
+              "read_counts": null,
+              "clone_objects": 96
+            }
+          ],
+          "median_ms": 3168.709
+        }
+      ]
+    }
+  ],
+  "events": [
+    "Real PG17 server: PostgreSQL 17.11 on x86_64-windows, compiled by msvc-19.44.35228, 64-bit at 127.0.0.1:63702; owned disposable cluster verified",
+    "hub_read_tenant_support_v1 keys=1 source_units=222 sample=1/3",
+    "  85.281 ms, 162 nodes, 0 M16 rows",
+    "hub_read_tenant_support_v1 keys=1 source_units=222 sample=2/3",
+    "  49.851 ms, 162 nodes, 0 M16 rows",
+    "hub_read_tenant_support_v1 keys=1 source_units=222 sample=3/3",
+    "  44.793 ms, 162 nodes, 0 M16 rows",
+    "hub_read_tenant_fields_v1 keys=1 source_units=222 sample=1/3",
+    "  95.521 ms, 174 nodes, 0 M16 rows",
+    "hub_read_tenant_fields_v1 keys=1 source_units=222 sample=2/3",
+    "  68.847 ms, 174 nodes, 0 M16 rows",
+    "hub_read_tenant_fields_v1 keys=1 source_units=222 sample=3/3",
+    "  63.335 ms, 174 nodes, 0 M16 rows",
+    "hub_read_tenant_m16_v1 keys=1 source_units=222 sample=1/3",
+    "  127.851 ms, 174 nodes, 6 M16 rows",
+    "hub_read_tenant_m16_v1 keys=1 source_units=222 sample=2/3",
+    "  98.503 ms, 174 nodes, 6 M16 rows",
+    "hub_read_tenant_m16_v1 keys=1 source_units=222 sample=3/3",
+    "  87.973 ms, 174 nodes, 6 M16 rows",
+    "hub_read_tenant_support_v1 keys=4 source_units=369 sample=1/3",
+    "  101.779 ms, 249 nodes, 0 M16 rows",
+    "hub_read_tenant_support_v1 keys=4 source_units=369 sample=2/3",
+    "  102.733 ms, 249 nodes, 0 M16 rows",
+    "hub_read_tenant_support_v1 keys=4 source_units=369 sample=3/3",
+    "  85.202 ms, 249 nodes, 0 M16 rows",
+    "hub_read_tenant_fields_v1 keys=4 source_units=369 sample=1/3",
+    "  138.308 ms, 279 nodes, 0 M16 rows",
+    "hub_read_tenant_fields_v1 keys=4 source_units=369 sample=2/3",
+    "  97.712 ms, 279 nodes, 0 M16 rows",
+    "hub_read_tenant_fields_v1 keys=4 source_units=369 sample=3/3",
+    "  91.554 ms, 279 nodes, 0 M16 rows",
+    "hub_read_tenant_m16_v1 keys=4 source_units=369 sample=1/3",
+    "  148.951 ms, 279 nodes, 15 M16 rows",
+    "hub_read_tenant_m16_v1 keys=4 source_units=369 sample=2/3",
+    "  136.96 ms, 279 nodes, 15 M16 rows",
+    "hub_read_tenant_m16_v1 keys=4 source_units=369 sample=3/3",
+    "  142.52 ms, 279 nodes, 15 M16 rows",
+    "hub_read_tenant_support_v1 keys=8 source_units=565 sample=1/3",
+    "  113.656 ms, 365 nodes, 0 M16 rows",
+    "hub_read_tenant_support_v1 keys=8 source_units=565 sample=2/3",
+    "  91.553 ms, 365 nodes, 0 M16 rows",
+    "hub_read_tenant_support_v1 keys=8 source_units=565 sample=3/3",
+    "  119.69 ms, 365 nodes, 0 M16 rows",
+    "hub_read_tenant_fields_v1 keys=8 source_units=565 sample=1/3",
+    "  200.539 ms, 419 nodes, 0 M16 rows",
+    "hub_read_tenant_fields_v1 keys=8 source_units=565 sample=2/3",
+    "  118.952 ms, 419 nodes, 0 M16 rows",
+    "hub_read_tenant_fields_v1 keys=8 source_units=565 sample=3/3",
+    "  108.052 ms, 419 nodes, 0 M16 rows",
+    "hub_read_tenant_m16_v1 keys=8 source_units=565 sample=1/3",
+    "  200.148 ms, 419 nodes, 27 M16 rows",
+    "hub_read_tenant_m16_v1 keys=8 source_units=565 sample=2/3",
+    "  160.21 ms, 419 nodes, 27 M16 rows",
+    "hub_read_tenant_m16_v1 keys=8 source_units=565 sample=3/3",
+    "  160.502 ms, 419 nodes, 27 M16 rows",
+    "hub_read_tenant_support_v1 keys=16 source_units=957 sample=1/3",
+    "  212.423 ms, 597 nodes, 0 M16 rows",
+    "hub_read_tenant_support_v1 keys=16 source_units=957 sample=2/3",
+    "  245.633 ms, 597 nodes, 0 M16 rows",
+    "hub_read_tenant_support_v1 keys=16 source_units=957 sample=3/3",
+    "  271.522 ms, 597 nodes, 0 M16 rows",
+    "hub_read_tenant_fields_v1 keys=16 source_units=957 sample=1/3",
+    "  325.618 ms, 699 nodes, 0 M16 rows",
+    "hub_read_tenant_fields_v1 keys=16 source_units=957 sample=2/3",
+    "  268.184 ms, 699 nodes, 0 M16 rows",
+    "hub_read_tenant_fields_v1 keys=16 source_units=957 sample=3/3",
+    "  278.974 ms, 699 nodes, 0 M16 rows",
+    "hub_read_tenant_m16_v1 keys=16 source_units=957 sample=1/3",
+    "  437.956 ms, 699 nodes, 51 M16 rows",
+    "hub_read_tenant_m16_v1 keys=16 source_units=957 sample=2/3",
+    "  441.086 ms, 699 nodes, 51 M16 rows",
+    "hub_read_tenant_m16_v1 keys=16 source_units=957 sample=3/3",
+    "  353.38 ms, 699 nodes, 51 M16 rows",
+    "hub_read_tenant_support_v1 keys=24 source_units=1349 sample=1/3",
+    "  428.286 ms, 829 nodes, 0 M16 rows",
+    "hub_read_tenant_support_v1 keys=24 source_units=1349 sample=2/3",
+    "  296.796 ms, 829 nodes, 0 M16 rows",
+    "hub_read_tenant_support_v1 keys=24 source_units=1349 sample=3/3",
+    "  452.304 ms, 829 nodes, 0 M16 rows",
+    "hub_read_tenant_fields_v1 keys=24 source_units=1349 sample=1/3",
+    "  513.663 ms, 979 nodes, 0 M16 rows",
+    "hub_read_tenant_fields_v1 keys=24 source_units=1349 sample=2/3",
+    "  536.003 ms, 979 nodes, 0 M16 rows",
+    "hub_read_tenant_fields_v1 keys=24 source_units=1349 sample=3/3",
+    "  453.996 ms, 979 nodes, 0 M16 rows",
+    "hub_read_tenant_m16_v1 keys=24 source_units=1349 sample=1/3",
+    "  714.05 ms, 979 nodes, 75 M16 rows",
+    "hub_read_tenant_m16_v1 keys=24 source_units=1349 sample=2/3",
+    "  547.958 ms, 979 nodes, 75 M16 rows",
+    "hub_read_tenant_m16_v1 keys=24 source_units=1349 sample=3/3",
+    "  551.797 ms, 979 nodes, 75 M16 rows",
+    "hub_read_tenant_support_v1 keys=32 source_units=1741 sample=1/3",
+    "  598.959 ms, 1061 nodes, 0 M16 rows",
+    "hub_read_tenant_support_v1 keys=32 source_units=1741 sample=2/3",
+    "  570.674 ms, 1061 nodes, 0 M16 rows",
+    "hub_read_tenant_support_v1 keys=32 source_units=1741 sample=3/3",
+    "  613.378 ms, 1061 nodes, 0 M16 rows",
+    "hub_read_tenant_fields_v1 keys=32 source_units=1741 sample=1/3",
+    "  796.934 ms, 1259 nodes, 0 M16 rows",
+    "hub_read_tenant_fields_v1 keys=32 source_units=1741 sample=2/3",
+    "  697.432 ms, 1259 nodes, 0 M16 rows",
+    "hub_read_tenant_fields_v1 keys=32 source_units=1741 sample=3/3",
+    "  777.93 ms, 1259 nodes, 0 M16 rows",
+    "hub_read_tenant_m16_v1 keys=32 source_units=1741 sample=1/3",
+    "  1020.744 ms, 1259 nodes, 99 M16 rows",
+    "hub_read_tenant_m16_v1 keys=32 source_units=1741 sample=2/3",
+    "  918.449 ms, 1259 nodes, 99 M16 rows",
+    "hub_read_tenant_m16_v1 keys=32 source_units=1741 sample=3/3",
+    "  914.202 ms, 1259 nodes, 99 M16 rows",
+    "hub_read_tenant_support_v1 keys=48 source_units=2525 sample=1/3",
+    "  1009.599 ms, 1525 nodes, 0 M16 rows",
+    "hub_read_tenant_support_v1 keys=48 source_units=2525 sample=2/3",
+    "  1098.943 ms, 1525 nodes, 0 M16 rows",
+    "hub_read_tenant_support_v1 keys=48 source_units=2525 sample=3/3",
+    "  1219.065 ms, 1525 nodes, 0 M16 rows",
+    "hub_read_tenant_fields_v1 keys=48 source_units=2525 sample=1/3",
+    "  1538.016 ms, 1819 nodes, 0 M16 rows",
+    "hub_read_tenant_fields_v1 keys=48 source_units=2525 sample=2/3",
+    "  1548.968 ms, 1819 nodes, 0 M16 rows",
+    "hub_read_tenant_fields_v1 keys=48 source_units=2525 sample=3/3",
+    "  1667.197 ms, 1819 nodes, 0 M16 rows",
+    "hub_read_tenant_m16_v1 keys=48 source_units=2525 sample=1/3",
+    "  1652.177 ms, 1819 nodes, 147 M16 rows",
+    "hub_read_tenant_m16_v1 keys=48 source_units=2525 sample=2/3",
+    "  1459.777 ms, 1819 nodes, 147 M16 rows",
+    "hub_read_tenant_m16_v1 keys=48 source_units=2525 sample=3/3",
+    "  1641.685 ms, 1819 nodes, 147 M16 rows",
+    "hub_read_tenant_support_v1 keys=64 source_units=3309 sample=1/3",
+    "  1845.707 ms, 1989 nodes, 0 M16 rows",
+    "hub_read_tenant_support_v1 keys=64 source_units=3309 sample=2/3",
+    "  1932.353 ms, 1989 nodes, 0 M16 rows",
+    "hub_read_tenant_support_v1 keys=64 source_units=3309 sample=3/3",
+    "  1692.017 ms, 1989 nodes, 0 M16 rows",
+    "hub_read_tenant_fields_v1 keys=64 source_units=3309 sample=1/3",
+    "  2648.898 ms, 2379 nodes, 0 M16 rows",
+    "hub_read_tenant_fields_v1 keys=64 source_units=3309 sample=2/3",
+    "  2142.001 ms, 2379 nodes, 0 M16 rows",
+    "hub_read_tenant_fields_v1 keys=64 source_units=3309 sample=3/3",
+    "  2199.295 ms, 2379 nodes, 0 M16 rows",
+    "hub_read_tenant_m16_v1 keys=64 source_units=3309 sample=1/3",
+    "  2674.331 ms, 2379 nodes, 195 M16 rows",
+    "hub_read_tenant_m16_v1 keys=64 source_units=3309 sample=2/3",
+    "  2603.578 ms, 2379 nodes, 195 M16 rows",
+    "hub_read_tenant_m16_v1 keys=64 source_units=3309 sample=3/3",
+    "  2272.071 ms, 2379 nodes, 195 M16 rows",
+    "hub_read_tenant_support_v1 keys=96 source_units=4877 sample=1/3",
+    "  2521.334 ms, 2917 nodes, 0 M16 rows",
+    "hub_read_tenant_support_v1 keys=96 source_units=4877 sample=2/3",
+    "  3168.709 ms, 2917 nodes, 0 M16 rows",
+    "hub_read_tenant_support_v1 keys=96 source_units=4877 sample=3/3",
+    "  3181.939 ms, 2917 nodes, 0 M16 rows",
+    "[{\"reader\":\"hub_read_tenant_support_v1\",\"metric\":3309,\"size\":64,\"median_ms\":1845.707,\"budget\":2647},{\"reader\":\"hub_read_tenant_fields_v1\",\"metric\":2525,\"size\":48,\"median_ms\":1548.968,\"budget\":2020},{\"reader\":\"hub_read_tenant_m16_v1\",\"metric\":2525,\"size\":48,\"median_ms\":1641.685,\"budget\":2020}]",
+    "Disposable PostgreSQL stopped; temporary cluster removed"
+  ],
+  "fixture_baseline_units": 173,
+  "fixture_units_per_clone": 49,
+  "budgets": [
+    {
+      "reader": "hub_read_tenant_support_v1",
+      "metric": 3309,
+      "size": 64,
+      "median_ms": 1845.707,
+      "budget": 2647
+    },
+    {
+      "reader": "hub_read_tenant_fields_v1",
+      "metric": 2525,
+      "size": 48,
+      "median_ms": 1548.968,
+      "budget": 2020
+    },
+    {
+      "reader": "hub_read_tenant_m16_v1",
+      "metric": 2525,
+      "size": 48,
+      "median_ms": 1641.685,
+      "budget": 2020
+    }
+  ],
+  "candidate_migration": {
+    "name": "20261215010000_ta003_rm0_tenant_capacity_guard_v1.sql",
+    "sha256_lf": "362413cb6a8168dd6112451b76f6fbb7ebeeab863e69c6ca118b7f4e50bd4bf3"
+  }
+}

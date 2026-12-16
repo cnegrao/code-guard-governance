@@ -1,0 +1,138 @@
+{
+  "capacity": [
+    {
+      "reader": "hub_read_tenant_support_v1",
+      "keys": 56,
+      "units": 2917,
+      "ms": 79.343
+    },
+    {
+      "reader": "hub_read_tenant_fields_v1",
+      "keys": 56,
+      "units": 2917,
+      "ms": 63.92
+    },
+    {
+      "reader": "hub_read_tenant_m16_v1",
+      "keys": 56,
+      "units": 2917,
+      "ms": 41.093
+    },
+    {
+      "reader": "hub_read_tenant_support_v1",
+      "keys": 112,
+      "units": 5661,
+      "ms": 77.717
+    },
+    {
+      "reader": "hub_read_tenant_fields_v1",
+      "keys": 112,
+      "units": 5661,
+      "ms": 57.76
+    }
+  ],
+  "admitted": [
+    {
+      "reader": "hub_read_tenant_fields_v1",
+      "units": 1986,
+      "samples": [
+        979.563,
+        1141.642,
+        912.678
+      ],
+      "median": 979.563
+    },
+    {
+      "reader": "hub_read_tenant_m16_v1",
+      "units": 1986,
+      "samples": [
+        1186.51,
+        1200.289,
+        1013.181
+      ],
+      "median": 1186.51
+    },
+    {
+      "reader": "hub_read_tenant_support_v1",
+      "units": 2623,
+      "samples": [
+        900.829,
+        782.152,
+        772.552
+      ],
+      "median": 782.152
+    }
+  ],
+  "denied": [
+    {
+      "reader": "hub_read_tenant_support_v1",
+      "ms": 6.265
+    },
+    {
+      "reader": "hub_read_tenant_support_v1",
+      "ms": 15.17
+    },
+    {
+      "reader": "hub_read_tenant_support_v1",
+      "ms": 7.963
+    },
+    {
+      "reader": "hub_read_tenant_support_v1",
+      "ms": 11.629
+    },
+    {
+      "reader": "hub_read_tenant_fields_v1",
+      "ms": 15.597
+    },
+    {
+      "reader": "hub_read_tenant_fields_v1",
+      "ms": 15.659
+    },
+    {
+      "reader": "hub_read_tenant_fields_v1",
+      "ms": 7.864
+    },
+    {
+      "reader": "hub_read_tenant_fields_v1",
+      "ms": 12.535
+    },
+    {
+      "reader": "hub_read_tenant_m16_v1",
+      "ms": 12.107
+    },
+    {
+      "reader": "hub_read_tenant_m16_v1",
+      "ms": 17.442
+    },
+    {
+      "reader": "hub_read_tenant_m16_v1",
+      "ms": 6.628
+    },
+    {
+      "reader": "hub_read_tenant_m16_v1",
+      "ms": 8.133
+    }
+  ],
+  "resolver_digests": {
+    "before": {
+      "hub_read_tenant_m16_v1": "0f6d4b2babc811bcdf196967307a11deb14610927ff8b17160d8c7a005cd741f",
+      "hub_read_tenant_fields_v1": "8a22ecfb7bab0c395c7ff3b3d7517bdc344ee5ab277aecd4ffb5d8a3bb7f5b2b",
+      "hub_read_tenant_support_v1": "a4bb7b78c624c7cd617488c9cebd162c3c8b7def99191509cceab3c302b7c99d"
+    },
+    "after": {
+      "hub_read_tenant_m16_v1": "bacaa84972904bb3aae9dfc5e5ec6fc4e3ab2a5e73838253bf97cda3c243634f",
+      "hub_read_tenant_fields_v1": "8e988e78152c9d29cfc400e9929d85b4850caf85638ad584c321705b6622e582",
+      "hub_read_tenant_support_v1": "77173889b325467bc91a3baf645b621d7763837299caff1ff6560e456299da3f"
+    }
+  },
+  "status": "ACCEPTANCE_FAIL_STOP",
+  "failed_capacity": {
+    "reader": "hub_read_tenant_m16_v1",
+    "keys": 112,
+    "units": 5661,
+    "ms": 110.813,
+    "required_ms_lt": 100,
+    "wire_verified": "HUB_TENANT_M16_UNKNOWN_V1/CAPACITY_UNVERIFIED"
+  },
+  "log": "0023fcf8-adaa-41a5-ba8b-e14e67b1cecd-0.log"
+}

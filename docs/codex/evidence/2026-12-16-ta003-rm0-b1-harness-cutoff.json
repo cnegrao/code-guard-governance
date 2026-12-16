@@ -1,0 +1,1438 @@
+{
+  "status": "FAIL_STOP",
+  "criterion": "large individual source index access; guard median3<=250ms; full matrix median3<=250ms and T20/T1<=1.5",
+  "source_migration": {
+    "name": "20261215010000_ta003_rm0_tenant_capacity_guard_v1.sql",
+    "sha256_lf": "362413cb6a8168dd6112451b76f6fbb7ebeeab863e69c6ca118b7f4e50bd4bf3"
+  },
+  "budgets": {
+    "hub_read_tenant_support_v1": 2647,
+    "hub_read_tenant_fields_v1": 2020,
+    "hub_read_tenant_m16_v1": 2020
+  },
+  "resumed_from": {
+    "path": "2026-12-15-ta003-rm0-b1-bounded-matrix.json",
+    "sha256": "6a6b3d38941213eddd48afbc012e515be9e3487f0b5642fee495ad7e4613f6fc",
+    "reused_points": 14
+  },
+  "points": [
+    {
+      "reader": "hub_read_tenant_fields_v1",
+      "budget": 2020,
+      "factor": 1,
+      "size": 38,
+      "units": 2035,
+      "cutoff_label": "current",
+      "recorded_cutoff": "2026-12-15T17:47:13.326131Z",
+      "samples": [
+        {
+          "ms": 44.14,
+          "wire": {
+            "type": "HUB_TENANT_FIELDS_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 54.083,
+          "wire": {
+            "type": "HUB_TENANT_FIELDS_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 49.171,
+          "wire": {
+            "type": "HUB_TENANT_FIELDS_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        }
+      ],
+      "median_ms": 49.171,
+      "aggregate_plan": {
+        "limits": 55,
+        "rows": 2021,
+        "skipped": 9
+      }
+    },
+    {
+      "reader": "hub_read_tenant_fields_v1",
+      "budget": 2020,
+      "factor": 1,
+      "size": 38,
+      "units": 2035,
+      "cutoff_label": "historical",
+      "recorded_cutoff": "2000-01-01T00:00:00.000000Z",
+      "samples": [
+        {
+          "ms": 45.81,
+          "wire": {
+            "type": "HUB_TENANT_FIELDS_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 59.916,
+          "wire": {
+            "type": "HUB_TENANT_FIELDS_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 49.846,
+          "wire": {
+            "type": "HUB_TENANT_FIELDS_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        }
+      ],
+      "median_ms": 49.846,
+      "aggregate_plan": {
+        "limits": 55,
+        "rows": 2021,
+        "skipped": 9
+      }
+    },
+    {
+      "reader": "hub_read_tenant_m16_v1",
+      "budget": 2020,
+      "factor": 1,
+      "size": 38,
+      "units": 2035,
+      "cutoff_label": "current",
+      "recorded_cutoff": "2026-12-15T17:47:15.007322Z",
+      "samples": [
+        {
+          "ms": 71.751,
+          "wire": {
+            "type": "HUB_TENANT_M16_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 60.622,
+          "wire": {
+            "type": "HUB_TENANT_M16_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 51.407,
+          "wire": {
+            "type": "HUB_TENANT_M16_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        }
+      ],
+      "median_ms": 60.622,
+      "aggregate_plan": {
+        "limits": 55,
+        "rows": 2021,
+        "skipped": 9
+      }
+    },
+    {
+      "reader": "hub_read_tenant_m16_v1",
+      "budget": 2020,
+      "factor": 1,
+      "size": 38,
+      "units": 2035,
+      "cutoff_label": "historical",
+      "recorded_cutoff": "2000-01-01T00:00:00.000000Z",
+      "samples": [
+        {
+          "ms": 55.012,
+          "wire": {
+            "type": "HUB_TENANT_M16_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 52.915,
+          "wire": {
+            "type": "HUB_TENANT_M16_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 98.082,
+          "wire": {
+            "type": "HUB_TENANT_M16_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        }
+      ],
+      "median_ms": 55.012,
+      "aggregate_plan": {
+        "limits": 55,
+        "rows": 2021,
+        "skipped": 9
+      }
+    },
+    {
+      "reader": "hub_read_tenant_support_v1",
+      "budget": 2647,
+      "factor": 1,
+      "size": 51,
+      "units": 2672,
+      "cutoff_label": "current",
+      "recorded_cutoff": "2026-12-15T17:47:27.588657Z",
+      "samples": [
+        {
+          "ms": 67.472,
+          "wire": {
+            "type": "HUB_TENANT_SUPPORT_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 85.14,
+          "wire": {
+            "type": "HUB_TENANT_SUPPORT_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 56.663,
+          "wire": {
+            "type": "HUB_TENANT_SUPPORT_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        }
+      ],
+      "median_ms": 67.472,
+      "aggregate_plan": {
+        "limits": 55,
+        "rows": 2648,
+        "skipped": 9
+      }
+    },
+    {
+      "reader": "hub_read_tenant_support_v1",
+      "budget": 2647,
+      "factor": 1,
+      "size": 51,
+      "units": 2672,
+      "cutoff_label": "historical",
+      "recorded_cutoff": "2000-01-01T00:00:00.000000Z",
+      "samples": [
+        {
+          "ms": 98.141,
+          "wire": {
+            "type": "HUB_TENANT_SUPPORT_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 61.437,
+          "wire": {
+            "type": "HUB_TENANT_SUPPORT_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 69.731,
+          "wire": {
+            "type": "HUB_TENANT_SUPPORT_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        }
+      ],
+      "median_ms": 69.731,
+      "aggregate_plan": {
+        "limits": 55,
+        "rows": 2648,
+        "skipped": 9
+      }
+    },
+    {
+      "reader": "hub_read_tenant_fields_v1",
+      "budget": 2020,
+      "factor": 5,
+      "size": 203,
+      "units": 10120,
+      "cutoff_label": "current",
+      "recorded_cutoff": "2026-12-15T17:47:39.467826Z",
+      "samples": [
+        {
+          "ms": 60.2,
+          "wire": {
+            "type": "HUB_TENANT_FIELDS_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 57.571,
+          "wire": {
+            "type": "HUB_TENANT_FIELDS_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 73.066,
+          "wire": {
+            "type": "HUB_TENANT_FIELDS_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        }
+      ],
+      "median_ms": 60.2,
+      "aggregate_plan": {
+        "limits": 55,
+        "rows": 2021,
+        "skipped": 43
+      }
+    },
+    {
+      "reader": "hub_read_tenant_fields_v1",
+      "budget": 2020,
+      "factor": 5,
+      "size": 203,
+      "units": 10120,
+      "cutoff_label": "historical",
+      "recorded_cutoff": "2000-01-01T00:00:00.000000Z",
+      "samples": [
+        {
+          "ms": 43.677,
+          "wire": {
+            "type": "HUB_TENANT_FIELDS_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 72.016,
+          "wire": {
+            "type": "HUB_TENANT_FIELDS_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 51.009,
+          "wire": {
+            "type": "HUB_TENANT_FIELDS_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        }
+      ],
+      "median_ms": 51.009,
+      "aggregate_plan": {
+        "limits": 55,
+        "rows": 2021,
+        "skipped": 43
+      }
+    },
+    {
+      "reader": "hub_read_tenant_m16_v1",
+      "budget": 2020,
+      "factor": 5,
+      "size": 203,
+      "units": 10120,
+      "cutoff_label": "current",
+      "recorded_cutoff": "2026-12-15T17:47:41.120294Z",
+      "samples": [
+        {
+          "ms": 48.507,
+          "wire": {
+            "type": "HUB_TENANT_M16_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 43.077,
+          "wire": {
+            "type": "HUB_TENANT_M16_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 27.198,
+          "wire": {
+            "type": "HUB_TENANT_M16_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        }
+      ],
+      "median_ms": 43.077,
+      "aggregate_plan": {
+        "limits": 55,
+        "rows": 2021,
+        "skipped": 43
+      }
+    },
+    {
+      "reader": "hub_read_tenant_m16_v1",
+      "budget": 2020,
+      "factor": 5,
+      "size": 203,
+      "units": 10120,
+      "cutoff_label": "historical",
+      "recorded_cutoff": "2000-01-01T00:00:00.000000Z",
+      "samples": [
+        {
+          "ms": 38.296,
+          "wire": {
+            "type": "HUB_TENANT_M16_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 54.753,
+          "wire": {
+            "type": "HUB_TENANT_M16_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 52.608,
+          "wire": {
+            "type": "HUB_TENANT_M16_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        }
+      ],
+      "median_ms": 52.608,
+      "aggregate_plan": {
+        "limits": 55,
+        "rows": 2021,
+        "skipped": 43
+      }
+    },
+    {
+      "reader": "hub_read_tenant_support_v1",
+      "budget": 2647,
+      "factor": 5,
+      "size": 267,
+      "units": 13256,
+      "cutoff_label": "current",
+      "recorded_cutoff": "2026-12-15T17:47:51.526697Z",
+      "samples": [
+        {
+          "ms": 92.833,
+          "wire": {
+            "type": "HUB_TENANT_SUPPORT_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 43.787,
+          "wire": {
+            "type": "HUB_TENANT_SUPPORT_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 53.227,
+          "wire": {
+            "type": "HUB_TENANT_SUPPORT_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        }
+      ],
+      "median_ms": 53.227,
+      "aggregate_plan": {
+        "limits": 55,
+        "rows": 2648,
+        "skipped": 43
+      }
+    },
+    {
+      "reader": "hub_read_tenant_support_v1",
+      "budget": 2647,
+      "factor": 5,
+      "size": 267,
+      "units": 13256,
+      "cutoff_label": "historical",
+      "recorded_cutoff": "2000-01-01T00:00:00.000000Z",
+      "samples": [
+        {
+          "ms": 42.213,
+          "wire": {
+            "type": "HUB_TENANT_SUPPORT_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 54.527,
+          "wire": {
+            "type": "HUB_TENANT_SUPPORT_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 37.743,
+          "wire": {
+            "type": "HUB_TENANT_SUPPORT_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        }
+      ],
+      "median_ms": 42.213,
+      "aggregate_plan": {
+        "limits": 55,
+        "rows": 2648,
+        "skipped": 43
+      }
+    },
+    {
+      "reader": "hub_read_tenant_fields_v1",
+      "budget": 2020,
+      "factor": 20,
+      "size": 821,
+      "units": 40402,
+      "cutoff_label": "current",
+      "recorded_cutoff": "2026-12-15T17:48:04.131540Z",
+      "samples": [
+        {
+          "ms": 43.014,
+          "wire": {
+            "type": "HUB_TENANT_FIELDS_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 42.076,
+          "wire": {
+            "type": "HUB_TENANT_FIELDS_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 40.643,
+          "wire": {
+            "type": "HUB_TENANT_FIELDS_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        }
+      ],
+      "median_ms": 42.076,
+      "aggregate_plan": {
+        "limits": 55,
+        "rows": 2021,
+        "skipped": 50
+      }
+    },
+    {
+      "reader": "hub_read_tenant_fields_v1",
+      "budget": 2020,
+      "factor": 20,
+      "size": 821,
+      "units": 40402,
+      "cutoff_label": "historical",
+      "recorded_cutoff": "2000-01-01T00:00:00.000000Z",
+      "samples": [
+        {
+          "ms": 48.446,
+          "wire": {
+            "type": "HUB_TENANT_FIELDS_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 62.039,
+          "wire": {
+            "type": "HUB_TENANT_FIELDS_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 54.605,
+          "wire": {
+            "type": "HUB_TENANT_FIELDS_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        }
+      ],
+      "median_ms": 54.605,
+      "aggregate_plan": {
+        "limits": 55,
+        "rows": 2021,
+        "skipped": 50
+      }
+    },
+    {
+      "reader": "hub_read_tenant_m16_v1",
+      "budget": 2020,
+      "factor": 20,
+      "size": 821,
+      "units": 40402,
+      "cutoff_label": "current",
+      "recorded_cutoff": "2026-12-16T12:03:36.951130Z",
+      "samples": [
+        {
+          "ms": 44.555,
+          "wire": {
+            "type": "HUB_TENANT_M16_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 78.192,
+          "wire": {
+            "type": "HUB_TENANT_M16_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 106.417,
+          "wire": {
+            "type": "HUB_TENANT_M16_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        }
+      ],
+      "median_ms": 78.192,
+      "aggregate_plan": {
+        "limits": 55,
+        "rows": 2021,
+        "skipped": 50
+      }
+    },
+    {
+      "reader": "hub_read_tenant_m16_v1",
+      "budget": 2020,
+      "factor": 20,
+      "size": 821,
+      "units": 40402,
+      "cutoff_label": "historical",
+      "recorded_cutoff": "2000-01-01T00:00:00.000000Z",
+      "samples": [
+        {
+          "ms": 45.594,
+          "wire": {
+            "type": "HUB_TENANT_M16_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 41.359,
+          "wire": {
+            "type": "HUB_TENANT_M16_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        },
+        {
+          "ms": 70.943,
+          "wire": {
+            "type": "HUB_TENANT_M16_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "CAPACITY_UNVERIFIED"
+              ]
+            }
+          }
+        }
+      ],
+      "median_ms": 45.594,
+      "aggregate_plan": {
+        "limits": 55,
+        "rows": 2021,
+        "skipped": 50
+      }
+    },
+    {
+      "reader": "hub_read_tenant_support_v1",
+      "budget": 2647,
+      "factor": 20,
+      "size": 1077,
+      "units": 52946,
+      "cutoff_label": "current",
+      "recorded_cutoff": "2026-12-16T12:03:50.382260Z",
+      "samples": [
+        {
+          "ms": 7.506,
+          "wire": {
+            "type": "HUB_TENANT_SUPPORT_UNKNOWN_V1",
+            "snapshot": {
+              "state": "UNKNOWN",
+              "reason_codes": [
+                "SUPPORT_ACQUISITION_UNPROVEN"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "large_source": {
+    "table": "canonical_normalized_object_mappings",
+    "cases": [
+      {
+        "label": "few",
+        "other": 200001,
+        "total": 200011,
+        "target": 10,
+        "plans": [
+          {
+            "budget": 2020,
+            "query": "select 1 from gov_repo.canonical_normalized_object_mappings where organisation_id='c2d66cf1-542b-4ca5-995d-25b047f77509' limit 2021",
+            "explain": {
+              "Plan": {
+                "Node Type": "Limit",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 0.42,
+                "Total Cost": 6.19,
+                "Plan Rows": 1,
+                "Plan Width": 4,
+                "Actual Startup Time": 0.096,
+                "Actual Total Time": 0.1,
+                "Actual Rows": 10,
+                "Actual Loops": 1,
+                "Shared Hit Blocks": 4,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Index Only Scan",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Scan Direction": "Forward",
+                    "Index Name": "normalized_mapping_decision_idx",
+                    "Relation Name": "canonical_normalized_object_mappings",
+                    "Alias": "canonical_normalized_object_mappings",
+                    "Startup Cost": 0.42,
+                    "Total Cost": 6.19,
+                    "Plan Rows": 1,
+                    "Plan Width": 4,
+                    "Actual Startup Time": 0.094,
+                    "Actual Total Time": 0.097,
+                    "Actual Rows": 10,
+                    "Actual Loops": 1,
+                    "Index Cond": "(organisation_id = 'c2d66cf1-542b-4ca5-995d-25b047f77509'::uuid)",
+                    "Rows Removed by Index Recheck": 0,
+                    "Heap Fetches": 10,
+                    "Shared Hit Blocks": 4,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              },
+              "Planning": {
+                "Shared Hit Blocks": 130,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning Time": 0.932,
+              "Triggers": [],
+              "Execution Time": 0.193
+            }
+          },
+          {
+            "budget": 2647,
+            "query": "select 1 from gov_repo.canonical_normalized_object_mappings where organisation_id='c2d66cf1-542b-4ca5-995d-25b047f77509' limit 2648",
+            "explain": {
+              "Plan": {
+                "Node Type": "Limit",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 0.42,
+                "Total Cost": 6.19,
+                "Plan Rows": 1,
+                "Plan Width": 4,
+                "Actual Startup Time": 0.182,
+                "Actual Total Time": 0.19,
+                "Actual Rows": 10,
+                "Actual Loops": 1,
+                "Shared Hit Blocks": 4,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Index Only Scan",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Scan Direction": "Forward",
+                    "Index Name": "normalized_mapping_decision_idx",
+                    "Relation Name": "canonical_normalized_object_mappings",
+                    "Alias": "canonical_normalized_object_mappings",
+                    "Startup Cost": 0.42,
+                    "Total Cost": 6.19,
+                    "Plan Rows": 1,
+                    "Plan Width": 4,
+                    "Actual Startup Time": 0.178,
+                    "Actual Total Time": 0.183,
+                    "Actual Rows": 10,
+                    "Actual Loops": 1,
+                    "Index Cond": "(organisation_id = 'c2d66cf1-542b-4ca5-995d-25b047f77509'::uuid)",
+                    "Rows Removed by Index Recheck": 0,
+                    "Heap Fetches": 10,
+                    "Shared Hit Blocks": 4,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              },
+              "Planning": {
+                "Shared Hit Blocks": 130,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning Time": 1.967,
+              "Triggers": [],
+              "Execution Time": 0.365
+            }
+          }
+        ],
+        "guard": [
+          {
+            "budget": 2020,
+            "samples": [
+              {
+                "ms": 1.991,
+                "units": 173
+              },
+              {
+                "ms": 1.66,
+                "units": 173
+              },
+              {
+                "ms": 3.567,
+                "units": 173
+              }
+            ],
+            "median_ms": 1.991
+          },
+          {
+            "budget": 2647,
+            "samples": [
+              {
+                "ms": 3.899,
+                "units": 173
+              },
+              {
+                "ms": 2.963,
+                "units": 173
+              },
+              {
+                "ms": 3.454,
+                "units": 173
+              }
+            ],
+            "median_ms": 3.454
+          }
+        ],
+        "rpc": []
+      },
+      {
+        "label": "above_budget",
+        "other": 200001,
+        "total": 203011,
+        "target": 3010,
+        "plans": [
+          {
+            "budget": 2020,
+            "query": "select 1 from gov_repo.canonical_normalized_object_mappings where organisation_id='c2d66cf1-542b-4ca5-995d-25b047f77509' limit 2021",
+            "explain": {
+              "Plan": {
+                "Node Type": "Limit",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 0.42,
+                "Total Cost": 2969.1,
+                "Plan Rows": 2021,
+                "Plan Width": 4,
+                "Actual Startup Time": 0.098,
+                "Actual Total Time": 0.739,
+                "Actual Rows": 2021,
+                "Actual Loops": 1,
+                "Shared Hit Blocks": 71,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Index Only Scan",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Scan Direction": "Forward",
+                    "Index Name": "normalized_mapping_decision_idx",
+                    "Relation Name": "canonical_normalized_object_mappings",
+                    "Alias": "canonical_normalized_object_mappings",
+                    "Startup Cost": 0.42,
+                    "Total Cost": 4433.61,
+                    "Plan Rows": 3018,
+                    "Plan Width": 4,
+                    "Actual Startup Time": 0.096,
+                    "Actual Total Time": 0.618,
+                    "Actual Rows": 2021,
+                    "Actual Loops": 1,
+                    "Index Cond": "(organisation_id = 'c2d66cf1-542b-4ca5-995d-25b047f77509'::uuid)",
+                    "Rows Removed by Index Recheck": 0,
+                    "Heap Fetches": 2021,
+                    "Shared Hit Blocks": 71,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              },
+              "Planning": {
+                "Shared Hit Blocks": 130,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning Time": 0.892,
+              "Triggers": [],
+              "Execution Time": 0.89
+            }
+          },
+          {
+            "budget": 2647,
+            "query": "select 1 from gov_repo.canonical_normalized_object_mappings where organisation_id='c2d66cf1-542b-4ca5-995d-25b047f77509' limit 2648",
+            "explain": {
+              "Plan": {
+                "Node Type": "Limit",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Startup Cost": 0.42,
+                "Total Cost": 3890.11,
+                "Plan Rows": 2648,
+                "Plan Width": 4,
+                "Actual Startup Time": 0.171,
+                "Actual Total Time": 1.855,
+                "Actual Rows": 2648,
+                "Actual Loops": 1,
+                "Shared Hit Blocks": 92,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0,
+                "Plans": [
+                  {
+                    "Node Type": "Index Only Scan",
+                    "Parent Relationship": "Outer",
+                    "Parallel Aware": false,
+                    "Async Capable": false,
+                    "Scan Direction": "Forward",
+                    "Index Name": "normalized_mapping_decision_idx",
+                    "Relation Name": "canonical_normalized_object_mappings",
+                    "Alias": "canonical_normalized_object_mappings",
+                    "Startup Cost": 0.42,
+                    "Total Cost": 4433.61,
+                    "Plan Rows": 3018,
+                    "Plan Width": 4,
+                    "Actual Startup Time": 0.167,
+                    "Actual Total Time": 1.558,
+                    "Actual Rows": 2648,
+                    "Actual Loops": 1,
+                    "Index Cond": "(organisation_id = 'c2d66cf1-542b-4ca5-995d-25b047f77509'::uuid)",
+                    "Rows Removed by Index Recheck": 0,
+                    "Heap Fetches": 2648,
+                    "Shared Hit Blocks": 92,
+                    "Shared Read Blocks": 0,
+                    "Shared Dirtied Blocks": 0,
+                    "Shared Written Blocks": 0,
+                    "Local Hit Blocks": 0,
+                    "Local Read Blocks": 0,
+                    "Local Dirtied Blocks": 0,
+                    "Local Written Blocks": 0,
+                    "Temp Read Blocks": 0,
+                    "Temp Written Blocks": 0
+                  }
+                ]
+              },
+              "Planning": {
+                "Shared Hit Blocks": 130,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              "Planning Time": 1.684,
+              "Triggers": [],
+              "Execution Time": 2.164
+            }
+          }
+        ],
+        "guard": [
+          {
+            "budget": 2020,
+            "samples": [
+              {
+                "ms": 0.969,
+                "units": 2021
+              },
+              {
+                "ms": 1.21,
+                "units": 2021
+              },
+              {
+                "ms": 0.916,
+                "units": 2021
+              }
+            ],
+            "median_ms": 0.969
+          },
+          {
+            "budget": 2647,
+            "samples": [
+              {
+                "ms": 3.033,
+                "units": 2648
+              },
+              {
+                "ms": 2.025,
+                "units": 2648
+              },
+              {
+                "ms": 2.6,
+                "units": 2648
+              }
+            ],
+            "median_ms": 2.6
+          }
+        ],
+        "rpc": [
+          {
+            "reader": "hub_read_tenant_support_v1",
+            "ms": 79.354,
+            "wire": {
+              "type": "HUB_TENANT_SUPPORT_UNKNOWN_V1",
+              "snapshot": {
+                "state": "UNKNOWN",
+                "reason_codes": [
+                  "CAPACITY_UNVERIFIED"
+                ]
+              }
+            }
+          },
+          {
+            "reader": "hub_read_tenant_support_v1",
+            "ms": 74.491,
+            "wire": {
+              "type": "HUB_TENANT_SUPPORT_UNKNOWN_V1",
+              "snapshot": {
+                "state": "UNKNOWN",
+                "reason_codes": [
+                  "CAPACITY_UNVERIFIED"
+                ]
+              }
+            }
+          },
+          {
+            "reader": "hub_read_tenant_support_v1",
+            "ms": 47.111,
+            "wire": {
+              "type": "HUB_TENANT_SUPPORT_UNKNOWN_V1",
+              "snapshot": {
+                "state": "UNKNOWN",
+                "reason_codes": [
+                  "CAPACITY_UNVERIFIED"
+                ]
+              }
+            }
+          },
+          {
+            "reader": "hub_read_tenant_fields_v1",
+            "ms": 45.015,
+            "wire": {
+              "type": "HUB_TENANT_FIELDS_UNKNOWN_V1",
+              "snapshot": {
+                "state": "UNKNOWN",
+                "reason_codes": [
+                  "CAPACITY_UNVERIFIED"
+                ]
+              }
+            }
+          },
+          {
+            "reader": "hub_read_tenant_fields_v1",
+            "ms": 76.087,
+            "wire": {
+              "type": "HUB_TENANT_FIELDS_UNKNOWN_V1",
+              "snapshot": {
+                "state": "UNKNOWN",
+                "reason_codes": [
+                  "CAPACITY_UNVERIFIED"
+                ]
+              }
+            }
+          },
+          {
+            "reader": "hub_read_tenant_fields_v1",
+            "ms": 84.132,
+            "wire": {
+              "type": "HUB_TENANT_FIELDS_UNKNOWN_V1",
+              "snapshot": {
+                "state": "UNKNOWN",
+                "reason_codes": [
+                  "CAPACITY_UNVERIFIED"
+                ]
+              }
+            }
+          },
+          {
+            "reader": "hub_read_tenant_m16_v1",
+            "ms": 58.292,
+            "wire": {
+              "type": "HUB_TENANT_M16_UNKNOWN_V1",
+              "snapshot": {
+                "state": "UNKNOWN",
+                "reason_codes": [
+                  "CAPACITY_UNVERIFIED"
+                ]
+              }
+            }
+          },
+          {
+            "reader": "hub_read_tenant_m16_v1",
+            "ms": 77.765,
+            "wire": {
+              "type": "HUB_TENANT_M16_UNKNOWN_V1",
+              "snapshot": {
+                "state": "UNKNOWN",
+                "reason_codes": [
+                  "CAPACITY_UNVERIFIED"
+                ]
+              }
+            }
+          },
+          {
+            "reader": "hub_read_tenant_m16_v1",
+            "ms": 88.218,
+            "wire": {
+              "type": "HUB_TENANT_M16_UNKNOWN_V1",
+              "snapshot": {
+                "state": "UNKNOWN",
+                "reason_codes": [
+                  "CAPACITY_UNVERIFIED"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "indexes": [
+      "normalized_mapping_identity_unique",
+      "normalized_mapping_object_idx",
+      "normalized_mapping_decision_idx"
+    ],
+    "planner_settings": {
+      "enable_bitmapscan": "on",
+      "enable_indexonlyscan": "on",
+      "enable_indexscan": "on",
+      "enable_seqscan": "on",
+      "random_page_cost": "4",
+      "seq_page_cost": "1"
+    },
+    "status": "PASS"
+  },
+  "events": [
+    "Real PG17 server: PostgreSQL 17.11 on x86_64-windows, compiled by msvc-19.44.35228, 64-bit at 127.0.0.1:58376; owned disposable cluster verified",
+    "Disposable PostgreSQL stopped; temporary cluster removed",
+    "Real PG17 server: PostgreSQL 17.11 on x86_64-windows, compiled by msvc-19.44.35228, 64-bit at 127.0.0.1:50119; owned disposable cluster verified",
+    "Disposable PostgreSQL stopped; temporary cluster removed"
+  ],
+  "setup_phase": "loading 3000 b1-target-more-",
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n    snapshot: {\n      reason_codes: [\n+       'SUPPORT_ACQUISITION_UNPROVEN'\n-       'CAPACITY_UNVERIFIED'\n      ],\n      state: 'UNKNOWN'\n    },\n    type: 'HUB_TENANT_SUPPORT_UNKNOWN_V1'\n  }\n"
+}
