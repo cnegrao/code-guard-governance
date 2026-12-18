@@ -11,6 +11,7 @@ import {
   REGISTERED_TA003_S3D_FIELDS, validateCanonicalChainWithTa003S3dSuccessor,
   REGISTERED_TA003_S3E_M16, validateCanonicalChainWithTa003S3eSuccessor,
   REGISTERED_TA003_RM0_CAPACITY, validateCanonicalChainWithTa003Rm0Successor,
+  REGISTERED_TA003_RM1A_GRAPH, validateCanonicalChainWithTa003Rm1aSuccessor,
   assertCanonicalMigrationSuffix, readApprovedMigrationBaseline,
   validateCanonicalChainWithE1Successors, validateCanonicalChainWithSec01Successor,
   validateCanonicalChainWithOperatorInvitation, validateCanonicalMigrationChain,
@@ -442,6 +443,24 @@ const checkS3e=(actual=m16Entries(),frozen=fixture())=>validateCanonicalChainWit
 const capacityEntry=():MigrationEntry=>({name:REGISTERED_TA003_RM0_CAPACITY.name,kind:'file',contents:readFileSync(new URL('../../../supabase/migrations/'+REGISTERED_TA003_RM0_CAPACITY.name,import.meta.url),'utf8')});
 const capacityEntries=()=>[...m16Entries(),capacityEntry()];
 const checkRm0=(actual=capacityEntries(),frozen=fixture())=>validateCanonicalChainWithTa003Rm0Successor(actual,frozen,approved,approved[0]!.name);
+
+const graphEntry=():MigrationEntry=>({name:REGISTERED_TA003_RM1A_GRAPH.name,kind:'file',contents:readFileSync(new URL('../../../supabase/migrations/'+REGISTERED_TA003_RM1A_GRAPH.name,import.meta.url),'utf8')});
+const graphEntries=()=>[...capacityEntries(),graphEntry()];
+const checkRm1a=(actual=graphEntries())=>validateCanonicalChainWithTa003Rm1aSuccessor(actual,fixture(),approved,approved[0]!.name);
+test('RM-1a exact successor preserves the full immutable prefix and rejects omission, mutation, reorder, unknown append and nonfiles',()=>{
+ checkRm1a();assert.equal(digest(graphEntry().contents!),REGISTERED_TA003_RM1A_GRAPH.sha256_lf);
+ checkRm1a(graphEntries().map(e=>({...e,contents:e.contents!.replace(/\r?\n/g,'\r\n')})));
+ validateCanonicalChainWithSec01Successor(graphEntries(),fixture(),approved,approved[0]!.name);
+ for(let i=0;i<graphEntries().length;i++){
+  const edited=graphEntries();edited[i]!.contents+='\nSELECT 1;';rejects(()=>checkRm1a(edited),/historical migration mutation|immutable receipt/);
+  const missing=graphEntries();missing.splice(i,1);rejects(()=>checkRm1a(missing),/inventory/);
+  const duplicate=graphEntries();duplicate.splice(i,0,duplicate[i]!);rejects(()=>checkRm1a(duplicate),/inventory/);
+  if(i<graphEntries().length-1){const swapped=graphEntries();[swapped[i],swapped[i+1]]=[swapped[i+1]!,swapped[i]!];rejects(()=>checkRm1a(swapped),/inventory/);}
+ }
+ for(const kind of ['directory','symlink','other'] as const)rejects(()=>checkRm1a([...capacityEntries(),{...graphEntry(),kind}]),/regular file/);
+ rejects(()=>checkRm1a([...graphEntries(),{...graphEntry(),name:'20990101000000_unapproved.sql'}]),/inventory/);
+ rejects(()=>checkRm1a([...capacityEntries(),{...graphEntry(),contents:undefined}]),/content required/);
+});
 test('RM-0 exact successor: full immutable prefix, name/hash, CRLF; no omission, append, reorder, mutation or nonfile',()=>{
  checkRm0();assert.equal(digest(capacityEntry().contents!),REGISTERED_TA003_RM0_CAPACITY.sha256_lf);
  checkRm0(capacityEntries().map(e=>({...e,contents:e.contents!.replace(/\r?\n/g,'\r\n')})));

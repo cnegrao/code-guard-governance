@@ -1,0 +1,101 @@
+{
+  "org": "0c901423-505b-4ef6-ae3a-9031243b3d01",
+  "recorded_cutoff": "2026-12-16 12:43:13.737996-03",
+  "effective_early": "2026-12-16 12:43:13.848025-03",
+  "effective_later": "2026-12-16 12:43:18.832105-03",
+  "version_effective": "2026-12-16 12:43:18.48052-03",
+  "early": {
+    "key": "EVIDENCE:evidence-rm1a-effective-parent",
+    "admitted_by": [
+      "JUNCTION:17:DECISION_EVIDENCE30:decision-rm1a-effective-parent0:30:evidence-rm1a-effective-parent",
+      "JUNCTION:18:ASSERTION_EVIDENCE31:assertion-rm1a-effective-parent0:30:evidence-rm1a-effective-parent"
+    ],
+    "state_digest": "a314ff463fe31ec3999a07b7c44fb57ec4b8a9c680b63f1b61810cc2f339a3a6",
+    "temporal_state": "PROVEN",
+    "admission_state": "PROVEN"
+  },
+  "later": {
+    "key": "EVIDENCE:evidence-rm1a-effective-parent",
+    "admitted_by": [
+      "JUNCTION:16:PROFILE_EVIDENCE39:canonical-object:rm1a-effective-version19:behaviorFingerprint30:evidence-rm1a-effective-parent",
+      "JUNCTION:17:DECISION_EVIDENCE30:decision-rm1a-effective-parent0:30:evidence-rm1a-effective-parent",
+      "JUNCTION:17:PROPOSAL_EVIDENCE23:rm1a-effective-proposal19:behaviorFingerprint30:evidence-rm1a-effective-parent",
+      "JUNCTION:18:ASSERTION_EVIDENCE31:assertion-rm1a-effective-parent0:30:evidence-rm1a-effective-parent"
+    ],
+    "state_digest": "a314ff463fe31ec3999a07b7c44fb57ec4b8a9c680b63f1b61810cc2f339a3a6",
+    "temporal_state": "PROVEN",
+    "admission_state": "UNKNOWN"
+  },
+  "wire_early": {
+    "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+    "member": {
+      "key": "EVIDENCE:evidence-rm1a-effective-parent",
+      "metadata": {
+        "handling": "HASH_ONLY",
+        "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "envelope_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "temporal": {
+        "state": "PROVEN",
+        "proof_basis": "IMMUTABLE_ROW_TIMES",
+        "reason_codes": []
+      },
+      "admission": {
+        "state": "PROVEN",
+        "reason_codes": []
+      },
+      "component": "EVIDENCE",
+      "record_id": "evidence-rm1a-effective-parent",
+      "admitted_by": [
+        "JUNCTION:17:DECISION_EVIDENCE30:decision-rm1a-effective-parent0:30:evidence-rm1a-effective-parent",
+        "JUNCTION:18:ASSERTION_EVIDENCE31:assertion-rm1a-effective-parent0:30:evidence-rm1a-effective-parent"
+      ],
+      "record_type": "EVIDENCE",
+      "recorded_at": "2026-12-16T15:43:13.303190Z",
+      "dependencies": [],
+      "state_digest": "27e7c59b21bb543e5c105a4d199322018e9ccd29903622d3b55df4f1e9a8dcde",
+      "effective_from": "2026-12-16T15:43:13.303190Z",
+      "record_version": "1.0",
+      "organisation_id": "0c901423-505b-4ef6-ae3a-9031243b3d01"
+    }
+  },
+  "wire_later": {
+    "type": "HUB_TENANT_SUPPORT_WIRE_V1",
+    "member": {
+      "key": "EVIDENCE:evidence-rm1a-effective-parent",
+      "metadata": {
+        "handling": "HASH_ONLY",
+        "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "envelope_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "temporal": {
+        "state": "PROVEN",
+        "proof_basis": "IMMUTABLE_ROW_TIMES",
+        "reason_codes": []
+      },
+      "admission": {
+        "state": "UNKNOWN",
+        "reason_codes": [
+          "TEMPORAL_PROOF_UNAVAILABLE"
+        ]
+      },
+      "component": "EVIDENCE",
+      "record_id": "evidence-rm1a-effective-parent",
+      "admitted_by": [
+        "JUNCTION:16:PROFILE_EVIDENCE39:canonical-object:rm1a-effective-version19:behaviorFingerprint30:evidence-rm1a-effective-parent",
+        "JUNCTION:17:DECISION_EVIDENCE30:decision-rm1a-effective-parent0:30:evidence-rm1a-effective-parent",
+        "JUNCTION:17:PROPOSAL_EVIDENCE23:rm1a-effective-proposal19:behaviorFingerprint30:evidence-rm1a-effective-parent",
+        "JUNCTION:18:ASSERTION_EVIDENCE31:assertion-rm1a-effective-parent0:30:evidence-rm1a-effective-parent"
+      ],
+      "record_type": "EVIDENCE",
+      "recorded_at": "2026-12-16T15:43:13.303190Z",
+      "dependencies": [],
+      "state_digest": "27e7c59b21bb543e5c105a4d199322018e9ccd29903622d3b55df4f1e9a8dcde",
+      "effective_from": "2026-12-16T15:43:13.303190Z",
+      "record_version": "1.0",
+      "organisation_id": "0c901423-505b-4ef6-ae3a-9031243b3d01"
+    }
+  },
+  "source_state_before": "c30594d20794b9354b4f0b7253efb6e8778e9d88608b409f5fb72a8ba8f44a77",
+  "source_state_after": "c30594d20794b9354b4f0b7253efb6e8778e9d88608b409f5fb72a8ba8f44a77"
+}

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {rm0Differential} from '../helpers/ta003-rm0-differential';
+import {rm1aDifferential} from '../helpers/ta003-rm1a-differential';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -35,6 +36,8 @@ test('TA-003-S3C PG17: exact evidence/run/profile/reconciliation closure and S3B
   await c.owner(readFileSync(join(dir,'20261207190000_ta003_s3c_admission_paths_v2.sql'),'utf8'));
   assert.equal(await privs(),priorPrivileges);assert.equal(await old(),priorRoutines);
   c=await rm0Differential(c,'20261207190000_ta003_s3c_admission_paths_v2.sql');
+  const rm1aActive=process.env.TA003_RM1A_PROJECTION==='1';
+  if(rm1aActive)c=(await rm1aDifferential(c)).wrapped;
   const principal = (a: Actor) => ({ organisationId:a.org,actorUserId:a.id,credentialEpoch:a.epoch,
     issuedAtSeconds:Math.floor(Date.now()/1000)-10,expiresAtSeconds:Math.floor(Date.now()/1000)+3600 });
   const at = async (): Promise<TenantInventoryRequest> => {
@@ -163,9 +166,17 @@ test('TA-003-S3C PG17: exact evidence/run/profile/reconciliation closure and S3B
       const table=/^(?:insert into|update) gov_repo\.(\w+)/.exec(attackSql)![1];
       const rules=await c.owner(`select coalesce(string_agg(format('alter table gov_repo.%I disable rule %I;',c.relname,r.rulename),' '),'') from pg_rewrite r join pg_class c on c.oid=r.ev_class where c.oid='gov_repo.${table}'::regclass and r.rulename<>'_RETURN'`);
       const enable=rules.replaceAll('disable rule','enable rule');
-      const result=await c.sql(`begin; set local session_replication_role=replica; ${rules} ${attackSql.replace(/;$/,' returning 1;')} ${enable} commit;`,'m16_bootstrap');
-      assert.match(result,/\b1\b/,`attack ${i} must actually change a row`);
-      assert.match((await raw(y.actor,await at())).type,/UNKNOWN/,`attack ${i}`);
+      if(rm1aActive){
+        // The projection rejects the foreign reference even with native FKs bypassed.
+        // Flush its deferred event before fixture-only rule restoration (55006).
+        await assert.rejects(c.sql(`begin; set local session_replication_role=replica; ${rules} ${attackSql.replace(/;$/,' returning 1;')}
+          set constraints gov_repo.hub_rm_project immediate; ${enable} commit;`,'m16_bootstrap'),/HUB_RM_SOURCE_REFERENCE_BINDING/,`attack ${i}`);
+        assert.equal((await raw(y.actor,await at())).type,'HUB_TENANT_SUPPORT_WIRE_V1','rejected source mutation leaves the original fixture intact');
+      }else{
+        const result=await c.sql(`begin; set local session_replication_role=replica; ${rules} ${attackSql.replace(/;$/,' returning 1;')} ${enable} commit;`,'m16_bootstrap');
+        assert.match(result,/\b1\b/,`attack ${i} must actually change a row`);
+        assert.match((await raw(y.actor,await at())).type,/UNKNOWN/,`attack ${i}`);
+      }
     }
   });
   const sessions:ReturnType<typeof c.session>[]=[];
@@ -288,10 +299,17 @@ test('TA-003-S3C PG17: exact evidence/run/profile/reconciliation closure and S3B
     const v=await readTenantSupport(transport(),principal(y.actor),await at());
     assert.ok(v.type==='HUB_TENANT_SUPPORT_V1'&&v.members.some(m=>m.record_type==='RELATIONSHIP'&&m.record_id==='state-'+id&&m.temporal.state==='PROVEN'));
     const rules=await c.owner(`select coalesce(string_agg(format('alter table gov_repo.canonical_relationships disable rule %I;',rulename),' '),'') from pg_rewrite where ev_class='gov_repo.canonical_relationships'::regclass and rulename<>'_RETURN'`);
+    if(rm1aActive){
+      await assert.rejects(c.sql(`begin; set local session_replication_role=replica; ${rules}
+        update gov_repo.canonical_relationships set created_by_decision_id='decision-${source.label}' where relationship_id='${id}' returning 1;
+        set constraints gov_repo.hub_rm_project immediate; ${rules.replaceAll('disable rule','enable rule')} commit;`,'m16_bootstrap'),/HUB_RM_SOURCE_TYPED_REFERENCE/);
+      assert.equal((await raw(y.actor,await at())).type,'HUB_TENANT_SUPPORT_WIRE_V1');
+    }else{
     const result=await c.sql(`begin; set local session_replication_role=replica; ${rules}
       update gov_repo.canonical_relationships set created_by_decision_id='decision-${source.label}' where relationship_id='${id}' returning 1;
       ${rules.replaceAll('disable rule','enable rule')} commit;`,'m16_bootstrap');
     assert.match(result,/\b1\b/);assert.match((await raw(y.actor,await at())).type,/UNKNOWN/);
+    }
   });
   await t.test('S3C release revalidation: principal expiring after initial authorization cannot release diagnostics',async()=>{
     const writer=session('postgres'),reader=session('service_role'),wp=await pid(writer),rp=await pid(reader),r=await at();

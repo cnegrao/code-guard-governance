@@ -1,0 +1,136 @@
+{
+  "status": "FOCUSED_PASS",
+  "migration": "20261216010000_ta003_rm1a_s3c_bitemporal_graph_v1.sql",
+  "sha256_lf": "df60fbeb0694729ae43ac8d2553940e7f03f412faea2a48981b7cf916b2ef9da",
+  "checks": [
+    "catalogue_comments_backfill",
+    "head_history_acl_guards",
+    "rollback",
+    "deferred_same_org_commit_order",
+    "update_append"
+  ],
+  "measurements": [
+    {
+      "phase": "baseline",
+      "keys": 4,
+      "repeat": 0,
+      "ms": 4556.766,
+      "organisation": "284cdb10-0661-4c0d-bc25-059d060680f5",
+      "login_role": "s3_070d4022d05f44f196072aec20136360",
+      "commands": 14
+    },
+    {
+      "phase": "baseline",
+      "keys": 4,
+      "repeat": 1,
+      "ms": 3340.024,
+      "organisation": "2298ca6a-a0a3-4eab-a764-0059a532c4c2",
+      "login_role": "s3_728353e9f5244fa285ecd91763755b2f",
+      "commands": 14
+    },
+    {
+      "phase": "baseline",
+      "keys": 4,
+      "repeat": 2,
+      "ms": 4828.645,
+      "organisation": "addc0b36-9ad7-409c-9c09-9c4756030ca2",
+      "login_role": "s3_7c41280ea8c0447c9f23123f12d3bd2a",
+      "commands": 14
+    },
+    {
+      "phase": "baseline",
+      "keys": 52,
+      "repeat": 0,
+      "ms": 52295.666,
+      "organisation": "dabf08b6-d546-4543-8434-89a9683ff611",
+      "login_role": "s3_f3c0017443884cd9bdd2869ed4f518d0",
+      "commands": 158
+    },
+    {
+      "phase": "baseline",
+      "keys": 52,
+      "repeat": 1,
+      "ms": 49451.22,
+      "organisation": "56a62a20-b934-4ac0-9332-dc2bb153f3d8",
+      "login_role": "s3_90e21754c63a4318bbd5401841b70538",
+      "commands": 158
+    },
+    {
+      "phase": "baseline",
+      "keys": 52,
+      "repeat": 2,
+      "ms": 49026.525,
+      "organisation": "30492c63-b007-4de1-921b-a775905b0583",
+      "login_role": "s3_afcf9085e42e49b5bf8214e03f56b7d6",
+      "commands": 158
+    },
+    {
+      "phase": "projection",
+      "keys": 4,
+      "repeat": 0,
+      "ms": 4668.07,
+      "organisation": "374ffdfc-7a68-4c51-8d10-aa22c76bbee3",
+      "login_role": "s3_b074c296b8fa45a5aa31fa14ea870d33",
+      "commands": 14
+    },
+    {
+      "phase": "projection",
+      "keys": 4,
+      "repeat": 1,
+      "ms": 4648.446,
+      "organisation": "be5bf302-96f1-4431-be3d-9e9a951cff96",
+      "login_role": "s3_f257e7d15b724d6a8fa33b3a246a9970",
+      "commands": 14
+    },
+    {
+      "phase": "projection",
+      "keys": 4,
+      "repeat": 2,
+      "ms": 5322.11,
+      "organisation": "49eaf92d-4bb1-4818-9517-298079395d11",
+      "login_role": "s3_34ed4b129c0b40e78f83671de0fe917e",
+      "commands": 14
+    },
+    {
+      "phase": "projection",
+      "keys": 52,
+      "repeat": 0,
+      "ms": 43332.883,
+      "organisation": "ac7f57ba-cd20-462a-8e14-9abcf4469758",
+      "login_role": "s3_63248eed0f5b4661a703797dd3e48fd1",
+      "commands": 158
+    },
+    {
+      "phase": "projection",
+      "keys": 52,
+      "repeat": 1,
+      "ms": 44682.182,
+      "organisation": "4d6e6fde-f95c-41cb-8627-9410b5121524",
+      "login_role": "s3_d3e99b326ec54aa3b78df9c71aefce04",
+      "commands": 158
+    },
+    {
+      "phase": "projection",
+      "keys": 52,
+      "repeat": 2,
+      "ms": 52042.019,
+      "organisation": "bbf2bb15-380c-4fd2-adef-5cf35835305b",
+      "login_role": "s3_4c957ff725bc475ca1f8d2880dc2194b",
+      "commands": 158
+    }
+  ],
+  "cost": [
+    {
+      "keys": 4,
+      "baseline_ms": 4556.766,
+      "projection_ms": 4668.07,
+      "increase_percent": 2.4426095173638585
+    },
+    {
+      "keys": 52,
+      "baseline_ms": 49451.22,
+      "projection_ms": 44682.182,
+      "increase_percent": -9.643923850614811
+    }
+  ]
+}
