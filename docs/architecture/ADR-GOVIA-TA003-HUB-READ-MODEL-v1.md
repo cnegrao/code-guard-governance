@@ -44,12 +44,12 @@ belongs to write time.
 
 ## Decision
 
-1. **Compute at write time, read precomputed.** Introduce an append-only, per-tenant
+1. **Project the bitemporal graph at write time.** Introduce an append-only, per-tenant
    **Hub read model** in `gov_repo`, maintained **in the same transaction** as each
    governed write that affects it, through **triggers on the source tables** so that no
    write path can skip it. Readers become indexed SELECTs filtered by tenant and
-   temporal coordinates; no recursive traversal and no integrity re-verification at
-   read time.
+   temporal coordinates. Admission is computed by sets over that already filtered
+   graph; integrity is not re-verified at read time.
 2. **Integrity is enforced on write.** Node/edge existence is guaranteed by real
    foreign keys inside the read model; coherence violations raise and abort the
    governed write (fail closed). Readers no longer contain dangling-reference checks.
@@ -57,8 +57,15 @@ belongs to write time.
    `ledger_seq` from a per-organisation ledger head under a row lock, so `ledger_seq`
    order equals commit order within a tenant. This closes the `recorded_at`-visibility
    gap (a row with an earlier `recorded_at` becoming visible after a later one).
-   Readers resolve the caller's `recorded_cutoff` to a ledger high-water mark and read
-   only `ledger_seq ≤ hwm`.
+   Under **DEC-TA-003-RM1A-POPULATION** (architect decision approved by Carlos,
+   2026-12-18; CONFLICT-TA003-RM1A-003 closed), **ledger_seq/hwm does not filter
+   population in RM-1**. Sources without their own immutable temporal basis enter
+   independently of ledger_seq, always UNKNOWN, exactly as the current reader.
+   Sources with their own temporal basis use their own time columns, exactly as
+   the current reader. The ledger retains commit order for the future temporal
+   receipts ADR. Excluding rows by ledger_seq would use a receipt as temporal
+   proof, which decision 4 postpones. INSERT population differences are forbidden;
+   historical differences under obligation (e) concern source UPDATE only.
 4. **Prospective temporal receipts only.** A projection row's own `recorded_at` +
    `ledger_seq` is an immutable recording receipt **for that row**. Rows created by the
    one-time backfill of pre-existing history carry `receipt_basis = 'BACKFILL'` and
@@ -68,14 +75,22 @@ belongs to write time.
    component (profile/technical/execution) is decided per component in a later ADR
    (temporal receipts backlog), not here. Until then, components keep their current
    UNKNOWN outcomes.
-5. **Admission is maintained incrementally.** Admission state per node is appended as
-   a new version whenever an edge insert changes it; propagation is bounded to the
-   affected descendants and is cycle-safe (visited set by key). The set-based recursive
-   computation from S3-PERF is used **once**, for the backfill and for the offline
-   verifier, never on the hot read path.
-6. **Old readers become the oracle.** The current S3C/S3D/S3E implementations are kept
-   (renamed, private, no grants) as the reference oracle for differential tests at
-   small N, then removed after TA-004 closes.
+5. **Admission is bitemporal and is not precomputed.** Under
+   DEC-TA-003-RM1A-BITEMPORAL (architect decision approved by Carlos, 2026-12-16),
+   admission depends on both recorded_cutoff (recording time) and effective_at
+   (validity time). There is no HUB_RM_NODE_ADMISSION table. At read time, use
+   WITH RECURSIVE over sets, equality joins only and no correlated subselects,
+   after indexed filtering of the projected graph by both times. Visited sets
+   terminate cycles; every UNKNOWN path participates even after a PROVEN path.
+   Real foreign keys enforce integrity at write time, without integrity checks
+   in the reader.
+6. **Old readers remain the bitemporal oracle.** The current S3C/S3D/S3E
+   implementations are preserved for differential verification of graph and
+   admission over pairs of temporal coordinates. RM-1a leaves the installed S3C
+   reader unchanged and compares only nodes/admission_edges; admission parity and
+   the new reader belong to RM-1b. RM-1b must prove the hypothesis that a complete
+   20,000-key read takes ≤2 s. If it does not fit, reevaluate option A (admission
+   intervals) using measurements, rather than claiming the hypothesis is proven.
 7. **Capacity guard (interim).** Until each reader is migrated, the current readers get
    a cheap indexed volume pre-check; above a measured node budget they return the
    existing UNKNOWN envelope with reason `CAPACITY_UNVERIFIED` in milliseconds instead
@@ -84,7 +99,7 @@ belongs to write time.
 ## Logical model (3NF)
 
 ```
-HUB_RM_LEDGER_HEAD
+HUB_RM_LEDGER_HEAD                           -- control table — monotonic counter, UPDATE of last_seq only by the projection function; never evidence
   organisation_id  PK, FK → organisations
   last_seq         bigint not null
 
@@ -101,11 +116,26 @@ HUB_RM_NODE                                  -- one row per projected source rec
   component        text not null            -- IDENTITY, EVIDENCE, RUNS, RECONCILIATION, PROFILE, …
   effective_from   timestamptz              -- copied only when the source owns it
   source_recorded_at timestamptz            -- copied only when the source owns it
+  valid_from       timestamptz              -- own validity start, NULL if absent
+  valid_to         timestamptz              -- own exclusive validity end, NULL if absent
+  decided_at       timestamptz              -- own decision time, NULL if absent
+  source_created_at timestamptz             -- own creation time, NULL if absent
+  source_updated_at timestamptz             -- own update time, NULL if absent
+  source_observed_at timestamptz            -- own observation time, NULL if absent
+  source_captured_at timestamptz            -- own capture time, NULL if absent
+  source_started_at timestamptz             -- own run start, NULL if absent
+  source_completed_at timestamptz           -- own run completion, NULL if absent
+  source_requested_at timestamptz           -- own invocation request, NULL if absent
+  source_evaluated_at timestamptz           -- own authorization evaluation, NULL if absent
+  source_applied_at timestamptz             -- own application time, NULL if absent
   state_digest     text not null
   ledger_seq       bigint not null
   recorded_at      timestamptz not null     -- projection receipt (own)
   receipt_basis    text not null check in ('LIVE','BACKFILL')
   UNIQUE (organisation_id, ledger_seq)
+  INDEX (organisation_id, source_table, source_pk, ledger_seq DESC)
+  INDEX (organisation_id, valid_from, valid_to)
+  INDEX (organisation_id, decided_at)
 
 HUB_RM_EDGE                                  -- admission membership (parent admits child)
   organisation_id  PK1
@@ -115,15 +145,13 @@ HUB_RM_EDGE                                  -- admission membership (parent adm
   ledger_seq       bigint not null
   recorded_at      timestamptz not null
   receipt_basis    text not null
+  valid_from, valid_to, decided_at           -- own coordinates of the source establishing the edge; NULL if absent
+  source_recorded_at, source_created_at, source_updated_at
+  source_observed_at, source_captured_at, source_started_at, source_completed_at
+  source_requested_at, source_evaluated_at, source_applied_at
   INDEX (organisation_id, child_key)
-
-HUB_RM_NODE_ADMISSION                        -- versioned admission state (append-only)
-  organisation_id  PK1
-  node_key         PK2, FK → HUB_RM_NODE
-  ledger_seq       PK3
-  admission_state  text not null check in ('PROVEN','UNKNOWN')
-  reason_code      text
-  INDEX (organisation_id, node_key, ledger_seq DESC)
+  INDEX (organisation_id, ledger_seq)
+  INDEX (organisation_id, valid_from, valid_to)
 
 HUB_RM_SUBJECT_MEMBER                        -- which nodes belong to which Hub subject
   organisation_id  PK1
@@ -133,19 +161,36 @@ HUB_RM_SUBJECT_MEMBER                        -- which nodes belong to which Hub 
   INDEX (organisation_id, node_key)
 ```
 
-Every table: append-only (UPDATE/DELETE revoked from every role and blocked by
-trigger), RLS enabled with no policies (reachable only through the SECURITY DEFINER
-readers and the projection functions), owner postgres, no grants to anon /
-authenticated / service_role.
+The three evidence tables (NODE, EDGE, SUBJECT_MEMBER) are strictly
+append-only: UPDATE/DELETE revoked from application roles and blocked by trigger.
+LEDGER_HEAD is a control table, never evidence. Under DEC-TA-003-RM1A-LEDGER-HEAD
+(architect decision approved by Carlos, 2026-12-16), only the private postgres-owned
+SECURITY DEFINER projection function may UPDATE its last_seq. Its guard rejects
+changes to any other column, non-increasing last_seq (the increment k must be at
+least one), and every DELETE. The projection function initializes each organisation
+with INSERT ... ON CONFLICT DO NOTHING before advancing the counter.
+Every table has RLS enabled with no policies, owner postgres and no grants to
+anon / authenticated / service_role; only private projection functions and the
+SECURITY DEFINER readers reach them. No application role has UPDATE on the head.
 
-Read path (per reader): resolve `hwm` from `recorded_cutoff` → select members of the
-requested subjects with `ledger_seq ≤ hwm` → latest admission per node with
-`ledger_seq ≤ hwm` (index-only) → assemble the unchanged payload and digests. Cost:
-O(rows returned · log N).
+Each projected time is copied only from the source establishing that node or edge;
+an absent source column stays NULL. In particular a junction does not acquire its
+owner's time. Related entities retain their own coordinates in their own nodes;
+equality joins along projected references apply the same visibility rules as the
+oracle. An edge's projection recorded_at remains a receipt, never a validity date.
+
+Read path (per reader): select source versions and graph population using the
+source-owned indexed coordinates for recorded_cutoff and effective_at, preserving
+the current UNKNOWN population without filtering by ledger_seq/hwm or promoting
+LIVE/BACKFILL receipts to proof → compute admission with set-based WITH RECURSIVE,
+equality joins only and no correlated subselects → assemble the unchanged payload
+and digests. No referential integrity re-verification is allowed in the read path.
+The 20,000-key ≤2 s target is a hypothesis to prove in RM-1b, not an established cost.
 
 ## Consequences
 
-- Read latency becomes proportional to the answer size, not to tenant size.
+- Read cost includes set-based admission over the bitemporally filtered graph;
+  RM-1b must measure the complete wrapper before accepting its latency hypothesis.
 - The affected source tables get projection triggers; each governed write does slightly
   more work, bounded by the descendants it affects. Write-path tests must cover
   rollback (projection rolls back with the source write) and measure write overhead.
@@ -167,13 +212,17 @@ O(rows returned · log N).
 ## Implementation slices (each its own PR, adversarial review on each)
 
 - **RM-0** Capacity guard on the merged S3C/S3D/S3E readers (decision 7).
-- **RM-1** Ledger head, NODE, EDGE, NODE_ADMISSION, SUBJECT_MEMBER; projection triggers
-  for the S3C sources; backfill; S3C reader on the read model; differential vs oracle;
-  volume acceptance.
+- **RM-1a** Control ledger head, NODE, EDGE, SUBJECT_MEMBER; S3C source projection
+  triggers and backfill; bitemporal graph differential, arrival-order invariance,
+  rollback, concurrency, historical UPDATE differences and write overhead (STOP
+  above +50%). Installed S3C reader remains unchanged.
+- **RM-1b** S3C reader on the bitemporal graph; read-time set-based admission parity
+  versus the oracle and the complete-read 20,000-key ≤2 s hypothesis.
 - **RM-2** S3D sources and reader. **RM-3** S3E sources and reader.
 - **S3F (redo)** M17 risk reader directly on the read model.
 
-Acceptance for RM-1..RM-3 (local PG17, admitted fixtures, median of 3, full wrapper):
+Read acceptance for RM-1b/RM-2/RM-3 (hypotheses until measured; local PG17,
+admitted fixtures, median of 3, full wrapper):
 20,000 keys ≤ 2 s; 4,000 keys ≤ 0.5 s; T(20k)/T(4k) ≤ 6; byte-identical payloads vs the
 oracle on all existing fixtures (except resolver-derived digests, listed explicitly);
 static guard forbidding correlated `EXISTS`/`ARRAY(SELECT …)` over CTEs in any reader.

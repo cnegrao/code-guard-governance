@@ -136,7 +136,7 @@ export const assertCanonicalMigrationSuffix = (anchor: string) => {
   }));
   actual.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
   const frozen = JSON.parse(readFileSync(new URL('../fixtures/sr2-dependency-manifest-v4.json', import.meta.url), 'utf8')) as FrozenDependencyManifest;
-  validateCanonicalChainWithTa003Rm0Successor(actual, frozen, readApprovedMigrationBaseline(), anchor);
+  validateCanonicalChainWithTa003Rm1aSuccessor(actual, frozen, readApprovedMigrationBaseline(), anchor);
 };
 
 export const validateCanonicalChainWithE1Successors = (
@@ -192,6 +192,10 @@ export const validateCanonicalChainWithSec01Successor = (
   actual: readonly MigrationEntry[], frozen: FrozenDependencyManifest,
   approved: readonly Migration[], anchor: string,
 ) => {
+  if (actual.some(entry => entry.name === REGISTERED_TA003_RM1A_GRAPH.name)) {
+    validateCanonicalChainWithTa003Rm1aSuccessor(actual, frozen, approved, anchor);
+    return;
+  }
   if (actual.some(entry => entry.name === REGISTERED_TA003_RM0_CAPACITY.name)) {
     validateCanonicalChainWithTa003Rm0Successor(actual, frozen, approved, anchor);
   } else if (actual.some(entry => entry.name === REGISTERED_TA003_S3E_M16.name)) {
@@ -288,4 +292,16 @@ export const validateCanonicalChainWithTa003Rm0Successor=(actual:readonly Migrat
  const entry=successors[0]!;assert.equal(entry.kind,'file','TA-003-RM-0 regular file required');
  assert.equal(typeof entry.contents,'string','TA-003-RM-0 content required');
  assert.equal(sha256Lf(entry.contents!),REGISTERED_TA003_RM0_CAPACITY.sha256_lf,'TA-003-RM-0 immutable receipt mismatch');
+};
+
+// Carlos-authorized option-B successor; exact local/CI receipt, no generic append or hosted authority.
+export const REGISTERED_TA003_RM1A_GRAPH={name:'20261216010000_ta003_rm1a_s3c_bitemporal_graph_v1.sql',sha256_lf:'47cb36eef219d6668dd332eb31dcd5ffc7aaf7881507270c325e3db4c8b0eb94'} as const;
+export const validateCanonicalChainWithTa003Rm1aSuccessor=(actual:readonly MigrationEntry[],frozen:FrozenDependencyManifest,approved:readonly Migration[],anchor:string)=>{
+ validateCanonicalChainWithTa003Rm0Successor(actual.slice(0,approved.length+10),frozen,approved,anchor);
+ const successors=actual.slice(approved.length+10);
+ assert.deepEqual(successors.map(e=>e.name),[REGISTERED_TA003_RM1A_GRAPH.name],'TA-003-RM-1a exact successor inventory/order');
+ const entry=successors[0]!;
+ assert.equal(entry.kind,'file','TA-003-RM-1a regular file required');
+ assert.equal(typeof entry.contents,'string','TA-003-RM-1a content required');
+ assert.equal(sha256Lf(entry.contents!),REGISTERED_TA003_RM1A_GRAPH.sha256_lf,'TA-003-RM-1a immutable receipt mismatch');
 };
