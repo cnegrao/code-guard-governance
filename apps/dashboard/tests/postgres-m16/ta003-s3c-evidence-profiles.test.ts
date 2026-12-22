@@ -37,7 +37,9 @@ test('TA-003-S3C PG17: exact evidence/run/profile/reconciliation closure and S3B
   assert.equal(await privs(),priorPrivileges);assert.equal(await old(),priorRoutines);
   c=await rm0Differential(c,'20261207190000_ta003_s3c_admission_paths_v2.sql');
   const rm1aActive=process.env.TA003_RM1A_PROJECTION==='1';
-  if(rm1aActive)c=(await rm1aDifferential(c)).wrapped;
+  const rm1a=rm1aActive?await rm1aDifferential(c):null;
+  if(rm1a)c=rm1a.wrapped;
+  const step=(name:string,body:()=>Promise<void>)=>{rm1a?.setFixture(name);return t.test(name,body);};
   const principal = (a: Actor) => ({ organisationId:a.org,actorUserId:a.id,credentialEpoch:a.epoch,
     issuedAtSeconds:Math.floor(Date.now()/1000)-10,expiresAtSeconds:Math.floor(Date.now()/1000)+3600 });
   const at = async (): Promise<TenantInventoryRequest> => {
@@ -98,7 +100,7 @@ test('TA-003-S3C PG17: exact evidence/run/profile/reconciliation closure and S3B
     return {org,actor,parent,version};
   }
   const x=await estate(true),foreign=await estate(true);
-  await t.test('exact ACLs, resolver versions, same snapshot complete pages and closed metadata without raw envelopes or scan counts',async()=>{
+  await step('exact ACLs, resolver versions, same snapshot complete pages and closed metadata without raw envelopes or scan counts',async()=>{
     for(const rpc of [TENANT_SUPPORT_RPC,TENANT_INVENTORY_RPC,TENANT_IDENTITY_RPC]) {
       const sig=`gov_repo.${rpc}(uuid,uuid,bigint,bigint,timestamptz,timestamptz,timestamptz,integer,uuid${rpc===TENANT_IDENTITY_RPC?',text,text':''})`;
       assert.equal(await c.owner(`select proacl::text from pg_proc where oid='${sig}'::regprocedure`),'{postgres=X/postgres,service_role=X/postgres}');
@@ -117,13 +119,13 @@ test('TA-003-S3C PG17: exact evidence/run/profile/reconciliation closure and S3B
       ? m.effective_from===null&&m.recorded_at===null : m.effective_from!==null&&m.recorded_at!==null&&m.effective_from<=r.effective_at&&m.recorded_at<=r.recorded_cutoff)));
     for(const [rpc,version]of [[TENANT_INVENTORY_RPC,'TA003_S3A_V2'],[TENANT_IDENTITY_RPC,'TA003_S3B_V2']])assert.equal(JSON.parse((await raw(x.actor,r,rpc)).proof.payload).resolver_version,version);
   });
-  await t.test('forged/revoked/expired principals: target-free denial before any support acquisition',async()=>{
+  await step('forged/revoked/expired principals: target-free denial before any support acquisition',async()=>{
     const r=await at(),revoked=await c.mkUser(x.org,[c.memberRole]);await c.owner(`update gov_repo.governance_users set status='suspended' where user_id='${revoked.id}'`);
     for(const overrides of [{p_verified_organisation_id:lit(foreign.org)},{p_verified_actor_user_id:lit(foreign.actor.id)},
       {p_verified_actor_user_id:lit(randomUUID())},{p_verified_session_iat:'1',p_verified_session_exp:'2'},{p_verified_credential_epoch:"'2000-01-01'"}] as Record<string,string>[])assert.deepEqual(await raw(x.actor,r,TENANT_SUPPORT_RPC,overrides),denied);
     assert.deepEqual(await raw(revoked,r),denied);
   });
-  await t.test('partial acquisition and unsupported temporal profile/run states discard the whole component',async()=>{
+  await step('partial acquisition and unsupported temporal profile/run states discard the whole component',async()=>{
     const r=await at();
     for(const mutate of [(v:any)=>{v.pages.pop();return v;},(v:any)=>{v.pages.reverse();return v;},(v:any)=>{v.complete=true;return v;},(v:any)=>{v.pages[1]=v.pages[0];return v;}]) {
       const v=await readTenantSupport(transport(mutate),principal(x.actor),r);assert.equal(v.type,'HUB_TENANT_SUPPORT_UNKNOWN_V1');assert.ok(!('members'in v));
@@ -138,7 +140,7 @@ test('TA-003-S3C PG17: exact evidence/run/profile/reconciliation closure and S3B
     const emptyOrg=await c.newOrg(),emptyActor=await c.mkUser(emptyOrg,[c.memberRole]),empty=await readTenantSupport(transport(),principal(emptyActor),await at());
     assert.ok(empty.type==='HUB_TENANT_SUPPORT_V1'&&empty.members.length===0&&empty.evaluation.state==='UNKNOWN');
   });
-  await t.test('every new junction rejects valid foreign evidence/assertion/run/profile/proposal/decision/review/authorization IDs',async()=>{
+  await step('every new junction rejects valid foreign evidence/assertion/run/profile/proposal/decision/review/authorization IDs',async()=>{
     const scenarios=[
       (y:Awaited<ReturnType<typeof estate>>)=>`insert into gov_repo.reconciliation_decision_evidence values('decision-${y.parent.label}','${y.org}',${lit(foreign.parent.evidence)});`,
       (y:Awaited<ReturnType<typeof estate>>)=>`insert into gov_repo.reconciliation_decision_assertions values('decision-${y.parent.label}','${y.org}',${lit(foreign.parent.assertion)});`,
@@ -189,13 +191,13 @@ test('TA-003-S3C PG17: exact evidence/run/profile/reconciliation closure and S3B
     assert.equal(probe.err,'');if(probe.out.trim()==='Lock:true')return;
     await new Promise(resolve=>setTimeout(resolve,10));
   }assert.fail('expected real lock wait');}
-  await t.test('minor 1: mapping uniqueness counts all origin rows BEFORE temporal filtering',async()=>{
+  await step('minor 1: mapping uniqueness counts all origin rows BEFORE temporal filtering',async()=>{
     const y=await estate(),r=await at();
     await c.owner(`insert into gov_repo.outbox_events(organisation_id,event_type,payload,payload_hash,occurred_at,created_at)
       select organisation_id,event_type,payload,payload_hash,occurred_at,clock_timestamp()+interval '1 day' from gov_repo.outbox_events where payload->>'mappingId'='mapping-${y.parent.label}'`);
     for(const rpc of [TENANT_IDENTITY_RPC,TENANT_SUPPORT_RPC])assert.match((await raw(y.actor,r,rpc)).type,/UNKNOWN/);
   });
-  await t.test('minor 2: 55P03 before initial authorization denies; after authorization UNKNOWN across all three RPCs',async()=>{
+  await step('minor 2: 55P03 before initial authorization denies; after authorization UNKNOWN across all three RPCs',async()=>{
     const writer=session('postgres'),reader=session('service_role'),wp=await pid(writer),rp=await pid(reader),r=await at();
     try{
       for(const rpc of [TENANT_INVENTORY_RPC,TENANT_IDENTITY_RPC,TENANT_SUPPORT_RPC]){
@@ -207,7 +209,7 @@ test('TA-003-S3C PG17: exact evidence/run/profile/reconciliation closure and S3B
       }
     }finally{await writer.run('rollback;');}
   });
-  await t.test('single statement cutoff race: writer commit never tears canonical/decision/evidence/run membership across internal pages',async()=>{
+  await step('single statement cutoff race: writer commit never tears canonical/decision/evidence/run membership across internal pages',async()=>{
     const y=await estate(),writer=session('postgres'),reader=session('service_role'),wp=await pid(writer),rp=await pid(reader),pending=kit(y.org),r=await at();
     try{
       assert.equal((await writer.run(`begin; lock table gov_repo.discovery_evidence in access exclusive mode; ${pending.sql}`)).err,'');
@@ -218,7 +220,7 @@ test('TA-003-S3C PG17: exact evidence/run/profile/reconciliation closure and S3B
       assert.ok(!keys.has(`OBJECT:${pending.objectId}`),'post-cutoff writes excluded');
     }finally{await writer.run('rollback;');}
   });
-  await t.test('minor 3/4: live S3A/S3B V2 resolvers and uppercase UUID principals frame identically to PostgreSQL',async()=>{
+  await step('minor 3/4: live S3A/S3B V2 resolvers and uppercase UUID principals frame identically to PostgreSQL',async()=>{
     const p=principal(x.actor),upper={...p,organisationId:p.organisationId.toUpperCase(),actorUserId:p.actorUserId.toUpperCase()},r=await at();
     assert.equal(tenantSessionBinding(p),tenantSessionBinding(upper));
     assert.equal((await readTenantSupport(transport(),upper,r)).type,'HUB_TENANT_SUPPORT_V1');
@@ -228,7 +230,7 @@ test('TA-003-S3C PG17: exact evidence/run/profile/reconciliation closure and S3B
     assert.ok(a.type==='HUB_TENANT_INVENTORY_V1'&&a.snapshot.resolver_ref.version==='TA003_S3A_V2');
     assert.ok(b.type==='HUB_TENANT_IDENTITY_V1'&&b.snapshot.resolver_ref.version==='TA003_S3B_V2');
   });
-  await t.test('DEC-TA-003-S3C-PROFILE-TEMPORAL: post-cutoff junction counterexample is UNKNOWN, never complete or proposal-timestamp substitution',async()=>{
+  await step('DEC-TA-003-S3C-PROFILE-TEMPORAL: post-cutoff junction counterexample is UNKNOWN, never complete or proposal-timestamp substitution',async()=>{
     const y=await estate(true),v=y.version!,second='second-'+v.label;
     await c.owner(`insert into gov_repo.agent_version_technical_profile_proposals
       select organisation_id,'${second}',agent_version_candidate_id,behavior_fingerprint_algorithm,behavior_fingerprint_schema_version,
@@ -258,7 +260,7 @@ test('TA-003-S3C PG17: exact evidence/run/profile/reconciliation closure and S3B
       wire.proof.payload=JSON.stringify(p);wire.proof.digest=hash(wire.proof.payload);return wire;});
     assert.equal((await readTenantSupport(forged,principal(y.actor),cutoff)).type,'HUB_TENANT_SUPPORT_UNKNOWN_V1');
   });
-  await t.test('own immutable row times remain explicit; mutable runs/review and unpinned support sets stay UNKNOWN',async()=>{
+  await step('own immutable row times remain explicit; mutable runs/review and unpinned support sets stay UNKNOWN',async()=>{
     const y=await estate(),other=kit(y.org,'MODEL');await c.owner(other.sql);const r=await at();
     await c.svc(`insert into gov_repo.reconciliation_decision_evidence values('decision-${y.parent.label}','${y.org}',${lit(other.evidence)});
       insert into gov_repo.source_assertion_evidence values('${y.org}',${lit(y.parent.assertion)},${lit(other.evidence)});`);
@@ -275,7 +277,7 @@ test('TA-003-S3C PG17: exact evidence/run/profile/reconciliation closure and S3B
       assert.equal(m.temporal.state,'UNKNOWN');assert.equal(m.recorded_at,null);
     }
   });
-  await t.test('relationship origin stays typed and exact; a valid same-org object decision cannot substitute for its creating decision',async()=>{
+  await step('relationship origin stays typed and exact; a valid same-org object decision cannot substitute for its creating decision',async()=>{
     const y=await estate(),source=kit(y.org,'MCP_SERVER'),target=kit(y.org,'TOOL'),id='rel-'+source.label,candidate='candidate-'+id;
     await c.owner(source.sql+target.sql+`
       insert into gov_repo.discovery_findings(organisation_id,finding_id,finding_nature,candidate_kind,source_connection_id,source_external_type,source_external_id,
@@ -311,7 +313,7 @@ test('TA-003-S3C PG17: exact evidence/run/profile/reconciliation closure and S3B
     assert.match(result,/\b1\b/);assert.match((await raw(y.actor,await at())).type,/UNKNOWN/);
     }
   });
-  await t.test('S3C release revalidation: principal expiring after initial authorization cannot release diagnostics',async()=>{
+  await step('S3C release revalidation: principal expiring after initial authorization cannot release diagnostics',async()=>{
     const writer=session('postgres'),reader=session('service_role'),wp=await pid(writer),rp=await pid(reader),r=await at();
     const invalidIsolation=await reader.run(`begin isolation level repeatable read; ${call(x.actor,r)} commit;`);
     assert.equal(invalidIsolation.err,'');assert.deepEqual(JSON.parse(lastLine(invalidIsolation.out)),denied);
@@ -326,7 +328,7 @@ test('TA-003-S3C PG17: exact evidence/run/profile/reconciliation closure and S3B
       await writer.run('commit;');const response=await pending;assert.equal(response.err,'');assert.deepEqual(JSON.parse(lastLine(response.out)),denied);
     }finally{await writer.run('rollback;');}
   });
-  await t.test('B1(a): late merge member absent from immutable contributingCandidateIds makes IDENTITY incomplete and member admission UNKNOWN',async()=>{
+  await step('B1(a): late merge member absent from immutable contributingCandidateIds makes IDENTITY incomplete and member admission UNKNOWN',async()=>{
     const org=await c.newOrg(),actor=await c.mkUser(org,[c.memberRole]);
     const detached=()=>{const k=kit(org,'MODEL',undefined,false),end=k.sql.indexOf('insert into gov_repo.reconciliation_decisions');assert.ok(end>0);
       return {...k,sql:k.sql.slice(0,end)+`update gov_repo.acquisition_runs set status='SUCCEEDED',completed_at=clock_timestamp() where run_id='run-${k.label}';`};};
@@ -371,7 +373,7 @@ test('TA-003-S3C PG17: exact evidence/run/profile/reconciliation closure and S3B
       assert.equal((await readTenantSupport(forgedMember,principal(actor),r)).type,'HUB_TENANT_SUPPORT_UNKNOWN_V1');
     }
   });
-  await t.test('B1(b): late proposal-only evidence without assertions makes EVIDENCE incomplete despite own PROVEN timestamps',async()=>{
+  await step('B1(b): late proposal-only evidence without assertions makes EVIDENCE incomplete despite own PROVEN timestamps',async()=>{
     const y=await estate(true,false),id='proposal-only-'+y.version!.label;
     await c.owner(`insert into gov_repo.discovery_evidence(organisation_id,evidence_id,handling,captured_at,content_hash,contract_version,envelope,envelope_hash)
       values('${y.org}','${id}','HASH_ONLY',now(),repeat('c',64),'1.0','{}',repeat('a',64));`);
@@ -386,7 +388,7 @@ test('TA-003-S3C PG17: exact evidence/run/profile/reconciliation closure and S3B
     const forge=transport((w:any)=>{const p=JSON.parse(w.proof.payload),c=p.components.find((c:any)=>c.component==='EVIDENCE');c.complete=true;c.temporal_state='PROVEN';c.reason_codes=[];w.proof.payload=JSON.stringify(p);w.proof.digest=hash(w.proof.payload);return w;});
     assert.equal((await readTenantSupport(forge,principal(y.actor),r)).type,'HUB_TENANT_SUPPORT_UNKNOWN_V1');
   });
-  await t.test('B1 sweep: all five components reject completeness when any admitting path is UNKNOWN, even with an alternative proved path',async()=>{
+  await step('B1 sweep: all five components reject completeness when any admitting path is UNKNOWN, even with an alternative proved path',async()=>{
     const v=await readTenantSupport(transport(),principal(x.actor),await at());assert.equal(v.type,'HUB_TENANT_SUPPORT_V1');if(v.type!=='HUB_TENANT_SUPPORT_V1')return;
     const affected=[...new Set(v.members.filter(m=>m.admission.state==='UNKNOWN').map(m=>m.component))].sort();
     assert.deepEqual(affected,['EVIDENCE','IDENTITY','PROFILE','RECONCILIATION','RUNS']);
@@ -397,4 +399,5 @@ test('TA-003-S3C PG17: exact evidence/run/profile/reconciliation closure and S3B
     for(const component of affected){const forged=transport((w:any)=>{const p=JSON.parse(w.proof.payload),c=p.components.find((c:any)=>c.component===component);c.complete=true;c.temporal_state='PROVEN';c.reason_codes=[];w.proof.payload=JSON.stringify(p);w.proof.digest=hash(w.proof.payload);return w;});
       assert.equal((await readTenantSupport(forged,principal(x.actor),await at())).type,'HUB_TENANT_SUPPORT_UNKNOWN_V1',component);}
   });
+  if(rm1a)await rm1a.assertBudget();
 });

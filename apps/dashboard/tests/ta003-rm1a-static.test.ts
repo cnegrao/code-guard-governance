@@ -49,3 +49,11 @@ test('RM-1a: exact deferred source coverage; option B has no stored admission or
  assert.match(code,/hub_rm_next_v1\(p_org uuid,p_count bigint\)/);
  assert.match(code,/NEW.last_seq<=OLD.last_seq/);
 });
+test('DEC-ALLOCATOR: direct row append, ordered private head scope and no projection batch machinery',()=>{
+ assert.doesNotMatch(code,/hub_rm_(?:events|stage_|work_|flush_batch|queue_source|prepare_batch)/);
+ assert.match(code,/FROM pg_temp\.hub_rm_lock_scope WHERE NOT locked ORDER BY organisation_id/);
+ assert.match(code,/hub_rm_append_source_v1\(TG_RELID,to_jsonb\(NEW\),'LIVE',TG_OP\)/);
+ assert.match(code,/p_operation='UPDATE' AND v_prev\.state_digest=/);
+ assert.match(code,/v_base:='RELATIONSHIP:'\|\|\(p_row->>'relationship_id'\)/);
+ assert.match(code,/SELECT gov_repo\.hub_rm_validate_legacy_v1\(\);\nSELECT gov_repo\.hub_rm_backfill_v1\(\)/);
+});

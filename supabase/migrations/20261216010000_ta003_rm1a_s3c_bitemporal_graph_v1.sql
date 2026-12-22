@@ -251,70 +251,9 @@ $fn$;
 COMMENT ON FUNCTION gov_repo.hub_rm_append_only_guard_v1() IS 'Rejects UPDATE, DELETE and TRUNCATE of Hub projection evidence. Also rejects source DELETE after the completed 24-source inventory located no product DELETE workflow.';
 REVOKE ALL ON FUNCTION gov_repo.hub_rm_append_only_guard_v1() FROM PUBLIC,anon,authenticated,service_role;
 
-CREATE FUNCTION gov_repo.hub_rm_prepare_batch_v1() RETURNS void LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET timezone='UTC' AS $fn$
-DECLARE v_obj record; v_col record; v_idx record; v_con record; v_count integer; BEGIN
- IF to_regclass('pg_temp.hub_rm_events') IS NULL THEN
- CREATE TEMP SEQUENCE hub_rm_stage_seq;
-CREATE TEMP TABLE hub_rm_events(event_seq bigint NOT NULL,organisation_id uuid NOT NULL,source_table regclass NOT NULL,source_row jsonb NOT NULL,operation text NOT NULL) ON COMMIT DELETE ROWS;
-CREATE INDEX hub_rm_events_org_idx ON pg_temp.hub_rm_events(organisation_id,event_seq);
-CREATE TEMP TABLE hub_rm_locked_heads(organisation_id uuid PRIMARY KEY) ON COMMIT DELETE ROWS;
-CREATE TEMP TABLE hub_rm_stage_node(LIKE gov_repo.hub_rm_node INCLUDING CONSTRAINTS INCLUDING INDEXES) ON COMMIT DELETE ROWS;
-CREATE TEMP VIEW hub_rm_work_node AS SELECT * FROM gov_repo.hub_rm_node UNION ALL SELECT * FROM pg_temp.hub_rm_stage_node;
-CREATE TEMP TABLE hub_rm_stage_edge(LIKE gov_repo.hub_rm_edge INCLUDING CONSTRAINTS INCLUDING INDEXES) ON COMMIT DELETE ROWS;
-CREATE TEMP VIEW hub_rm_work_edge AS SELECT * FROM gov_repo.hub_rm_edge UNION ALL SELECT * FROM pg_temp.hub_rm_stage_edge;
-CREATE TEMP TABLE hub_rm_stage_member(LIKE gov_repo.hub_rm_subject_member INCLUDING CONSTRAINTS INCLUDING INDEXES) ON COMMIT DELETE ROWS;
-CREATE TEMP VIEW hub_rm_work_member AS SELECT * FROM gov_repo.hub_rm_subject_member UNION ALL SELECT * FROM pg_temp.hub_rm_stage_member;
-REVOKE ALL ON TABLE pg_temp.hub_rm_events FROM PUBLIC,anon,authenticated,service_role;
-COMMENT ON TABLE pg_temp.hub_rm_events IS 'Private backend-local projection batch control hub_rm_events; never evidence, no application ACL, discarded with the session and emptied atomically at commit.';
-REVOKE ALL ON TABLE pg_temp.hub_rm_stage_node FROM PUBLIC,anon,authenticated,service_role;
-COMMENT ON TABLE pg_temp.hub_rm_stage_node IS 'Private backend-local projection batch control hub_rm_stage_node; never evidence, no application ACL, discarded with the session and emptied atomically at commit.';
-REVOKE ALL ON TABLE pg_temp.hub_rm_stage_edge FROM PUBLIC,anon,authenticated,service_role;
-COMMENT ON TABLE pg_temp.hub_rm_stage_edge IS 'Private backend-local projection batch control hub_rm_stage_edge; never evidence, no application ACL, discarded with the session and emptied atomically at commit.';
-REVOKE ALL ON TABLE pg_temp.hub_rm_stage_member FROM PUBLIC,anon,authenticated,service_role;
-COMMENT ON TABLE pg_temp.hub_rm_stage_member IS 'Private backend-local projection batch control hub_rm_stage_member; never evidence, no application ACL, discarded with the session and emptied atomically at commit.';
-REVOKE ALL ON SEQUENCE pg_temp.hub_rm_stage_seq FROM PUBLIC,anon,authenticated,service_role;
-COMMENT ON SEQUENCE pg_temp.hub_rm_stage_seq IS 'Private backend-local projection batch control hub_rm_stage_seq; never evidence, no application ACL, discarded with the session and emptied atomically at commit.';
-REVOKE ALL ON TABLE pg_temp.hub_rm_work_node FROM PUBLIC,anon,authenticated,service_role;
-COMMENT ON VIEW pg_temp.hub_rm_work_node IS 'Private backend-local projection batch control hub_rm_work_node; never evidence, no application ACL, discarded with the session and emptied atomically at commit.';
-REVOKE ALL ON TABLE pg_temp.hub_rm_work_edge FROM PUBLIC,anon,authenticated,service_role;
-COMMENT ON VIEW pg_temp.hub_rm_work_edge IS 'Private backend-local projection batch control hub_rm_work_edge; never evidence, no application ACL, discarded with the session and emptied atomically at commit.';
-REVOKE ALL ON TABLE pg_temp.hub_rm_work_member FROM PUBLIC,anon,authenticated,service_role;
-COMMENT ON VIEW pg_temp.hub_rm_work_member IS 'Private backend-local projection batch control hub_rm_work_member; never evidence, no application ACL, discarded with the session and emptied atomically at commit.';
-REVOKE ALL ON TABLE pg_temp.hub_rm_locked_heads FROM PUBLIC,anon,authenticated,service_role;
-COMMENT ON TABLE pg_temp.hub_rm_locked_heads IS 'Private backend-local projection batch control hub_rm_locked_heads; never evidence, no application ACL, discarded with the session and emptied atomically at commit.';
-COMMENT ON INDEX pg_temp.hub_rm_events_org_idx IS 'Private event ordering by organisation and arrival within one commit batch; never locks a durable ledger head during the source body.';
-FOR v_obj IN SELECT c.oid,c.relname,c.relkind FROM pg_class c WHERE c.oid IN (to_regclass('pg_temp.hub_rm_events'),to_regclass('pg_temp.hub_rm_stage_node'),to_regclass('pg_temp.hub_rm_stage_edge'),to_regclass('pg_temp.hub_rm_stage_member'),to_regclass('pg_temp.hub_rm_stage_seq'),to_regclass('pg_temp.hub_rm_work_node'),to_regclass('pg_temp.hub_rm_work_edge'),to_regclass('pg_temp.hub_rm_work_member'),to_regclass('pg_temp.hub_rm_locked_heads')) LOOP
- FOR v_col IN SELECT attname FROM pg_attribute WHERE attrelid=v_obj.oid AND attnum>0 AND NOT attisdropped AND v_obj.relkind<>'S' LOOP
-  EXECUTE format('COMMENT ON COLUMN pg_temp.%I.%I IS %L',v_obj.relname,v_col.attname,'Private batch control copy of '||v_col.attname||'; same glossary as the durable source/model coordinate, never evidence.');
- END LOOP;
- FOR v_idx IN SELECT indexrelid::regclass FROM pg_index WHERE indrelid=v_obj.oid LOOP
-  EXECUTE format('COMMENT ON INDEX %s IS %L',v_idx.indexrelid,'Private indexed batch identity and lookup; mirrors the durable model key and avoids buffer scans.');
- END LOOP;
- FOR v_con IN SELECT conname FROM pg_constraint WHERE conrelid=v_obj.oid LOOP
-  EXECUTE format('COMMENT ON CONSTRAINT %I ON pg_temp.%I IS %L',v_con.conname,v_obj.relname,'Private batch copy of the durable model identity/receipt rule; final evidence is written with real FKs.');
- END LOOP;
-END LOOP;
- END IF;
- SELECT count(*) INTO v_count FROM pg_class c WHERE c.oid IN (to_regclass('pg_temp.hub_rm_events'),to_regclass('pg_temp.hub_rm_stage_node'),to_regclass('pg_temp.hub_rm_stage_edge'),to_regclass('pg_temp.hub_rm_stage_member'),to_regclass('pg_temp.hub_rm_stage_seq'),to_regclass('pg_temp.hub_rm_work_node'),to_regclass('pg_temp.hub_rm_work_edge'),to_regclass('pg_temp.hub_rm_work_member'),to_regclass('pg_temp.hub_rm_locked_heads'))
-  AND c.relnamespace=pg_my_temp_schema() AND c.relowner='postgres'::regrole
-  AND NOT EXISTS(SELECT 1 FROM aclexplode(coalesce(c.relacl,acldefault(CASE WHEN c.relkind='S' THEN 's'::"char" ELSE 'r'::"char" END,c.relowner))) a WHERE a.grantee<>'postgres'::regrole);
- IF v_count<>9 THEN RAISE EXCEPTION 'HUB_RM_PRIVATE_BATCH_REQUIRED' USING ERRCODE='42501'; END IF;
-END;
-$fn$;
-COMMENT ON FUNCTION gov_repo.hub_rm_prepare_batch_v1() IS 'Creates or validates postgres-owned backend-local private buffers. Fully qualified access only after owner and ACL validation rejects application-planted temporary objects. Buffers are control, not a fifth durable model table; source body takes no head lock.';
-REVOKE ALL ON FUNCTION gov_repo.hub_rm_prepare_batch_v1() FROM PUBLIC,anon,authenticated,service_role;
-
-CREATE FUNCTION gov_repo.hub_rm_stage_next_v1(p_org uuid) RETURNS bigint LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET timezone='UTC' AS $fn$
-BEGIN
- RETURN coalesce((SELECT last_seq FROM gov_repo.hub_rm_ledger_head WHERE organisation_id=p_org),0)+nextval('pg_temp.hub_rm_stage_seq'::regclass);
-END;
-$fn$;
-COMMENT ON FUNCTION gov_repo.hub_rm_stage_next_v1(p_org uuid) IS 'Private constant-cost provisional batch ordinal. Does not UPDATE or lock the head; final compact organisation coordinates are assigned once by row_number during deferred batch append.';
-REVOKE ALL ON FUNCTION gov_repo.hub_rm_stage_next_v1(p_org uuid) FROM PUBLIC,anon,authenticated,service_role;
-
 CREATE FUNCTION gov_repo.hub_rm_current_key_v1(p_org uuid,p_table regclass,p_pk jsonb) RETURNS text LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET timezone='UTC' AS $fn$
 DECLARE v_key text; BEGIN
- SELECT node_key INTO v_key FROM pg_temp.hub_rm_work_node WHERE organisation_id=p_org AND source_table=p_table AND source_pk=p_pk ORDER BY ledger_seq DESC LIMIT 1;
+ SELECT node_key INTO v_key FROM gov_repo.hub_rm_node WHERE organisation_id=p_org AND source_table=p_table AND source_pk=p_pk ORDER BY ledger_seq DESC LIMIT 1;
  RETURN v_key; END;
 $fn$;
 COMMENT ON FUNCTION gov_repo.hub_rm_current_key_v1(p_org uuid,p_table regclass,p_pk jsonb) IS 'Indexed exact-source lookup of the latest projection node version in one organisation; historical versions remain immutable.';
@@ -383,11 +322,11 @@ REVOKE ALL ON FUNCTION gov_repo.hub_rm_source_links_v1(p_table regclass,p_row js
 
 CREATE FUNCTION gov_repo.hub_rm_link_v1(p_org uuid,p_parent text,p_child text,p_kind text,p_times jsonb,p_basis text) RETURNS void LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET timezone='UTC' AS $fn$
 BEGIN
- IF EXISTS(SELECT 1 FROM pg_temp.hub_rm_work_edge WHERE organisation_id=p_org AND parent_key=p_parent AND child_key=p_child AND edge_kind=p_kind) THEN RETURN; END IF;
- INSERT INTO pg_temp.hub_rm_stage_edge VALUES(p_org,p_parent,p_child,p_kind,(p_times->>'valid_from')::timestamptz,(p_times->>'valid_to')::timestamptz,(p_times->>'decided_at')::timestamptz,(p_times->>'source_recorded_at')::timestamptz,(p_times->>'source_created_at')::timestamptz,(p_times->>'source_updated_at')::timestamptz,(p_times->>'source_observed_at')::timestamptz,(p_times->>'source_captured_at')::timestamptz,(p_times->>'source_started_at')::timestamptz,(p_times->>'source_completed_at')::timestamptz,(p_times->>'source_requested_at')::timestamptz,(p_times->>'source_evaluated_at')::timestamptz,(p_times->>'source_applied_at')::timestamptz,gov_repo.hub_rm_stage_next_v1(p_org),clock_timestamp(),p_basis);
- INSERT INTO pg_temp.hub_rm_stage_member
- SELECT p_org,m.subject_key,p_child,gov_repo.hub_rm_stage_next_v1(p_org) FROM pg_temp.hub_rm_work_member m
- LEFT JOIN pg_temp.hub_rm_work_member old ON old.organisation_id=p_org AND old.subject_key=m.subject_key AND old.node_key=p_child
+ IF EXISTS(SELECT 1 FROM gov_repo.hub_rm_edge WHERE organisation_id=p_org AND parent_key=p_parent AND child_key=p_child AND edge_kind=p_kind) THEN RETURN; END IF;
+ INSERT INTO gov_repo.hub_rm_edge VALUES(p_org,p_parent,p_child,p_kind,(p_times->>'valid_from')::timestamptz,(p_times->>'valid_to')::timestamptz,(p_times->>'decided_at')::timestamptz,(p_times->>'source_recorded_at')::timestamptz,(p_times->>'source_created_at')::timestamptz,(p_times->>'source_updated_at')::timestamptz,(p_times->>'source_observed_at')::timestamptz,(p_times->>'source_captured_at')::timestamptz,(p_times->>'source_started_at')::timestamptz,(p_times->>'source_completed_at')::timestamptz,(p_times->>'source_requested_at')::timestamptz,(p_times->>'source_evaluated_at')::timestamptz,(p_times->>'source_applied_at')::timestamptz,gov_repo.hub_rm_next_v1(p_org,1),clock_timestamp(),p_basis);
+ INSERT INTO gov_repo.hub_rm_subject_member
+ SELECT p_org,m.subject_key,p_child,gov_repo.hub_rm_next_v1(p_org,1) FROM gov_repo.hub_rm_subject_member m
+ LEFT JOIN gov_repo.hub_rm_subject_member old ON old.organisation_id=p_org AND old.subject_key=m.subject_key AND old.node_key=p_child
  WHERE m.organisation_id=p_org AND m.node_key=p_parent AND old.node_key IS NULL;
 END;
 $fn$;
@@ -397,12 +336,12 @@ REVOKE ALL ON FUNCTION gov_repo.hub_rm_link_v1(p_org uuid,p_parent text,p_child 
 CREATE FUNCTION gov_repo.hub_rm_members_v1(p_org uuid,p_key text) RETURNS void LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET timezone='UTC' AS $fn$
 DECLARE v_count bigint; v_start bigint; BEGIN
  WITH RECURSIVE members(subject_key,node_key) AS (
-  SELECT subject_key,node_key FROM pg_temp.hub_rm_work_member WHERE organisation_id=p_org AND node_key=p_key
-  UNION SELECT m.subject_key,e.child_key FROM members m JOIN pg_temp.hub_rm_work_edge e ON e.organisation_id=p_org AND e.parent_key=m.node_key
+  SELECT subject_key,node_key FROM gov_repo.hub_rm_subject_member WHERE organisation_id=p_org AND node_key=p_key
+  UNION SELECT m.subject_key,e.child_key FROM members m JOIN gov_repo.hub_rm_edge e ON e.organisation_id=p_org AND e.parent_key=m.node_key
  ), missing AS MATERIALIZED (
-  SELECT m.* FROM members m LEFT JOIN pg_temp.hub_rm_work_member old ON old.organisation_id=p_org AND old.subject_key=m.subject_key AND old.node_key=m.node_key WHERE old.node_key IS NULL
- ) INSERT INTO pg_temp.hub_rm_stage_member
- SELECT p_org,subject_key,node_key,gov_repo.hub_rm_stage_next_v1(p_org) FROM missing;
+  SELECT m.* FROM members m LEFT JOIN gov_repo.hub_rm_subject_member old ON old.organisation_id=p_org AND old.subject_key=m.subject_key AND old.node_key=m.node_key WHERE old.node_key IS NULL
+ ) INSERT INTO gov_repo.hub_rm_subject_member
+ SELECT p_org,subject_key,node_key,gov_repo.hub_rm_next_v1(p_org,1) FROM missing;
 END;
 $fn$;
 COMMENT ON FUNCTION gov_repo.hub_rm_members_v1(p_org uuid,p_key text) IS 'Maintains an append-only subject-membership superset along newly affected descendants. UNION is the visited set and terminates cycles; temporal graph filtering and admission remain read-time responsibilities under option B.';
@@ -450,19 +389,19 @@ DECLARE v_meta jsonb; v_pk jsonb; v_org uuid; v_prev gov_repo.hub_rm_node; v_ver
  WHEN 'gov_repo.agent_version_technical_profile_field_evidence'::regclass THEN v_base:='JUNCTION:'||gov_repo.frame_identity(ARRAY['PROFILE_EVIDENCE',p_row->>'canonical_object_id',p_row->>'field_name',p_row->>'evidence_id']);
  WHEN 'gov_repo.agent_version_technical_profile_materializations'::regclass THEN v_base:='APPLICATION:'||(p_row->>'materialization_id');
  ELSE RAISE EXCEPTION 'HUB_RM_SOURCE_NOT_ADMITTED' USING ERRCODE='42501'; END CASE;
- SELECT * INTO v_prev FROM pg_temp.hub_rm_work_node WHERE organisation_id=v_org AND source_table=p_table AND source_pk=v_pk ORDER BY ledger_seq DESC LIMIT 1;
+ SELECT * INTO v_prev FROM gov_repo.hub_rm_node WHERE organisation_id=v_org AND source_table=p_table AND source_pk=v_pk ORDER BY ledger_seq DESC LIMIT 1;
  IF p_operation='UPDATE' AND v_prev.state_digest=encode(sha256(convert_to(p_row::text,'UTF8')),'hex') THEN RETURN v_prev.node_key; END IF;
- v_version:=coalesce(v_prev.record_version,0)+1; v_key:=v_base||':v'||v_version::text; v_seq:=gov_repo.hub_rm_stage_next_v1(v_org);
- INSERT INTO pg_temp.hub_rm_stage_node VALUES(v_org,v_key,v_meta->>'type',p_table,v_pk,v_version,v_meta->>'component',CASE p_table WHEN 'gov_repo.acquisition_runs'::regclass THEN (p_row->>'started_at')::timestamptz WHEN 'gov_repo.discovery_candidates'::regclass THEN (p_row->>'created_at')::timestamptz WHEN 'gov_repo.discovery_evidence'::regclass THEN (p_row->>'captured_at')::timestamptz WHEN 'gov_repo.source_assertions'::regclass THEN (p_row->>'observed_at')::timestamptz WHEN 'gov_repo.canonical_relationships'::regclass THEN (p_row->>'valid_from')::timestamptz WHEN 'gov_repo.canonical_normalized_object_mappings'::regclass THEN (p_row->>'valid_from')::timestamptz WHEN 'gov_repo.materialization_operations'::regclass THEN (p_row->>'applied_at')::timestamptz WHEN 'gov_repo.outbox_events'::regclass THEN (p_row->>'occurred_at')::timestamptz WHEN 'gov_repo.reconciliation_decisions'::regclass THEN (p_row->>'decided_at')::timestamptz WHEN 'gov_repo.reconciliation_invocations'::regclass THEN (p_row->>'requested_at')::timestamptz WHEN 'gov_repo.authorization_decisions'::regclass THEN (p_row->>'evaluated_at')::timestamptz WHEN 'gov_repo.review_subjects'::regclass THEN (p_row->>'detected_at')::timestamptz WHEN 'gov_repo.agent_version_technical_profiles'::regclass THEN (p_row->>'updated_at')::timestamptz WHEN 'gov_repo.agent_version_technical_profile_proposals'::regclass THEN (p_row->>'created_at')::timestamptz WHEN 'gov_repo.agent_version_technical_profile_materializations'::regclass THEN (p_row->>'applied_at')::timestamptz ELSE NULL::timestamptz END,
+ v_version:=coalesce(v_prev.record_version,0)+1; v_key:=v_base||':v'||v_version::text; v_seq:=gov_repo.hub_rm_next_v1(v_org,1);
+ INSERT INTO gov_repo.hub_rm_node VALUES(v_org,v_key,v_meta->>'type',p_table,v_pk,v_version,v_meta->>'component',CASE p_table WHEN 'gov_repo.acquisition_runs'::regclass THEN (p_row->>'started_at')::timestamptz WHEN 'gov_repo.discovery_candidates'::regclass THEN (p_row->>'created_at')::timestamptz WHEN 'gov_repo.discovery_evidence'::regclass THEN (p_row->>'captured_at')::timestamptz WHEN 'gov_repo.source_assertions'::regclass THEN (p_row->>'observed_at')::timestamptz WHEN 'gov_repo.canonical_relationships'::regclass THEN (p_row->>'valid_from')::timestamptz WHEN 'gov_repo.canonical_normalized_object_mappings'::regclass THEN (p_row->>'valid_from')::timestamptz WHEN 'gov_repo.materialization_operations'::regclass THEN (p_row->>'applied_at')::timestamptz WHEN 'gov_repo.outbox_events'::regclass THEN (p_row->>'occurred_at')::timestamptz WHEN 'gov_repo.reconciliation_decisions'::regclass THEN (p_row->>'decided_at')::timestamptz WHEN 'gov_repo.reconciliation_invocations'::regclass THEN (p_row->>'requested_at')::timestamptz WHEN 'gov_repo.authorization_decisions'::regclass THEN (p_row->>'evaluated_at')::timestamptz WHEN 'gov_repo.review_subjects'::regclass THEN (p_row->>'detected_at')::timestamptz WHEN 'gov_repo.agent_version_technical_profiles'::regclass THEN (p_row->>'updated_at')::timestamptz WHEN 'gov_repo.agent_version_technical_profile_proposals'::regclass THEN (p_row->>'created_at')::timestamptz WHEN 'gov_repo.agent_version_technical_profile_materializations'::regclass THEN (p_row->>'applied_at')::timestamptz ELSE NULL::timestamptz END,
  (p_row->>'valid_from')::timestamptz,(p_row->>'valid_to')::timestamptz,(p_row->>'decided_at')::timestamptz,(p_row->>'recorded_at')::timestamptz,(p_row->>'created_at')::timestamptz,(p_row->>'updated_at')::timestamptz,(p_row->>'observed_at')::timestamptz,(p_row->>'captured_at')::timestamptz,(p_row->>'started_at')::timestamptz,(p_row->>'completed_at')::timestamptz,(p_row->>'requested_at')::timestamptz,(p_row->>'evaluated_at')::timestamptz,(p_row->>'applied_at')::timestamptz,
  encode(sha256(convert_to(p_row::text,'UTF8')),'hex'),v_seq,clock_timestamp(),p_basis);
- IF v_meta->>'type' IN ('OBJECT','RELATIONSHIP') THEN INSERT INTO pg_temp.hub_rm_stage_member VALUES(v_org,v_base,v_key,gov_repo.hub_rm_stage_next_v1(v_org)); END IF;
+ IF v_meta->>'type' IN ('OBJECT','RELATIONSHIP') THEN INSERT INTO gov_repo.hub_rm_subject_member VALUES(v_org,v_base,v_key,gov_repo.hub_rm_next_v1(v_org,1)); END IF;
  IF v_prev.node_key IS NOT NULL THEN
-  INSERT INTO pg_temp.hub_rm_stage_member SELECT v_org,subject_key,v_key,gov_repo.hub_rm_stage_next_v1(v_org) FROM pg_temp.hub_rm_work_member WHERE organisation_id=v_org AND node_key=v_prev.node_key ON CONFLICT DO NOTHING;
+  INSERT INTO gov_repo.hub_rm_subject_member SELECT v_org,subject_key,v_key,gov_repo.hub_rm_next_v1(v_org,1) FROM gov_repo.hub_rm_subject_member WHERE organisation_id=v_org AND node_key=v_prev.node_key ON CONFLICT DO NOTHING;
   v_owned:=CASE p_table WHEN 'gov_repo.acquisition_runs'::regclass THEN ARRAY[]::text[] WHEN 'gov_repo.discovery_candidates'::regclass THEN ARRAY['CANDIDATE_RUN']::text[] WHEN 'gov_repo.discovery_evidence'::regclass THEN ARRAY[]::text[] WHEN 'gov_repo.source_assertions'::regclass THEN ARRAY['ASSERTION_RUN']::text[] WHEN 'gov_repo.source_assertion_evidence'::regclass THEN ARRAY['OWNER_JUNCTION','JUNCTION_TARGET']::text[] WHEN 'gov_repo.canonical_objects'::regclass THEN ARRAY['CREATING_DECISION']::text[] WHEN 'gov_repo.canonical_relationships'::regclass THEN ARRAY['CREATING_DECISION']::text[] WHEN 'gov_repo.canonical_normalized_object_mappings'::regclass THEN ARRAY['OBJECT_MAPPING','CREATING_DECISION']::text[] WHEN 'gov_repo.materialization_operations'::regclass THEN ARRAY[]::text[] WHEN 'gov_repo.outbox_events'::regclass THEN ARRAY[]::text[] WHEN 'gov_repo.reconciliation_decisions'::regclass THEN ARRAY['MERGE_DECISION','DECISION_CANDIDATE']::text[] WHEN 'gov_repo.reconciliation_decision_assertions'::regclass THEN ARRAY['OWNER_JUNCTION','JUNCTION_TARGET']::text[] WHEN 'gov_repo.reconciliation_decision_evidence'::regclass THEN ARRAY['OWNER_JUNCTION','JUNCTION_TARGET']::text[] WHEN 'gov_repo.reconciliation_decision_merge_members'::regclass THEN ARRAY['OWNER_JUNCTION','JUNCTION_TARGET']::text[] WHEN 'gov_repo.reconciliation_invocations'::regclass THEN ARRAY['DECISION_INVOCATION','INVOCATION_AUTHORIZATION','INVOCATION_REVIEW']::text[] WHEN 'gov_repo.authorization_decisions'::regclass THEN ARRAY[]::text[] WHEN 'gov_repo.review_subjects'::regclass THEN ARRAY[]::text[] WHEN 'gov_repo.agent_version_technical_profiles'::regclass THEN ARRAY['OBJECT_PROFILE','PROFILE_PROPOSAL']::text[] WHEN 'gov_repo.agent_version_technical_profile_proposals'::regclass THEN ARRAY['PROPOSAL_CANDIDATE']::text[] WHEN 'gov_repo.agent_version_technical_profile_proposal_field_assertions'::regclass THEN ARRAY['OWNER_JUNCTION','JUNCTION_TARGET']::text[] WHEN 'gov_repo.agent_version_technical_profile_proposal_field_evidence'::regclass THEN ARRAY['OWNER_JUNCTION','JUNCTION_TARGET']::text[] WHEN 'gov_repo.agent_version_technical_profile_field_assertions'::regclass THEN ARRAY['OWNER_JUNCTION','JUNCTION_TARGET']::text[] WHEN 'gov_repo.agent_version_technical_profile_field_evidence'::regclass THEN ARRAY['OWNER_JUNCTION','JUNCTION_TARGET']::text[] WHEN 'gov_repo.agent_version_technical_profile_materializations'::regclass THEN ARRAY['PROFILE_APPLICATION','APPLICATION_PROPOSAL']::text[] ELSE ARRAY[]::text[] END;
-  FOR e IN SELECT * FROM pg_temp.hub_rm_work_edge WHERE organisation_id=v_org AND (parent_key=v_prev.node_key OR child_key=v_prev.node_key) AND NOT(edge_kind=ANY(v_owned)) LOOP
-   IF e.parent_key=v_prev.node_key THEN v_parent:=v_key; ELSE SELECT gov_repo.hub_rm_current_key_v1(v_org,source_table,source_pk) INTO v_parent FROM pg_temp.hub_rm_work_node WHERE organisation_id=v_org AND node_key=e.parent_key; END IF;
-   IF e.child_key=v_prev.node_key THEN v_child:=v_key; ELSE SELECT gov_repo.hub_rm_current_key_v1(v_org,source_table,source_pk) INTO v_child FROM pg_temp.hub_rm_work_node WHERE organisation_id=v_org AND node_key=e.child_key; END IF;
+  FOR e IN SELECT * FROM gov_repo.hub_rm_edge WHERE organisation_id=v_org AND (parent_key=v_prev.node_key OR child_key=v_prev.node_key) AND NOT(edge_kind=ANY(v_owned)) LOOP
+   IF e.parent_key=v_prev.node_key THEN v_parent:=v_key; ELSE SELECT gov_repo.hub_rm_current_key_v1(v_org,source_table,source_pk) INTO v_parent FROM gov_repo.hub_rm_node WHERE organisation_id=v_org AND node_key=e.parent_key; END IF;
+   IF e.child_key=v_prev.node_key THEN v_child:=v_key; ELSE SELECT gov_repo.hub_rm_current_key_v1(v_org,source_table,source_pk) INTO v_child FROM gov_repo.hub_rm_node WHERE organisation_id=v_org AND node_key=e.child_key; END IF;
    PERFORM gov_repo.hub_rm_link_v1(v_org,v_parent,v_child,e.edge_kind,to_jsonb(e),p_basis);
   END LOOP;
  END IF;
@@ -476,56 +415,63 @@ $fn$;
 COMMENT ON FUNCTION gov_repo.hub_rm_append_source_v1(p_table regclass,p_row jsonb,p_basis text,p_operation text) IS 'Private bitemporal source-event projector: every INSERT and digest-changing UPDATE appends an immutable node version with only source-owned times, rewires affected membership edges and preserves prior history. Counter allocation is deferred with the source transaction; neither LIVE nor BACKFILL precomputes admission or supplies missing temporal proof.';
 REVOKE ALL ON FUNCTION gov_repo.hub_rm_append_source_v1(p_table regclass,p_row jsonb,p_basis text,p_operation text) FROM PUBLIC,anon,authenticated,service_role;
 
-CREATE FUNCTION gov_repo.hub_rm_queue_source_v1() RETURNS trigger LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET timezone='UTC' AS $fn$
+CREATE FUNCTION gov_repo.hub_rm_prepare_scope_v1() RETURNS void LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET timezone='UTC' AS $fn$
+DECLARE v_oid oid; BEGIN
+ v_oid:=to_regclass('pg_temp.hub_rm_lock_scope');
+ IF v_oid IS NULL THEN
+  CREATE TEMP TABLE hub_rm_lock_scope(organisation_id uuid NOT NULL,locked boolean NOT NULL DEFAULT false,CONSTRAINT hub_rm_lock_scope_pkey PRIMARY KEY(organisation_id)) ON COMMIT DELETE ROWS;
+  REVOKE ALL ON TABLE pg_temp.hub_rm_lock_scope FROM PUBLIC,anon,authenticated,service_role;
+  COMMENT ON TABLE pg_temp.hub_rm_lock_scope IS 'Private transaction lock-order control: touched organisation IDs and lock state only; never source events, projection payloads, staging rows or evidence. Emptied at commit.';
+  COMMENT ON COLUMN pg_temp.hub_rm_lock_scope.organisation_id IS 'Organisation whose head must be locked in ascending UUID order during deferred projection.';
+  COMMENT ON COLUMN pg_temp.hub_rm_lock_scope.locked IS 'Private flag that this transaction already holds the organisation head; later lower unlocked IDs require retry.';
+  COMMENT ON CONSTRAINT hub_rm_lock_scope_pkey ON pg_temp.hub_rm_lock_scope IS 'One private lock-order marker per organisation in the current transaction.';
+  COMMENT ON INDEX pg_temp.hub_rm_lock_scope_pkey IS 'Indexed exact organisation lock-state lookup; contains no source or read-model data.';
+  v_oid:=to_regclass('pg_temp.hub_rm_lock_scope');
+ END IF;
+ IF NOT EXISTS(SELECT 1 FROM pg_class c WHERE c.oid=v_oid AND c.relnamespace=pg_my_temp_schema() AND c.relkind='r' AND c.relowner='postgres'::regrole
+  AND NOT EXISTS(SELECT 1 FROM aclexplode(coalesce(c.relacl,acldefault('r',c.relowner))) a WHERE a.grantee<>'postgres'::regrole)) THEN
+  RAISE EXCEPTION 'HUB_RM_PRIVATE_SCOPE_REQUIRED' USING ERRCODE='42501';
+ END IF;
+END;
+$fn$;
+COMMENT ON FUNCTION gov_repo.hub_rm_prepare_scope_v1() IS 'Private head-lock scope only, owned by postgres with no app ACL. Rejects planted temporary relations before qualified access. It stores no NEW tuples and does not batch, stage, copy or flush projection evidence.';
+REVOKE ALL ON FUNCTION gov_repo.hub_rm_prepare_scope_v1() FROM PUBLIC,anon,authenticated,service_role;
+
+CREATE FUNCTION gov_repo.hub_rm_note_organisation_v1() RETURNS trigger LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET timezone='UTC' AS $fn$
 BEGIN
- PERFORM gov_repo.hub_rm_prepare_batch_v1();
- INSERT INTO pg_temp.hub_rm_events VALUES(nextval('pg_temp.hub_rm_stage_seq'::regclass),NEW.organisation_id,TG_RELID,to_jsonb(NEW),TG_OP);
+ PERFORM gov_repo.hub_rm_prepare_scope_v1();
+ INSERT INTO pg_temp.hub_rm_lock_scope(organisation_id) VALUES(NEW.organisation_id) ON CONFLICT DO NOTHING;
  RETURN NULL;
 END;
 $fn$;
-COMMENT ON FUNCTION gov_repo.hub_rm_queue_source_v1() IS 'Private immediate event collector stores exact NEW/operation in ACL-private backend-local control buffers. No durable model write or head lock occurs in the governed source transaction body.';
-REVOKE ALL ON FUNCTION gov_repo.hub_rm_queue_source_v1() FROM PUBLIC,anon,authenticated,service_role;
+COMMENT ON FUNCTION gov_repo.hub_rm_note_organisation_v1() IS 'Notes only the organisation identity for globally ordered deferred head locks. Source body never locks or updates a durable head; exact NEW tuples stay in PostgreSQL deferred row-trigger events.';
+REVOKE ALL ON FUNCTION gov_repo.hub_rm_note_organisation_v1() FROM PUBLIC,anon,authenticated,service_role;
 
-CREATE FUNCTION gov_repo.hub_rm_flush_batch_v1() RETURNS void LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET timezone='UTC' AS $fn$
-DECLARE v_org uuid; e record; v_nodes bigint; v_edges bigint; v_members bigint; v_start bigint; BEGIN
- PERFORM gov_repo.hub_rm_prepare_batch_v1();
- IF NOT EXISTS(SELECT 1 FROM pg_temp.hub_rm_events) THEN RETURN; END IF;
- -- Acquire every organisation head before projecting any event, in UUID order.
- FOR v_org IN SELECT DISTINCT organisation_id FROM pg_temp.hub_rm_events ORDER BY organisation_id LOOP
-  IF NOT EXISTS(SELECT 1 FROM pg_temp.hub_rm_locked_heads WHERE organisation_id=v_org)
-   AND EXISTS(SELECT 1 FROM pg_temp.hub_rm_locked_heads WHERE organisation_id>v_org) THEN
+CREATE FUNCTION gov_repo.hub_rm_lock_heads_v1(p_org uuid) RETURNS void LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET timezone='UTC' AS $fn$
+DECLARE v_org uuid; BEGIN
+ PERFORM gov_repo.hub_rm_prepare_scope_v1();
+ INSERT INTO pg_temp.hub_rm_lock_scope(organisation_id) VALUES(p_org) ON CONFLICT DO NOTHING;
+ FOR v_org IN SELECT organisation_id FROM pg_temp.hub_rm_lock_scope WHERE NOT locked ORDER BY organisation_id LOOP
+  IF EXISTS(SELECT 1 FROM pg_temp.hub_rm_lock_scope WHERE locked AND organisation_id>v_org) THEN
    RAISE EXCEPTION 'HUB_RM_LOCK_ORDER_RETRY' USING ERRCODE='40001';
   END IF;
   INSERT INTO gov_repo.hub_rm_ledger_head VALUES(v_org,0) ON CONFLICT DO NOTHING;
   PERFORM 1 FROM gov_repo.hub_rm_ledger_head WHERE organisation_id=v_org FOR UPDATE;
-  INSERT INTO pg_temp.hub_rm_locked_heads VALUES(v_org) ON CONFLICT DO NOTHING;
+  UPDATE pg_temp.hub_rm_lock_scope SET locked=true WHERE organisation_id=v_org;
  END LOOP;
- FOR e IN SELECT * FROM pg_temp.hub_rm_events ORDER BY organisation_id,event_seq LOOP
-  PERFORM gov_repo.hub_rm_append_source_v1(e.source_table,e.source_row,'LIVE',e.operation);
- END LOOP;
- FOR v_org IN SELECT DISTINCT organisation_id FROM pg_temp.hub_rm_events ORDER BY organisation_id LOOP
-  SELECT count(*) INTO v_nodes FROM pg_temp.hub_rm_stage_node WHERE organisation_id=v_org;
-  SELECT count(*) INTO v_edges FROM pg_temp.hub_rm_stage_edge WHERE organisation_id=v_org;
-  SELECT count(*) INTO v_members FROM pg_temp.hub_rm_stage_member WHERE organisation_id=v_org;
-  IF v_nodes+v_edges+v_members=0 THEN CONTINUE; END IF;
-  v_start:=gov_repo.hub_rm_next_v1(v_org,v_nodes+v_edges+v_members)-v_nodes-v_edges-v_members;
-  INSERT INTO gov_repo.hub_rm_node
-   SELECT n.organisation_id,n.node_key,n.record_type,n.source_table,n.source_pk,n.record_version,n.component,n.effective_from,n.valid_from,n.valid_to,n.decided_at,n.source_recorded_at,n.source_created_at,n.source_updated_at,n.source_observed_at,n.source_captured_at,n.source_started_at,n.source_completed_at,n.source_requested_at,n.source_evaluated_at,n.source_applied_at,n.state_digest,v_start+row_number() OVER(ORDER BY n.ledger_seq),n.recorded_at,n.receipt_basis FROM pg_temp.hub_rm_stage_node n WHERE organisation_id=v_org;
-  INSERT INTO gov_repo.hub_rm_edge
-   SELECT n.organisation_id,n.parent_key,n.child_key,n.edge_kind,n.valid_from,n.valid_to,n.decided_at,n.source_recorded_at,n.source_created_at,n.source_updated_at,n.source_observed_at,n.source_captured_at,n.source_started_at,n.source_completed_at,n.source_requested_at,n.source_evaluated_at,n.source_applied_at,v_start+v_nodes+row_number() OVER(ORDER BY n.ledger_seq),n.recorded_at,n.receipt_basis FROM pg_temp.hub_rm_stage_edge n WHERE organisation_id=v_org;
-  INSERT INTO gov_repo.hub_rm_subject_member
-   SELECT organisation_id,subject_key,node_key,v_start+v_nodes+v_edges+row_number() OVER(ORDER BY ledger_seq) FROM pg_temp.hub_rm_stage_member WHERE organisation_id=v_org;
- END LOOP;
- TRUNCATE pg_temp.hub_rm_events,pg_temp.hub_rm_stage_node,pg_temp.hub_rm_stage_edge,pg_temp.hub_rm_stage_member;
 END;
 $fn$;
-COMMENT ON FUNCTION gov_repo.hub_rm_flush_batch_v1() IS 'One deferred append batch: lock all touched organisation heads in ascending UUID order, stage exact events, count all appended rows, reserve one exact block per organisation and assign row_number offsets. At most one head UPDATE per organisation per batch. Rollback includes buffers and durable writes; no receipt is temporal proof.';
-REVOKE ALL ON FUNCTION gov_repo.hub_rm_flush_batch_v1() FROM PUBLIC,anon,authenticated,service_role;
+COMMENT ON FUNCTION gov_repo.hub_rm_lock_heads_v1(p_org uuid) IS 'Locks every touched organisation head once in ascending UUID order before the first direct source append. Later immediate drains cannot acquire a new lower head: SQLSTATE 40001 requires a fresh correctly ordered transaction. No allocation or projection staging occurs here.';
+REVOKE ALL ON FUNCTION gov_repo.hub_rm_lock_heads_v1(p_org uuid) FROM PUBLIC,anon,authenticated,service_role;
 
 CREATE FUNCTION gov_repo.hub_rm_project_source_v1() RETURNS trigger LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog,pg_temp SET timezone='UTC' AS $fn$
-BEGIN PERFORM gov_repo.hub_rm_flush_batch_v1(); RETURN NULL; END;
+BEGIN
+ PERFORM gov_repo.hub_rm_lock_heads_v1(NEW.organisation_id);
+ PERFORM gov_repo.hub_rm_append_source_v1(TG_RELID,to_jsonb(NEW),'LIVE',TG_OP);
+ RETURN NULL;
+END;
 $fn$;
-COMMENT ON FUNCTION gov_repo.hub_rm_project_source_v1() IS 'Deferred entry flushes the transaction event batch once; later row events find an empty queue. Exact NEW tuples were captured privately, and all tenant head locks are acquired only here, in organisation order.';
+COMMENT ON FUNCTION gov_repo.hub_rm_project_source_v1() IS 'DEC-TA-003-RM1A-ALLOCATOR: direct deferred row projection using the 9fd7d9f per-append allocator, after ascending organisation head locks. No source-event queue, staging/view/copy/flush; unchanged UPDATE digest appends no version. Future bulk writers must use set-based projection.';
 REVOKE ALL ON FUNCTION gov_repo.hub_rm_project_source_v1() FROM PUBLIC,anon,authenticated,service_role;
 
 
@@ -753,9 +699,9 @@ $fn$;
 COMMENT ON FUNCTION gov_repo.hub_rm_backfill_v1() IS 'One-time BACKFILL projection by source sets and same-organisation equality joins; recursive UNION computes cycle-safe membership supersets. No correlated subselect, per-source-row SQL call or precomputed admission. Source-owned coordinates preserve history; BACKFILL receipts never prove temporal admission.';
 REVOKE ALL ON FUNCTION gov_repo.hub_rm_backfill_v1() FROM PUBLIC,anon,authenticated,service_role;
 
-CREATE TRIGGER hub_rm_collect AFTER INSERT OR UPDATE ON gov_repo.acquisition_runs FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_queue_source_v1();
-COMMENT ON TRIGGER hub_rm_collect ON gov_repo.acquisition_runs IS 'Collect exact source events privately without a ledger head lock; name sorts before hub_rm_project also under explicit immediate constraints. Deferred projection drains the transaction batch.';
-ALTER TABLE gov_repo.acquisition_runs ENABLE ALWAYS TRIGGER hub_rm_collect;
+CREATE TRIGGER hub_rm_collect_scope AFTER INSERT OR UPDATE ON gov_repo.acquisition_runs FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_note_organisation_v1();
+COMMENT ON TRIGGER hub_rm_collect_scope ON gov_repo.acquisition_runs IS 'Records only touched organisation IDs in private lock-order control; sorts before hub_rm_project even when constraints are explicitly immediate. No source row data is collected.';
+ALTER TABLE gov_repo.acquisition_runs ENABLE ALWAYS TRIGGER hub_rm_collect_scope;
 CREATE CONSTRAINT TRIGGER hub_rm_project AFTER INSERT OR UPDATE ON gov_repo.acquisition_runs DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_project_source_v1();
 COMMENT ON TRIGGER hub_rm_project ON gov_repo.acquisition_runs IS 'Deferred LIVE source projection for acquisition_runs; row event preserved until deferred execution, counter row lock only then, atomic rollback with source.';
 ALTER TABLE gov_repo.acquisition_runs ENABLE ALWAYS TRIGGER hub_rm_project;
@@ -763,9 +709,9 @@ CREATE TRIGGER hub_rm_source_no_delete BEFORE DELETE ON gov_repo.acquisition_run
 COMMENT ON TRIGGER hub_rm_source_no_delete ON gov_repo.acquisition_runs IS 'DEC-TA-003-RM1A-SOURCE-DELETE: governance never silently deletes; reject source DELETE including replica mode. Governed elimination, tombstones and logical-restore procedure are required before the first real customer.';
 ALTER TABLE gov_repo.acquisition_runs ENABLE ALWAYS TRIGGER hub_rm_source_no_delete;
 
-CREATE TRIGGER hub_rm_collect AFTER INSERT OR UPDATE ON gov_repo.discovery_candidates FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_queue_source_v1();
-COMMENT ON TRIGGER hub_rm_collect ON gov_repo.discovery_candidates IS 'Collect exact source events privately without a ledger head lock; name sorts before hub_rm_project also under explicit immediate constraints. Deferred projection drains the transaction batch.';
-ALTER TABLE gov_repo.discovery_candidates ENABLE ALWAYS TRIGGER hub_rm_collect;
+CREATE TRIGGER hub_rm_collect_scope AFTER INSERT OR UPDATE ON gov_repo.discovery_candidates FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_note_organisation_v1();
+COMMENT ON TRIGGER hub_rm_collect_scope ON gov_repo.discovery_candidates IS 'Records only touched organisation IDs in private lock-order control; sorts before hub_rm_project even when constraints are explicitly immediate. No source row data is collected.';
+ALTER TABLE gov_repo.discovery_candidates ENABLE ALWAYS TRIGGER hub_rm_collect_scope;
 CREATE CONSTRAINT TRIGGER hub_rm_project AFTER INSERT OR UPDATE ON gov_repo.discovery_candidates DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_project_source_v1();
 COMMENT ON TRIGGER hub_rm_project ON gov_repo.discovery_candidates IS 'Deferred LIVE source projection for discovery_candidates; row event preserved until deferred execution, counter row lock only then, atomic rollback with source.';
 ALTER TABLE gov_repo.discovery_candidates ENABLE ALWAYS TRIGGER hub_rm_project;
@@ -773,9 +719,9 @@ CREATE TRIGGER hub_rm_source_no_delete BEFORE DELETE ON gov_repo.discovery_candi
 COMMENT ON TRIGGER hub_rm_source_no_delete ON gov_repo.discovery_candidates IS 'DEC-TA-003-RM1A-SOURCE-DELETE: governance never silently deletes; reject source DELETE including replica mode. Governed elimination, tombstones and logical-restore procedure are required before the first real customer.';
 ALTER TABLE gov_repo.discovery_candidates ENABLE ALWAYS TRIGGER hub_rm_source_no_delete;
 
-CREATE TRIGGER hub_rm_collect AFTER INSERT OR UPDATE ON gov_repo.discovery_evidence FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_queue_source_v1();
-COMMENT ON TRIGGER hub_rm_collect ON gov_repo.discovery_evidence IS 'Collect exact source events privately without a ledger head lock; name sorts before hub_rm_project also under explicit immediate constraints. Deferred projection drains the transaction batch.';
-ALTER TABLE gov_repo.discovery_evidence ENABLE ALWAYS TRIGGER hub_rm_collect;
+CREATE TRIGGER hub_rm_collect_scope AFTER INSERT OR UPDATE ON gov_repo.discovery_evidence FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_note_organisation_v1();
+COMMENT ON TRIGGER hub_rm_collect_scope ON gov_repo.discovery_evidence IS 'Records only touched organisation IDs in private lock-order control; sorts before hub_rm_project even when constraints are explicitly immediate. No source row data is collected.';
+ALTER TABLE gov_repo.discovery_evidence ENABLE ALWAYS TRIGGER hub_rm_collect_scope;
 CREATE CONSTRAINT TRIGGER hub_rm_project AFTER INSERT OR UPDATE ON gov_repo.discovery_evidence DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_project_source_v1();
 COMMENT ON TRIGGER hub_rm_project ON gov_repo.discovery_evidence IS 'Deferred LIVE source projection for discovery_evidence; row event preserved until deferred execution, counter row lock only then, atomic rollback with source.';
 ALTER TABLE gov_repo.discovery_evidence ENABLE ALWAYS TRIGGER hub_rm_project;
@@ -783,9 +729,9 @@ CREATE TRIGGER hub_rm_source_no_delete BEFORE DELETE ON gov_repo.discovery_evide
 COMMENT ON TRIGGER hub_rm_source_no_delete ON gov_repo.discovery_evidence IS 'DEC-TA-003-RM1A-SOURCE-DELETE: governance never silently deletes; reject source DELETE including replica mode. Governed elimination, tombstones and logical-restore procedure are required before the first real customer.';
 ALTER TABLE gov_repo.discovery_evidence ENABLE ALWAYS TRIGGER hub_rm_source_no_delete;
 
-CREATE TRIGGER hub_rm_collect AFTER INSERT OR UPDATE ON gov_repo.source_assertions FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_queue_source_v1();
-COMMENT ON TRIGGER hub_rm_collect ON gov_repo.source_assertions IS 'Collect exact source events privately without a ledger head lock; name sorts before hub_rm_project also under explicit immediate constraints. Deferred projection drains the transaction batch.';
-ALTER TABLE gov_repo.source_assertions ENABLE ALWAYS TRIGGER hub_rm_collect;
+CREATE TRIGGER hub_rm_collect_scope AFTER INSERT OR UPDATE ON gov_repo.source_assertions FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_note_organisation_v1();
+COMMENT ON TRIGGER hub_rm_collect_scope ON gov_repo.source_assertions IS 'Records only touched organisation IDs in private lock-order control; sorts before hub_rm_project even when constraints are explicitly immediate. No source row data is collected.';
+ALTER TABLE gov_repo.source_assertions ENABLE ALWAYS TRIGGER hub_rm_collect_scope;
 CREATE CONSTRAINT TRIGGER hub_rm_project AFTER INSERT OR UPDATE ON gov_repo.source_assertions DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_project_source_v1();
 COMMENT ON TRIGGER hub_rm_project ON gov_repo.source_assertions IS 'Deferred LIVE source projection for source_assertions; row event preserved until deferred execution, counter row lock only then, atomic rollback with source.';
 ALTER TABLE gov_repo.source_assertions ENABLE ALWAYS TRIGGER hub_rm_project;
@@ -793,9 +739,9 @@ CREATE TRIGGER hub_rm_source_no_delete BEFORE DELETE ON gov_repo.source_assertio
 COMMENT ON TRIGGER hub_rm_source_no_delete ON gov_repo.source_assertions IS 'DEC-TA-003-RM1A-SOURCE-DELETE: governance never silently deletes; reject source DELETE including replica mode. Governed elimination, tombstones and logical-restore procedure are required before the first real customer.';
 ALTER TABLE gov_repo.source_assertions ENABLE ALWAYS TRIGGER hub_rm_source_no_delete;
 
-CREATE TRIGGER hub_rm_collect AFTER INSERT OR UPDATE ON gov_repo.source_assertion_evidence FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_queue_source_v1();
-COMMENT ON TRIGGER hub_rm_collect ON gov_repo.source_assertion_evidence IS 'Collect exact source events privately without a ledger head lock; name sorts before hub_rm_project also under explicit immediate constraints. Deferred projection drains the transaction batch.';
-ALTER TABLE gov_repo.source_assertion_evidence ENABLE ALWAYS TRIGGER hub_rm_collect;
+CREATE TRIGGER hub_rm_collect_scope AFTER INSERT OR UPDATE ON gov_repo.source_assertion_evidence FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_note_organisation_v1();
+COMMENT ON TRIGGER hub_rm_collect_scope ON gov_repo.source_assertion_evidence IS 'Records only touched organisation IDs in private lock-order control; sorts before hub_rm_project even when constraints are explicitly immediate. No source row data is collected.';
+ALTER TABLE gov_repo.source_assertion_evidence ENABLE ALWAYS TRIGGER hub_rm_collect_scope;
 CREATE CONSTRAINT TRIGGER hub_rm_project AFTER INSERT OR UPDATE ON gov_repo.source_assertion_evidence DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_project_source_v1();
 COMMENT ON TRIGGER hub_rm_project ON gov_repo.source_assertion_evidence IS 'Deferred LIVE source projection for source_assertion_evidence; row event preserved until deferred execution, counter row lock only then, atomic rollback with source.';
 ALTER TABLE gov_repo.source_assertion_evidence ENABLE ALWAYS TRIGGER hub_rm_project;
@@ -803,9 +749,9 @@ CREATE TRIGGER hub_rm_source_no_delete BEFORE DELETE ON gov_repo.source_assertio
 COMMENT ON TRIGGER hub_rm_source_no_delete ON gov_repo.source_assertion_evidence IS 'DEC-TA-003-RM1A-SOURCE-DELETE: governance never silently deletes; reject source DELETE including replica mode. Governed elimination, tombstones and logical-restore procedure are required before the first real customer.';
 ALTER TABLE gov_repo.source_assertion_evidence ENABLE ALWAYS TRIGGER hub_rm_source_no_delete;
 
-CREATE TRIGGER hub_rm_collect AFTER INSERT OR UPDATE ON gov_repo.canonical_objects FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_queue_source_v1();
-COMMENT ON TRIGGER hub_rm_collect ON gov_repo.canonical_objects IS 'Collect exact source events privately without a ledger head lock; name sorts before hub_rm_project also under explicit immediate constraints. Deferred projection drains the transaction batch.';
-ALTER TABLE gov_repo.canonical_objects ENABLE ALWAYS TRIGGER hub_rm_collect;
+CREATE TRIGGER hub_rm_collect_scope AFTER INSERT OR UPDATE ON gov_repo.canonical_objects FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_note_organisation_v1();
+COMMENT ON TRIGGER hub_rm_collect_scope ON gov_repo.canonical_objects IS 'Records only touched organisation IDs in private lock-order control; sorts before hub_rm_project even when constraints are explicitly immediate. No source row data is collected.';
+ALTER TABLE gov_repo.canonical_objects ENABLE ALWAYS TRIGGER hub_rm_collect_scope;
 CREATE CONSTRAINT TRIGGER hub_rm_project AFTER INSERT OR UPDATE ON gov_repo.canonical_objects DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_project_source_v1();
 COMMENT ON TRIGGER hub_rm_project ON gov_repo.canonical_objects IS 'Deferred LIVE source projection for canonical_objects; row event preserved until deferred execution, counter row lock only then, atomic rollback with source.';
 ALTER TABLE gov_repo.canonical_objects ENABLE ALWAYS TRIGGER hub_rm_project;
@@ -813,9 +759,9 @@ CREATE TRIGGER hub_rm_source_no_delete BEFORE DELETE ON gov_repo.canonical_objec
 COMMENT ON TRIGGER hub_rm_source_no_delete ON gov_repo.canonical_objects IS 'DEC-TA-003-RM1A-SOURCE-DELETE: governance never silently deletes; reject source DELETE including replica mode. Governed elimination, tombstones and logical-restore procedure are required before the first real customer.';
 ALTER TABLE gov_repo.canonical_objects ENABLE ALWAYS TRIGGER hub_rm_source_no_delete;
 
-CREATE TRIGGER hub_rm_collect AFTER INSERT OR UPDATE ON gov_repo.canonical_relationships FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_queue_source_v1();
-COMMENT ON TRIGGER hub_rm_collect ON gov_repo.canonical_relationships IS 'Collect exact source events privately without a ledger head lock; name sorts before hub_rm_project also under explicit immediate constraints. Deferred projection drains the transaction batch.';
-ALTER TABLE gov_repo.canonical_relationships ENABLE ALWAYS TRIGGER hub_rm_collect;
+CREATE TRIGGER hub_rm_collect_scope AFTER INSERT OR UPDATE ON gov_repo.canonical_relationships FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_note_organisation_v1();
+COMMENT ON TRIGGER hub_rm_collect_scope ON gov_repo.canonical_relationships IS 'Records only touched organisation IDs in private lock-order control; sorts before hub_rm_project even when constraints are explicitly immediate. No source row data is collected.';
+ALTER TABLE gov_repo.canonical_relationships ENABLE ALWAYS TRIGGER hub_rm_collect_scope;
 CREATE CONSTRAINT TRIGGER hub_rm_project AFTER INSERT OR UPDATE ON gov_repo.canonical_relationships DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_project_source_v1();
 COMMENT ON TRIGGER hub_rm_project ON gov_repo.canonical_relationships IS 'Deferred LIVE source projection for canonical_relationships; row event preserved until deferred execution, counter row lock only then, atomic rollback with source.';
 ALTER TABLE gov_repo.canonical_relationships ENABLE ALWAYS TRIGGER hub_rm_project;
@@ -823,9 +769,9 @@ CREATE TRIGGER hub_rm_source_no_delete BEFORE DELETE ON gov_repo.canonical_relat
 COMMENT ON TRIGGER hub_rm_source_no_delete ON gov_repo.canonical_relationships IS 'DEC-TA-003-RM1A-SOURCE-DELETE: governance never silently deletes; reject source DELETE including replica mode. Governed elimination, tombstones and logical-restore procedure are required before the first real customer.';
 ALTER TABLE gov_repo.canonical_relationships ENABLE ALWAYS TRIGGER hub_rm_source_no_delete;
 
-CREATE TRIGGER hub_rm_collect AFTER INSERT OR UPDATE ON gov_repo.canonical_normalized_object_mappings FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_queue_source_v1();
-COMMENT ON TRIGGER hub_rm_collect ON gov_repo.canonical_normalized_object_mappings IS 'Collect exact source events privately without a ledger head lock; name sorts before hub_rm_project also under explicit immediate constraints. Deferred projection drains the transaction batch.';
-ALTER TABLE gov_repo.canonical_normalized_object_mappings ENABLE ALWAYS TRIGGER hub_rm_collect;
+CREATE TRIGGER hub_rm_collect_scope AFTER INSERT OR UPDATE ON gov_repo.canonical_normalized_object_mappings FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_note_organisation_v1();
+COMMENT ON TRIGGER hub_rm_collect_scope ON gov_repo.canonical_normalized_object_mappings IS 'Records only touched organisation IDs in private lock-order control; sorts before hub_rm_project even when constraints are explicitly immediate. No source row data is collected.';
+ALTER TABLE gov_repo.canonical_normalized_object_mappings ENABLE ALWAYS TRIGGER hub_rm_collect_scope;
 CREATE CONSTRAINT TRIGGER hub_rm_project AFTER INSERT OR UPDATE ON gov_repo.canonical_normalized_object_mappings DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_project_source_v1();
 COMMENT ON TRIGGER hub_rm_project ON gov_repo.canonical_normalized_object_mappings IS 'Deferred LIVE source projection for canonical_normalized_object_mappings; row event preserved until deferred execution, counter row lock only then, atomic rollback with source.';
 ALTER TABLE gov_repo.canonical_normalized_object_mappings ENABLE ALWAYS TRIGGER hub_rm_project;
@@ -833,9 +779,9 @@ CREATE TRIGGER hub_rm_source_no_delete BEFORE DELETE ON gov_repo.canonical_norma
 COMMENT ON TRIGGER hub_rm_source_no_delete ON gov_repo.canonical_normalized_object_mappings IS 'DEC-TA-003-RM1A-SOURCE-DELETE: governance never silently deletes; reject source DELETE including replica mode. Governed elimination, tombstones and logical-restore procedure are required before the first real customer.';
 ALTER TABLE gov_repo.canonical_normalized_object_mappings ENABLE ALWAYS TRIGGER hub_rm_source_no_delete;
 
-CREATE TRIGGER hub_rm_collect AFTER INSERT OR UPDATE ON gov_repo.materialization_operations FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_queue_source_v1();
-COMMENT ON TRIGGER hub_rm_collect ON gov_repo.materialization_operations IS 'Collect exact source events privately without a ledger head lock; name sorts before hub_rm_project also under explicit immediate constraints. Deferred projection drains the transaction batch.';
-ALTER TABLE gov_repo.materialization_operations ENABLE ALWAYS TRIGGER hub_rm_collect;
+CREATE TRIGGER hub_rm_collect_scope AFTER INSERT OR UPDATE ON gov_repo.materialization_operations FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_note_organisation_v1();
+COMMENT ON TRIGGER hub_rm_collect_scope ON gov_repo.materialization_operations IS 'Records only touched organisation IDs in private lock-order control; sorts before hub_rm_project even when constraints are explicitly immediate. No source row data is collected.';
+ALTER TABLE gov_repo.materialization_operations ENABLE ALWAYS TRIGGER hub_rm_collect_scope;
 CREATE CONSTRAINT TRIGGER hub_rm_project AFTER INSERT OR UPDATE ON gov_repo.materialization_operations DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_project_source_v1();
 COMMENT ON TRIGGER hub_rm_project ON gov_repo.materialization_operations IS 'Deferred LIVE source projection for materialization_operations; row event preserved until deferred execution, counter row lock only then, atomic rollback with source.';
 ALTER TABLE gov_repo.materialization_operations ENABLE ALWAYS TRIGGER hub_rm_project;
@@ -843,9 +789,9 @@ CREATE TRIGGER hub_rm_source_no_delete BEFORE DELETE ON gov_repo.materialization
 COMMENT ON TRIGGER hub_rm_source_no_delete ON gov_repo.materialization_operations IS 'DEC-TA-003-RM1A-SOURCE-DELETE: governance never silently deletes; reject source DELETE including replica mode. Governed elimination, tombstones and logical-restore procedure are required before the first real customer.';
 ALTER TABLE gov_repo.materialization_operations ENABLE ALWAYS TRIGGER hub_rm_source_no_delete;
 
-CREATE TRIGGER hub_rm_collect AFTER INSERT OR UPDATE ON gov_repo.outbox_events FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_queue_source_v1();
-COMMENT ON TRIGGER hub_rm_collect ON gov_repo.outbox_events IS 'Collect exact source events privately without a ledger head lock; name sorts before hub_rm_project also under explicit immediate constraints. Deferred projection drains the transaction batch.';
-ALTER TABLE gov_repo.outbox_events ENABLE ALWAYS TRIGGER hub_rm_collect;
+CREATE TRIGGER hub_rm_collect_scope AFTER INSERT OR UPDATE ON gov_repo.outbox_events FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_note_organisation_v1();
+COMMENT ON TRIGGER hub_rm_collect_scope ON gov_repo.outbox_events IS 'Records only touched organisation IDs in private lock-order control; sorts before hub_rm_project even when constraints are explicitly immediate. No source row data is collected.';
+ALTER TABLE gov_repo.outbox_events ENABLE ALWAYS TRIGGER hub_rm_collect_scope;
 CREATE CONSTRAINT TRIGGER hub_rm_project AFTER INSERT OR UPDATE ON gov_repo.outbox_events DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_project_source_v1();
 COMMENT ON TRIGGER hub_rm_project ON gov_repo.outbox_events IS 'Deferred LIVE source projection for outbox_events; row event preserved until deferred execution, counter row lock only then, atomic rollback with source.';
 ALTER TABLE gov_repo.outbox_events ENABLE ALWAYS TRIGGER hub_rm_project;
@@ -853,9 +799,9 @@ CREATE TRIGGER hub_rm_source_no_delete BEFORE DELETE ON gov_repo.outbox_events F
 COMMENT ON TRIGGER hub_rm_source_no_delete ON gov_repo.outbox_events IS 'DEC-TA-003-RM1A-SOURCE-DELETE: governance never silently deletes; reject source DELETE including replica mode. Governed elimination, tombstones and logical-restore procedure are required before the first real customer.';
 ALTER TABLE gov_repo.outbox_events ENABLE ALWAYS TRIGGER hub_rm_source_no_delete;
 
-CREATE TRIGGER hub_rm_collect AFTER INSERT OR UPDATE ON gov_repo.reconciliation_decisions FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_queue_source_v1();
-COMMENT ON TRIGGER hub_rm_collect ON gov_repo.reconciliation_decisions IS 'Collect exact source events privately without a ledger head lock; name sorts before hub_rm_project also under explicit immediate constraints. Deferred projection drains the transaction batch.';
-ALTER TABLE gov_repo.reconciliation_decisions ENABLE ALWAYS TRIGGER hub_rm_collect;
+CREATE TRIGGER hub_rm_collect_scope AFTER INSERT OR UPDATE ON gov_repo.reconciliation_decisions FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_note_organisation_v1();
+COMMENT ON TRIGGER hub_rm_collect_scope ON gov_repo.reconciliation_decisions IS 'Records only touched organisation IDs in private lock-order control; sorts before hub_rm_project even when constraints are explicitly immediate. No source row data is collected.';
+ALTER TABLE gov_repo.reconciliation_decisions ENABLE ALWAYS TRIGGER hub_rm_collect_scope;
 CREATE CONSTRAINT TRIGGER hub_rm_project AFTER INSERT OR UPDATE ON gov_repo.reconciliation_decisions DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_project_source_v1();
 COMMENT ON TRIGGER hub_rm_project ON gov_repo.reconciliation_decisions IS 'Deferred LIVE source projection for reconciliation_decisions; row event preserved until deferred execution, counter row lock only then, atomic rollback with source.';
 ALTER TABLE gov_repo.reconciliation_decisions ENABLE ALWAYS TRIGGER hub_rm_project;
@@ -863,9 +809,9 @@ CREATE TRIGGER hub_rm_source_no_delete BEFORE DELETE ON gov_repo.reconciliation_
 COMMENT ON TRIGGER hub_rm_source_no_delete ON gov_repo.reconciliation_decisions IS 'DEC-TA-003-RM1A-SOURCE-DELETE: governance never silently deletes; reject source DELETE including replica mode. Governed elimination, tombstones and logical-restore procedure are required before the first real customer.';
 ALTER TABLE gov_repo.reconciliation_decisions ENABLE ALWAYS TRIGGER hub_rm_source_no_delete;
 
-CREATE TRIGGER hub_rm_collect AFTER INSERT OR UPDATE ON gov_repo.reconciliation_decision_assertions FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_queue_source_v1();
-COMMENT ON TRIGGER hub_rm_collect ON gov_repo.reconciliation_decision_assertions IS 'Collect exact source events privately without a ledger head lock; name sorts before hub_rm_project also under explicit immediate constraints. Deferred projection drains the transaction batch.';
-ALTER TABLE gov_repo.reconciliation_decision_assertions ENABLE ALWAYS TRIGGER hub_rm_collect;
+CREATE TRIGGER hub_rm_collect_scope AFTER INSERT OR UPDATE ON gov_repo.reconciliation_decision_assertions FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_note_organisation_v1();
+COMMENT ON TRIGGER hub_rm_collect_scope ON gov_repo.reconciliation_decision_assertions IS 'Records only touched organisation IDs in private lock-order control; sorts before hub_rm_project even when constraints are explicitly immediate. No source row data is collected.';
+ALTER TABLE gov_repo.reconciliation_decision_assertions ENABLE ALWAYS TRIGGER hub_rm_collect_scope;
 CREATE CONSTRAINT TRIGGER hub_rm_project AFTER INSERT OR UPDATE ON gov_repo.reconciliation_decision_assertions DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_project_source_v1();
 COMMENT ON TRIGGER hub_rm_project ON gov_repo.reconciliation_decision_assertions IS 'Deferred LIVE source projection for reconciliation_decision_assertions; row event preserved until deferred execution, counter row lock only then, atomic rollback with source.';
 ALTER TABLE gov_repo.reconciliation_decision_assertions ENABLE ALWAYS TRIGGER hub_rm_project;
@@ -873,9 +819,9 @@ CREATE TRIGGER hub_rm_source_no_delete BEFORE DELETE ON gov_repo.reconciliation_
 COMMENT ON TRIGGER hub_rm_source_no_delete ON gov_repo.reconciliation_decision_assertions IS 'DEC-TA-003-RM1A-SOURCE-DELETE: governance never silently deletes; reject source DELETE including replica mode. Governed elimination, tombstones and logical-restore procedure are required before the first real customer.';
 ALTER TABLE gov_repo.reconciliation_decision_assertions ENABLE ALWAYS TRIGGER hub_rm_source_no_delete;
 
-CREATE TRIGGER hub_rm_collect AFTER INSERT OR UPDATE ON gov_repo.reconciliation_decision_evidence FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_queue_source_v1();
-COMMENT ON TRIGGER hub_rm_collect ON gov_repo.reconciliation_decision_evidence IS 'Collect exact source events privately without a ledger head lock; name sorts before hub_rm_project also under explicit immediate constraints. Deferred projection drains the transaction batch.';
-ALTER TABLE gov_repo.reconciliation_decision_evidence ENABLE ALWAYS TRIGGER hub_rm_collect;
+CREATE TRIGGER hub_rm_collect_scope AFTER INSERT OR UPDATE ON gov_repo.reconciliation_decision_evidence FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_note_organisation_v1();
+COMMENT ON TRIGGER hub_rm_collect_scope ON gov_repo.reconciliation_decision_evidence IS 'Records only touched organisation IDs in private lock-order control; sorts before hub_rm_project even when constraints are explicitly immediate. No source row data is collected.';
+ALTER TABLE gov_repo.reconciliation_decision_evidence ENABLE ALWAYS TRIGGER hub_rm_collect_scope;
 CREATE CONSTRAINT TRIGGER hub_rm_project AFTER INSERT OR UPDATE ON gov_repo.reconciliation_decision_evidence DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_project_source_v1();
 COMMENT ON TRIGGER hub_rm_project ON gov_repo.reconciliation_decision_evidence IS 'Deferred LIVE source projection for reconciliation_decision_evidence; row event preserved until deferred execution, counter row lock only then, atomic rollback with source.';
 ALTER TABLE gov_repo.reconciliation_decision_evidence ENABLE ALWAYS TRIGGER hub_rm_project;
@@ -883,9 +829,9 @@ CREATE TRIGGER hub_rm_source_no_delete BEFORE DELETE ON gov_repo.reconciliation_
 COMMENT ON TRIGGER hub_rm_source_no_delete ON gov_repo.reconciliation_decision_evidence IS 'DEC-TA-003-RM1A-SOURCE-DELETE: governance never silently deletes; reject source DELETE including replica mode. Governed elimination, tombstones and logical-restore procedure are required before the first real customer.';
 ALTER TABLE gov_repo.reconciliation_decision_evidence ENABLE ALWAYS TRIGGER hub_rm_source_no_delete;
 
-CREATE TRIGGER hub_rm_collect AFTER INSERT OR UPDATE ON gov_repo.reconciliation_decision_merge_members FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_queue_source_v1();
-COMMENT ON TRIGGER hub_rm_collect ON gov_repo.reconciliation_decision_merge_members IS 'Collect exact source events privately without a ledger head lock; name sorts before hub_rm_project also under explicit immediate constraints. Deferred projection drains the transaction batch.';
-ALTER TABLE gov_repo.reconciliation_decision_merge_members ENABLE ALWAYS TRIGGER hub_rm_collect;
+CREATE TRIGGER hub_rm_collect_scope AFTER INSERT OR UPDATE ON gov_repo.reconciliation_decision_merge_members FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_note_organisation_v1();
+COMMENT ON TRIGGER hub_rm_collect_scope ON gov_repo.reconciliation_decision_merge_members IS 'Records only touched organisation IDs in private lock-order control; sorts before hub_rm_project even when constraints are explicitly immediate. No source row data is collected.';
+ALTER TABLE gov_repo.reconciliation_decision_merge_members ENABLE ALWAYS TRIGGER hub_rm_collect_scope;
 CREATE CONSTRAINT TRIGGER hub_rm_project AFTER INSERT OR UPDATE ON gov_repo.reconciliation_decision_merge_members DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_project_source_v1();
 COMMENT ON TRIGGER hub_rm_project ON gov_repo.reconciliation_decision_merge_members IS 'Deferred LIVE source projection for reconciliation_decision_merge_members; row event preserved until deferred execution, counter row lock only then, atomic rollback with source.';
 ALTER TABLE gov_repo.reconciliation_decision_merge_members ENABLE ALWAYS TRIGGER hub_rm_project;
@@ -893,9 +839,9 @@ CREATE TRIGGER hub_rm_source_no_delete BEFORE DELETE ON gov_repo.reconciliation_
 COMMENT ON TRIGGER hub_rm_source_no_delete ON gov_repo.reconciliation_decision_merge_members IS 'DEC-TA-003-RM1A-SOURCE-DELETE: governance never silently deletes; reject source DELETE including replica mode. Governed elimination, tombstones and logical-restore procedure are required before the first real customer.';
 ALTER TABLE gov_repo.reconciliation_decision_merge_members ENABLE ALWAYS TRIGGER hub_rm_source_no_delete;
 
-CREATE TRIGGER hub_rm_collect AFTER INSERT OR UPDATE ON gov_repo.reconciliation_invocations FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_queue_source_v1();
-COMMENT ON TRIGGER hub_rm_collect ON gov_repo.reconciliation_invocations IS 'Collect exact source events privately without a ledger head lock; name sorts before hub_rm_project also under explicit immediate constraints. Deferred projection drains the transaction batch.';
-ALTER TABLE gov_repo.reconciliation_invocations ENABLE ALWAYS TRIGGER hub_rm_collect;
+CREATE TRIGGER hub_rm_collect_scope AFTER INSERT OR UPDATE ON gov_repo.reconciliation_invocations FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_note_organisation_v1();
+COMMENT ON TRIGGER hub_rm_collect_scope ON gov_repo.reconciliation_invocations IS 'Records only touched organisation IDs in private lock-order control; sorts before hub_rm_project even when constraints are explicitly immediate. No source row data is collected.';
+ALTER TABLE gov_repo.reconciliation_invocations ENABLE ALWAYS TRIGGER hub_rm_collect_scope;
 CREATE CONSTRAINT TRIGGER hub_rm_project AFTER INSERT OR UPDATE ON gov_repo.reconciliation_invocations DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_project_source_v1();
 COMMENT ON TRIGGER hub_rm_project ON gov_repo.reconciliation_invocations IS 'Deferred LIVE source projection for reconciliation_invocations; row event preserved until deferred execution, counter row lock only then, atomic rollback with source.';
 ALTER TABLE gov_repo.reconciliation_invocations ENABLE ALWAYS TRIGGER hub_rm_project;
@@ -903,9 +849,9 @@ CREATE TRIGGER hub_rm_source_no_delete BEFORE DELETE ON gov_repo.reconciliation_
 COMMENT ON TRIGGER hub_rm_source_no_delete ON gov_repo.reconciliation_invocations IS 'DEC-TA-003-RM1A-SOURCE-DELETE: governance never silently deletes; reject source DELETE including replica mode. Governed elimination, tombstones and logical-restore procedure are required before the first real customer.';
 ALTER TABLE gov_repo.reconciliation_invocations ENABLE ALWAYS TRIGGER hub_rm_source_no_delete;
 
-CREATE TRIGGER hub_rm_collect AFTER INSERT OR UPDATE ON gov_repo.authorization_decisions FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_queue_source_v1();
-COMMENT ON TRIGGER hub_rm_collect ON gov_repo.authorization_decisions IS 'Collect exact source events privately without a ledger head lock; name sorts before hub_rm_project also under explicit immediate constraints. Deferred projection drains the transaction batch.';
-ALTER TABLE gov_repo.authorization_decisions ENABLE ALWAYS TRIGGER hub_rm_collect;
+CREATE TRIGGER hub_rm_collect_scope AFTER INSERT OR UPDATE ON gov_repo.authorization_decisions FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_note_organisation_v1();
+COMMENT ON TRIGGER hub_rm_collect_scope ON gov_repo.authorization_decisions IS 'Records only touched organisation IDs in private lock-order control; sorts before hub_rm_project even when constraints are explicitly immediate. No source row data is collected.';
+ALTER TABLE gov_repo.authorization_decisions ENABLE ALWAYS TRIGGER hub_rm_collect_scope;
 CREATE CONSTRAINT TRIGGER hub_rm_project AFTER INSERT OR UPDATE ON gov_repo.authorization_decisions DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_project_source_v1();
 COMMENT ON TRIGGER hub_rm_project ON gov_repo.authorization_decisions IS 'Deferred LIVE source projection for authorization_decisions; row event preserved until deferred execution, counter row lock only then, atomic rollback with source.';
 ALTER TABLE gov_repo.authorization_decisions ENABLE ALWAYS TRIGGER hub_rm_project;
@@ -913,9 +859,9 @@ CREATE TRIGGER hub_rm_source_no_delete BEFORE DELETE ON gov_repo.authorization_d
 COMMENT ON TRIGGER hub_rm_source_no_delete ON gov_repo.authorization_decisions IS 'DEC-TA-003-RM1A-SOURCE-DELETE: governance never silently deletes; reject source DELETE including replica mode. Governed elimination, tombstones and logical-restore procedure are required before the first real customer.';
 ALTER TABLE gov_repo.authorization_decisions ENABLE ALWAYS TRIGGER hub_rm_source_no_delete;
 
-CREATE TRIGGER hub_rm_collect AFTER INSERT OR UPDATE ON gov_repo.review_subjects FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_queue_source_v1();
-COMMENT ON TRIGGER hub_rm_collect ON gov_repo.review_subjects IS 'Collect exact source events privately without a ledger head lock; name sorts before hub_rm_project also under explicit immediate constraints. Deferred projection drains the transaction batch.';
-ALTER TABLE gov_repo.review_subjects ENABLE ALWAYS TRIGGER hub_rm_collect;
+CREATE TRIGGER hub_rm_collect_scope AFTER INSERT OR UPDATE ON gov_repo.review_subjects FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_note_organisation_v1();
+COMMENT ON TRIGGER hub_rm_collect_scope ON gov_repo.review_subjects IS 'Records only touched organisation IDs in private lock-order control; sorts before hub_rm_project even when constraints are explicitly immediate. No source row data is collected.';
+ALTER TABLE gov_repo.review_subjects ENABLE ALWAYS TRIGGER hub_rm_collect_scope;
 CREATE CONSTRAINT TRIGGER hub_rm_project AFTER INSERT OR UPDATE ON gov_repo.review_subjects DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_project_source_v1();
 COMMENT ON TRIGGER hub_rm_project ON gov_repo.review_subjects IS 'Deferred LIVE source projection for review_subjects; row event preserved until deferred execution, counter row lock only then, atomic rollback with source.';
 ALTER TABLE gov_repo.review_subjects ENABLE ALWAYS TRIGGER hub_rm_project;
@@ -923,9 +869,9 @@ CREATE TRIGGER hub_rm_source_no_delete BEFORE DELETE ON gov_repo.review_subjects
 COMMENT ON TRIGGER hub_rm_source_no_delete ON gov_repo.review_subjects IS 'DEC-TA-003-RM1A-SOURCE-DELETE: governance never silently deletes; reject source DELETE including replica mode. Governed elimination, tombstones and logical-restore procedure are required before the first real customer.';
 ALTER TABLE gov_repo.review_subjects ENABLE ALWAYS TRIGGER hub_rm_source_no_delete;
 
-CREATE TRIGGER hub_rm_collect AFTER INSERT OR UPDATE ON gov_repo.agent_version_technical_profiles FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_queue_source_v1();
-COMMENT ON TRIGGER hub_rm_collect ON gov_repo.agent_version_technical_profiles IS 'Collect exact source events privately without a ledger head lock; name sorts before hub_rm_project also under explicit immediate constraints. Deferred projection drains the transaction batch.';
-ALTER TABLE gov_repo.agent_version_technical_profiles ENABLE ALWAYS TRIGGER hub_rm_collect;
+CREATE TRIGGER hub_rm_collect_scope AFTER INSERT OR UPDATE ON gov_repo.agent_version_technical_profiles FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_note_organisation_v1();
+COMMENT ON TRIGGER hub_rm_collect_scope ON gov_repo.agent_version_technical_profiles IS 'Records only touched organisation IDs in private lock-order control; sorts before hub_rm_project even when constraints are explicitly immediate. No source row data is collected.';
+ALTER TABLE gov_repo.agent_version_technical_profiles ENABLE ALWAYS TRIGGER hub_rm_collect_scope;
 CREATE CONSTRAINT TRIGGER hub_rm_project AFTER INSERT OR UPDATE ON gov_repo.agent_version_technical_profiles DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_project_source_v1();
 COMMENT ON TRIGGER hub_rm_project ON gov_repo.agent_version_technical_profiles IS 'Deferred LIVE source projection for agent_version_technical_profiles; row event preserved until deferred execution, counter row lock only then, atomic rollback with source.';
 ALTER TABLE gov_repo.agent_version_technical_profiles ENABLE ALWAYS TRIGGER hub_rm_project;
@@ -933,9 +879,9 @@ CREATE TRIGGER hub_rm_source_no_delete BEFORE DELETE ON gov_repo.agent_version_t
 COMMENT ON TRIGGER hub_rm_source_no_delete ON gov_repo.agent_version_technical_profiles IS 'DEC-TA-003-RM1A-SOURCE-DELETE: governance never silently deletes; reject source DELETE including replica mode. Governed elimination, tombstones and logical-restore procedure are required before the first real customer.';
 ALTER TABLE gov_repo.agent_version_technical_profiles ENABLE ALWAYS TRIGGER hub_rm_source_no_delete;
 
-CREATE TRIGGER hub_rm_collect AFTER INSERT OR UPDATE ON gov_repo.agent_version_technical_profile_proposals FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_queue_source_v1();
-COMMENT ON TRIGGER hub_rm_collect ON gov_repo.agent_version_technical_profile_proposals IS 'Collect exact source events privately without a ledger head lock; name sorts before hub_rm_project also under explicit immediate constraints. Deferred projection drains the transaction batch.';
-ALTER TABLE gov_repo.agent_version_technical_profile_proposals ENABLE ALWAYS TRIGGER hub_rm_collect;
+CREATE TRIGGER hub_rm_collect_scope AFTER INSERT OR UPDATE ON gov_repo.agent_version_technical_profile_proposals FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_note_organisation_v1();
+COMMENT ON TRIGGER hub_rm_collect_scope ON gov_repo.agent_version_technical_profile_proposals IS 'Records only touched organisation IDs in private lock-order control; sorts before hub_rm_project even when constraints are explicitly immediate. No source row data is collected.';
+ALTER TABLE gov_repo.agent_version_technical_profile_proposals ENABLE ALWAYS TRIGGER hub_rm_collect_scope;
 CREATE CONSTRAINT TRIGGER hub_rm_project AFTER INSERT OR UPDATE ON gov_repo.agent_version_technical_profile_proposals DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_project_source_v1();
 COMMENT ON TRIGGER hub_rm_project ON gov_repo.agent_version_technical_profile_proposals IS 'Deferred LIVE source projection for agent_version_technical_profile_proposals; row event preserved until deferred execution, counter row lock only then, atomic rollback with source.';
 ALTER TABLE gov_repo.agent_version_technical_profile_proposals ENABLE ALWAYS TRIGGER hub_rm_project;
@@ -943,9 +889,9 @@ CREATE TRIGGER hub_rm_source_no_delete BEFORE DELETE ON gov_repo.agent_version_t
 COMMENT ON TRIGGER hub_rm_source_no_delete ON gov_repo.agent_version_technical_profile_proposals IS 'DEC-TA-003-RM1A-SOURCE-DELETE: governance never silently deletes; reject source DELETE including replica mode. Governed elimination, tombstones and logical-restore procedure are required before the first real customer.';
 ALTER TABLE gov_repo.agent_version_technical_profile_proposals ENABLE ALWAYS TRIGGER hub_rm_source_no_delete;
 
-CREATE TRIGGER hub_rm_collect AFTER INSERT OR UPDATE ON gov_repo.agent_version_technical_profile_proposal_field_assertions FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_queue_source_v1();
-COMMENT ON TRIGGER hub_rm_collect ON gov_repo.agent_version_technical_profile_proposal_field_assertions IS 'Collect exact source events privately without a ledger head lock; name sorts before hub_rm_project also under explicit immediate constraints. Deferred projection drains the transaction batch.';
-ALTER TABLE gov_repo.agent_version_technical_profile_proposal_field_assertions ENABLE ALWAYS TRIGGER hub_rm_collect;
+CREATE TRIGGER hub_rm_collect_scope AFTER INSERT OR UPDATE ON gov_repo.agent_version_technical_profile_proposal_field_assertions FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_note_organisation_v1();
+COMMENT ON TRIGGER hub_rm_collect_scope ON gov_repo.agent_version_technical_profile_proposal_field_assertions IS 'Records only touched organisation IDs in private lock-order control; sorts before hub_rm_project even when constraints are explicitly immediate. No source row data is collected.';
+ALTER TABLE gov_repo.agent_version_technical_profile_proposal_field_assertions ENABLE ALWAYS TRIGGER hub_rm_collect_scope;
 CREATE CONSTRAINT TRIGGER hub_rm_project AFTER INSERT OR UPDATE ON gov_repo.agent_version_technical_profile_proposal_field_assertions DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_project_source_v1();
 COMMENT ON TRIGGER hub_rm_project ON gov_repo.agent_version_technical_profile_proposal_field_assertions IS 'Deferred LIVE source projection for agent_version_technical_profile_proposal_field_assertions; row event preserved until deferred execution, counter row lock only then, atomic rollback with source.';
 ALTER TABLE gov_repo.agent_version_technical_profile_proposal_field_assertions ENABLE ALWAYS TRIGGER hub_rm_project;
@@ -953,9 +899,9 @@ CREATE TRIGGER hub_rm_source_no_delete BEFORE DELETE ON gov_repo.agent_version_t
 COMMENT ON TRIGGER hub_rm_source_no_delete ON gov_repo.agent_version_technical_profile_proposal_field_assertions IS 'DEC-TA-003-RM1A-SOURCE-DELETE: governance never silently deletes; reject source DELETE including replica mode. Governed elimination, tombstones and logical-restore procedure are required before the first real customer.';
 ALTER TABLE gov_repo.agent_version_technical_profile_proposal_field_assertions ENABLE ALWAYS TRIGGER hub_rm_source_no_delete;
 
-CREATE TRIGGER hub_rm_collect AFTER INSERT OR UPDATE ON gov_repo.agent_version_technical_profile_proposal_field_evidence FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_queue_source_v1();
-COMMENT ON TRIGGER hub_rm_collect ON gov_repo.agent_version_technical_profile_proposal_field_evidence IS 'Collect exact source events privately without a ledger head lock; name sorts before hub_rm_project also under explicit immediate constraints. Deferred projection drains the transaction batch.';
-ALTER TABLE gov_repo.agent_version_technical_profile_proposal_field_evidence ENABLE ALWAYS TRIGGER hub_rm_collect;
+CREATE TRIGGER hub_rm_collect_scope AFTER INSERT OR UPDATE ON gov_repo.agent_version_technical_profile_proposal_field_evidence FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_note_organisation_v1();
+COMMENT ON TRIGGER hub_rm_collect_scope ON gov_repo.agent_version_technical_profile_proposal_field_evidence IS 'Records only touched organisation IDs in private lock-order control; sorts before hub_rm_project even when constraints are explicitly immediate. No source row data is collected.';
+ALTER TABLE gov_repo.agent_version_technical_profile_proposal_field_evidence ENABLE ALWAYS TRIGGER hub_rm_collect_scope;
 CREATE CONSTRAINT TRIGGER hub_rm_project AFTER INSERT OR UPDATE ON gov_repo.agent_version_technical_profile_proposal_field_evidence DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_project_source_v1();
 COMMENT ON TRIGGER hub_rm_project ON gov_repo.agent_version_technical_profile_proposal_field_evidence IS 'Deferred LIVE source projection for agent_version_technical_profile_proposal_field_evidence; row event preserved until deferred execution, counter row lock only then, atomic rollback with source.';
 ALTER TABLE gov_repo.agent_version_technical_profile_proposal_field_evidence ENABLE ALWAYS TRIGGER hub_rm_project;
@@ -963,9 +909,9 @@ CREATE TRIGGER hub_rm_source_no_delete BEFORE DELETE ON gov_repo.agent_version_t
 COMMENT ON TRIGGER hub_rm_source_no_delete ON gov_repo.agent_version_technical_profile_proposal_field_evidence IS 'DEC-TA-003-RM1A-SOURCE-DELETE: governance never silently deletes; reject source DELETE including replica mode. Governed elimination, tombstones and logical-restore procedure are required before the first real customer.';
 ALTER TABLE gov_repo.agent_version_technical_profile_proposal_field_evidence ENABLE ALWAYS TRIGGER hub_rm_source_no_delete;
 
-CREATE TRIGGER hub_rm_collect AFTER INSERT OR UPDATE ON gov_repo.agent_version_technical_profile_field_assertions FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_queue_source_v1();
-COMMENT ON TRIGGER hub_rm_collect ON gov_repo.agent_version_technical_profile_field_assertions IS 'Collect exact source events privately without a ledger head lock; name sorts before hub_rm_project also under explicit immediate constraints. Deferred projection drains the transaction batch.';
-ALTER TABLE gov_repo.agent_version_technical_profile_field_assertions ENABLE ALWAYS TRIGGER hub_rm_collect;
+CREATE TRIGGER hub_rm_collect_scope AFTER INSERT OR UPDATE ON gov_repo.agent_version_technical_profile_field_assertions FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_note_organisation_v1();
+COMMENT ON TRIGGER hub_rm_collect_scope ON gov_repo.agent_version_technical_profile_field_assertions IS 'Records only touched organisation IDs in private lock-order control; sorts before hub_rm_project even when constraints are explicitly immediate. No source row data is collected.';
+ALTER TABLE gov_repo.agent_version_technical_profile_field_assertions ENABLE ALWAYS TRIGGER hub_rm_collect_scope;
 CREATE CONSTRAINT TRIGGER hub_rm_project AFTER INSERT OR UPDATE ON gov_repo.agent_version_technical_profile_field_assertions DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_project_source_v1();
 COMMENT ON TRIGGER hub_rm_project ON gov_repo.agent_version_technical_profile_field_assertions IS 'Deferred LIVE source projection for agent_version_technical_profile_field_assertions; row event preserved until deferred execution, counter row lock only then, atomic rollback with source.';
 ALTER TABLE gov_repo.agent_version_technical_profile_field_assertions ENABLE ALWAYS TRIGGER hub_rm_project;
@@ -973,9 +919,9 @@ CREATE TRIGGER hub_rm_source_no_delete BEFORE DELETE ON gov_repo.agent_version_t
 COMMENT ON TRIGGER hub_rm_source_no_delete ON gov_repo.agent_version_technical_profile_field_assertions IS 'DEC-TA-003-RM1A-SOURCE-DELETE: governance never silently deletes; reject source DELETE including replica mode. Governed elimination, tombstones and logical-restore procedure are required before the first real customer.';
 ALTER TABLE gov_repo.agent_version_technical_profile_field_assertions ENABLE ALWAYS TRIGGER hub_rm_source_no_delete;
 
-CREATE TRIGGER hub_rm_collect AFTER INSERT OR UPDATE ON gov_repo.agent_version_technical_profile_field_evidence FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_queue_source_v1();
-COMMENT ON TRIGGER hub_rm_collect ON gov_repo.agent_version_technical_profile_field_evidence IS 'Collect exact source events privately without a ledger head lock; name sorts before hub_rm_project also under explicit immediate constraints. Deferred projection drains the transaction batch.';
-ALTER TABLE gov_repo.agent_version_technical_profile_field_evidence ENABLE ALWAYS TRIGGER hub_rm_collect;
+CREATE TRIGGER hub_rm_collect_scope AFTER INSERT OR UPDATE ON gov_repo.agent_version_technical_profile_field_evidence FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_note_organisation_v1();
+COMMENT ON TRIGGER hub_rm_collect_scope ON gov_repo.agent_version_technical_profile_field_evidence IS 'Records only touched organisation IDs in private lock-order control; sorts before hub_rm_project even when constraints are explicitly immediate. No source row data is collected.';
+ALTER TABLE gov_repo.agent_version_technical_profile_field_evidence ENABLE ALWAYS TRIGGER hub_rm_collect_scope;
 CREATE CONSTRAINT TRIGGER hub_rm_project AFTER INSERT OR UPDATE ON gov_repo.agent_version_technical_profile_field_evidence DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_project_source_v1();
 COMMENT ON TRIGGER hub_rm_project ON gov_repo.agent_version_technical_profile_field_evidence IS 'Deferred LIVE source projection for agent_version_technical_profile_field_evidence; row event preserved until deferred execution, counter row lock only then, atomic rollback with source.';
 ALTER TABLE gov_repo.agent_version_technical_profile_field_evidence ENABLE ALWAYS TRIGGER hub_rm_project;
@@ -983,9 +929,9 @@ CREATE TRIGGER hub_rm_source_no_delete BEFORE DELETE ON gov_repo.agent_version_t
 COMMENT ON TRIGGER hub_rm_source_no_delete ON gov_repo.agent_version_technical_profile_field_evidence IS 'DEC-TA-003-RM1A-SOURCE-DELETE: governance never silently deletes; reject source DELETE including replica mode. Governed elimination, tombstones and logical-restore procedure are required before the first real customer.';
 ALTER TABLE gov_repo.agent_version_technical_profile_field_evidence ENABLE ALWAYS TRIGGER hub_rm_source_no_delete;
 
-CREATE TRIGGER hub_rm_collect AFTER INSERT OR UPDATE ON gov_repo.agent_version_technical_profile_materializations FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_queue_source_v1();
-COMMENT ON TRIGGER hub_rm_collect ON gov_repo.agent_version_technical_profile_materializations IS 'Collect exact source events privately without a ledger head lock; name sorts before hub_rm_project also under explicit immediate constraints. Deferred projection drains the transaction batch.';
-ALTER TABLE gov_repo.agent_version_technical_profile_materializations ENABLE ALWAYS TRIGGER hub_rm_collect;
+CREATE TRIGGER hub_rm_collect_scope AFTER INSERT OR UPDATE ON gov_repo.agent_version_technical_profile_materializations FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_note_organisation_v1();
+COMMENT ON TRIGGER hub_rm_collect_scope ON gov_repo.agent_version_technical_profile_materializations IS 'Records only touched organisation IDs in private lock-order control; sorts before hub_rm_project even when constraints are explicitly immediate. No source row data is collected.';
+ALTER TABLE gov_repo.agent_version_technical_profile_materializations ENABLE ALWAYS TRIGGER hub_rm_collect_scope;
 CREATE CONSTRAINT TRIGGER hub_rm_project AFTER INSERT OR UPDATE ON gov_repo.agent_version_technical_profile_materializations DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION gov_repo.hub_rm_project_source_v1();
 COMMENT ON TRIGGER hub_rm_project ON gov_repo.agent_version_technical_profile_materializations IS 'Deferred LIVE source projection for agent_version_technical_profile_materializations; row event preserved until deferred execution, counter row lock only then, atomic rollback with source.';
 ALTER TABLE gov_repo.agent_version_technical_profile_materializations ENABLE ALWAYS TRIGGER hub_rm_project;

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import type {L14Cluster} from './m16-l14-fixtures';
 import {lit} from './m16-governed-write-fixtures';
+import {installRm1aAllocationProbe,assertRm1aAllocationBudget} from './ta003-rm1a-allocation-budget';
 export const rm1aMigration='20261216010000_ta003_rm1a_s3c_bitemporal_graph_v1.sql';
 const directory=new URL('../../../../supabase/migrations/',import.meta.url);
 const merged=readFileSync(new URL('20261215010000_ta003_rm0_tenant_capacity_guard_v1.sql',directory),'utf8');
@@ -85,6 +86,9 @@ export function rm1aGraphSql(org:string,effective:string,recorded:string){
 }
 export async function rm1aDifferential(c:L14Cluster){
  await c.owner(readFileSync(new URL(rm1aMigration,directory),'utf8'));
+ await installRm1aAllocationProbe(c);
+ let fixture='S3C setup';
+ const tagged=(query:string)=>`set application_name=${lit(fixture.slice(0,63))};${query}`;
  const receipt=new URL('../../../../.artifacts/agent/rm1a-differential.json',import.meta.url);
  const evidence:any={status:'RUNNING',comparisons:[],differences:[]};
  const save=()=>{mkdirSync(new URL('../../../../.artifacts/agent/',import.meta.url),{recursive:true});writeFileSync(receipt,JSON.stringify(evidence,null,2)+'\n');};
@@ -115,16 +119,16 @@ export async function rm1aDifferential(c:L14Cluster){
   const s=c.session(role);let pending='';
   return {...s,run:async(query:string,timeout?:number)=>{
    if(sourceMutation.test(query))pending+='\n'+query;
-   const out=await s.run(query,timeout);
+   const out=await s.run(tagged(query),timeout);
    if(/\brollback\b/i.test(query))pending='';
    else if(/\bcommit\b/i.test(query)&&!out.err&&pending){const saved=pending;pending='';await afterWrite(saved,'existing_S3C_session_commit');}
    return out;
   }};
  };
  const wrapped:L14Cluster={...c,session:wrapSession,
-  owner:async query=>{const v=await c.owner(query);if(sourceMutation.test(query))await afterWrite(query,'existing_S3C_source_write');return v;},
-  svc:async query=>{const v=await c.svc(query);if(sourceMutation.test(query))await afterWrite(query,'existing_S3C_service_source_write');else await afterRead(query,v);return v;},
-  sql:async(query,role)=>{const v=await c.sql(query,role);if(sourceMutation.test(query))await afterWrite(query,'existing_S3C_source_login_write');return v;},
+  owner:async query=>{const v=await c.owner(tagged(query));if(sourceMutation.test(query))await afterWrite(query,'existing_S3C_source_write');return v;},
+  svc:async query=>{const v=await c.svc(tagged(query));if(sourceMutation.test(query))await afterWrite(query,'existing_S3C_service_source_write');else await afterRead(query,v);return v;},
+  sql:async(query,role)=>{const v=await c.sql(tagged(query),role);if(sourceMutation.test(query))await afterWrite(query,'existing_S3C_source_login_write');return v;},
  };
- return {wrapped,compare,evidence};
+ return {wrapped,compare,evidence,setFixture:(name:string)=>{fixture=name;},assertBudget:()=>assertRm1aAllocationBudget(c,'rm1a-s3c-allocation-budget.json')};
 }

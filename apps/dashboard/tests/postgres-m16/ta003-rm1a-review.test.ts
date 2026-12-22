@@ -11,7 +11,7 @@ const migration=readFileSync(new URL(rm1aMigration,dir),'utf8');
 const result:any={status:'RUNNING',sha256_lf:createHash('sha256').update(migration.replaceAll('\r\n','\n')).digest('hex'),checks:[],allocation_samples:[]};
 const save=()=>{const d=new URL('../../../../.artifacts/agent/',import.meta.url);mkdirSync(d,{recursive:true});writeFileSync(new URL('rm1a-review.json',d),JSON.stringify(result,null,2)+'\n');};
 
-test('RM-1a adversarial corrections: legacy sets, one head block, lock order, history and digest guards',{timeout:600_000},async t=>{
+test('RM-1a allocator decision: legacy sets, per-row allocation, lock order, history and digest guards',{timeout:600_000},async t=>{
  const c=await l14Cluster(m=>t.diagnostic(m),{horizon:'M17S7B'});t.after(()=>c.stop());save();
  for(const f of readdirSync(dir).filter(n=>/^\d{14}_.*\.sql$/.test(n)&&n>'20261019130000_m17_s7b_passport_risk_overlay_v1.sql'&&n<rm1aMigration).sort())await c.owner(readFileSync(new URL(f,dir),'utf8'));
  const org=await c.newOrg(),other=await c.newOrg();
@@ -36,9 +36,9 @@ test('RM-1a adversarial corrections: legacy sets, one head block, lock order, hi
  create trigger rm1a_head_probe after update on gov_repo.hub_rm_ledger_head for each row execute function gov_repo.rm1a_head_probe_fn();`);
  const evidence=(o:string,label:string,n=1)=>`insert into gov_repo.discovery_evidence(organisation_id,evidence_id,handling,captured_at,content_hash,contract_version,envelope,envelope_hash) select '${o}',${lit(label)}||i,'HASH_ONLY',clock_timestamp(),repeat('a',64),'1.0','{}',repeat('a',64) from generate_series(1,${n}) i;`;
  await c.owner(`begin;${evidence(org,'review-block-',1000)}commit;`);
- assert.equal(await c.owner(`select count(*) from gov_repo.rm1a_head_probe where organisation_id='${org}'`),'1');
- assert.equal(await c.owner(`select new_seq-old_seq from gov_repo.rm1a_head_probe where organisation_id='${org}'`),'1000');
- result.checks.push('I1_1000_real_source_events_one_head_update');save();
+ assert.equal(await c.owner(`select count(*) from gov_repo.rm1a_head_probe where organisation_id='${org}'`),'1000');
+ assert.equal(await c.owner(`select sum(new_seq-old_seq) from gov_repo.rm1a_head_probe where organisation_id='${org}'`),'1000');
+ result.checks.push('ALLOCATOR_1000_boundary_per_row_updates');save();
  const id=await c.owner(`select outbox_event_id from gov_repo.outbox_events where organisation_id='${org}' and payload->>'mappingId'='mapping-${a.label}'`);
  const versions=()=>c.owner(`select count(*) from gov_repo.hub_rm_node where organisation_id='${org}' and source_pk=jsonb_build_object('outbox_event_id',${lit(id)})`);
  const tuple=()=>c.owner(`select to_jsonb(x)::text from gov_repo.outbox_events x where outbox_event_id=${lit(id)}::uuid`);
@@ -56,7 +56,7 @@ test('RM-1a adversarial corrections: legacy sets, one head block, lock order, hi
  }
  result.checks.push('MINOR_runtime_truncate_update_delete');save();
  const s=c.session('postgres'),z=c.session('postgres');t.after(()=>Promise.all([s.close(),z.close()]));
- const comments=await s.run(`select gov_repo.hub_rm_prepare_batch_v1();select count(*) from pg_class where relnamespace=pg_my_temp_schema() and relname like 'hub_rm_%' and obj_description(oid,'pg_class') is null;`);
+ const comments=await s.run(`select gov_repo.hub_rm_prepare_scope_v1();select count(*) from pg_class where relnamespace=pg_my_temp_schema() and relname like 'hub_rm_%' and obj_description(oid,'pg_class') is null;`);
  assert.equal(comments.err,'');assert.equal(comments.out.trim(),'0','private buffer relations, views, indexes and sequence have comments');
  const [lo,hi]=[org,other].sort();
  assert.equal((await s.run(`begin;${evidence(hi,'review-lock-a-hi')}${evidence(lo,'review-lock-a-lo')}`)).err,'');
@@ -73,25 +73,9 @@ test('RM-1a adversarial corrections: legacy sets, one head block, lock order, hi
  }
  result.checks.push('MINOR_repeatable_read_serializable_40001');save();
  const hostile=c.session('service_role');t.after(()=>hostile.close());
- assert.equal((await hostile.run('create temp table hub_rm_events(x text);')).err,'');
+ assert.equal((await hostile.run('create temp table hub_rm_lock_scope(x text);')).err,'');
  const planted=await hostile.run(evidence(org,'review-temp-hijack'));
- assert.match(planted.err,/HUB_RM_PRIVATE_BATCH_REQUIRED|already exists|permission denied/,'application-planted buffer fails closed');
+ assert.match(planted.err,/HUB_RM_PRIVATE_SCOPE_REQUIRED/,'application-planted lock scope fails closed');
  result.checks.push('I1_temp_buffer_spoof_rejected');save();
- if(process.env.RM1A_ALLOCATION_MEASURE==='1'){
-  for(const count of [1000,10000])for(let repeat=0;repeat<3;repeat++){
-   const o=await c.newOrg();
-   const out=await s.run(`begin;
-select extract(epoch from clock_timestamp()) AS started \\gset
-with reserved as materialized(select gov_repo.hub_rm_next_v1('${o}',${count}) last_seq),slots as(select last_seq-${count}+row_number() over(order by i) seq from reserved cross join generate_series(1,${count}) i) select jsonb_build_object('count',count(*),'min',min(seq),'max',max(seq),'sum',sum(seq)) from slots;
-commit;
-select 'RM1A_ALLOCATION_MS:'||((extract(epoch from clock_timestamp())-:started)*1000)::text;`,30000);
-   assert.equal(out.err,'',out.err);const ms=Number(out.out.match(/RM1A_ALLOCATION_MS:([0-9.]+)/)![1]);
-   const stats=JSON.parse(out.out.split('\n').find(x=>x.startsWith('{'))!);assert.equal(stats.count,count);assert.equal(stats.min,1);assert.equal(stats.max,count);
-   assert.equal(await c.owner(`select count(*) from gov_repo.rm1a_head_probe where organisation_id='${o}'`),'1');
-   result.allocation_samples.push({count,repeat,ms,head_updates:1});save();
-  }
-  result.allocation_medians=[1000,10000].map(count=>({count,ms:result.allocation_samples.filter((x:any)=>x.count===count).map((x:any)=>x.ms).sort((a:number,b:number)=>a-b)[1]}));
-  result.allocation_growth=result.allocation_medians[1].ms/result.allocation_medians[0].ms;
- }
  result.status='PASS';save();
 });

@@ -18,7 +18,8 @@ const artifact=join(root,'.artifacts/agent/rm1a-diagnostic');mkdirSync(artifact,
 const migration='20261216010000_ta003_rm1a_s3c_bitemporal_graph_v1.sql';
 const migrationDir=join(root,'supabase/migrations');
 const oldSql=execFileSync('git',['show','9fd7d9fa16425014b94e9b8ee36872b99964b47a:supabase/migrations/'+migration],{cwd:root,encoding:'utf8',windowsHide:true});
-const currentSql=readFileSync(join(migrationDir,migration),'utf8');
+// Historical diagnostic stays pinned after later allocator decisions change the file.
+const currentSql=execFileSync('git',['show','57d6f194fe77c010fa06292a08f5c9fc0d59f3a8:supabase/migrations/'+migration],{cwd:root,encoding:'utf8',windowsHide:true});
 const sourceTables=[...currentSql.matchAll(/CREATE CONSTRAINT TRIGGER hub_rm_project AFTER INSERT OR UPDATE ON gov_repo\.(\w+)/g)].map(m=>m[1]!).sort();
 assert.equal(sourceTables.length,24);
 const versions=['baseline','old','current'] as const;

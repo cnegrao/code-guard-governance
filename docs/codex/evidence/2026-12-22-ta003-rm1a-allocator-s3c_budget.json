@@ -1,0 +1,1239 @@
+{
+  "flows": [
+    {
+      "command": "acquisition_runs",
+      "fixture": "B1(a): late merge member absent from immutable contributingCand",
+      "transactions": 6,
+      "max_positions": 3,
+      "max_head_updates": 3
+    },
+    {
+      "command": "authorization_decisions",
+      "fixture": "B1(a): late merge member absent from immutable contributingCand",
+      "transactions": 1,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "canonical_objects",
+      "fixture": "B1(a): late merge member absent from immutable contributingCand",
+      "transactions": 1,
+      "max_positions": 13,
+      "max_head_updates": 13
+    },
+    {
+      "command": "discovery_candidates",
+      "fixture": "B1(a): late merge member absent from immutable contributingCand",
+      "transactions": 3,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "discovery_evidence",
+      "fixture": "B1(a): late merge member absent from immutable contributingCand",
+      "transactions": 3,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "reconciliation_decision_merge_members",
+      "fixture": "B1(a): late merge member absent from immutable contributingCand",
+      "transactions": 2,
+      "max_positions": 7,
+      "max_head_updates": 7
+    },
+    {
+      "command": "reconciliation_decisions",
+      "fixture": "B1(a): late merge member absent from immutable contributingCand",
+      "transactions": 2,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "reconciliation_invocations",
+      "fixture": "B1(a): late merge member absent from immutable contributingCand",
+      "transactions": 1,
+      "max_positions": 10,
+      "max_head_updates": 10
+    },
+    {
+      "command": "source_assertions",
+      "fixture": "B1(a): late merge member absent from immutable contributingCand",
+      "transactions": 3,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "acquisition_runs",
+      "fixture": "B1(b): late proposal-only evidence without assertions makes EVI",
+      "transactions": 4,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "agent_version_technical_profile_materializations",
+      "fixture": "B1(b): late proposal-only evidence without assertions makes EVI",
+      "transactions": 1,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "agent_version_technical_profile_proposal_field_evidence",
+      "fixture": "B1(b): late proposal-only evidence without assertions makes EVI",
+      "transactions": 1,
+      "max_positions": 5,
+      "max_head_updates": 5
+    },
+    {
+      "command": "agent_version_technical_profile_proposals",
+      "fixture": "B1(b): late proposal-only evidence without assertions makes EVI",
+      "transactions": 1,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "agent_version_technical_profiles",
+      "fixture": "B1(b): late proposal-only evidence without assertions makes EVI",
+      "transactions": 1,
+      "max_positions": 5,
+      "max_head_updates": 5
+    },
+    {
+      "command": "authorization_decisions",
+      "fixture": "B1(b): late proposal-only evidence without assertions makes EVI",
+      "transactions": 2,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "canonical_normalized_object_mappings",
+      "fixture": "B1(b): late proposal-only evidence without assertions makes EVI",
+      "transactions": 2,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "canonical_objects",
+      "fixture": "B1(b): late proposal-only evidence without assertions makes EVI",
+      "transactions": 2,
+      "max_positions": 6,
+      "max_head_updates": 6
+    },
+    {
+      "command": "discovery_candidates",
+      "fixture": "B1(b): late proposal-only evidence without assertions makes EVI",
+      "transactions": 2,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "discovery_evidence",
+      "fixture": "B1(b): late proposal-only evidence without assertions makes EVI",
+      "transactions": 3,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "materialization_operations",
+      "fixture": "B1(b): late proposal-only evidence without assertions makes EVI",
+      "transactions": 2,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "outbox_events",
+      "fixture": "B1(b): late proposal-only evidence without assertions makes EVI",
+      "transactions": 2,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "reconciliation_decisions",
+      "fixture": "B1(b): late proposal-only evidence without assertions makes EVI",
+      "transactions": 2,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "reconciliation_invocations",
+      "fixture": "B1(b): late proposal-only evidence without assertions makes EVI",
+      "transactions": 2,
+      "max_positions": 7,
+      "max_head_updates": 7
+    },
+    {
+      "command": "review_subjects",
+      "fixture": "B1(b): late proposal-only evidence without assertions makes EVI",
+      "transactions": 2,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "source_assertion_evidence",
+      "fixture": "B1(b): late proposal-only evidence without assertions makes EVI",
+      "transactions": 2,
+      "max_positions": 3,
+      "max_head_updates": 3
+    },
+    {
+      "command": "source_assertions",
+      "fixture": "B1(b): late proposal-only evidence without assertions makes EVI",
+      "transactions": 2,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "acquisition_runs",
+      "fixture": "DEC-TA-003-S3C-PROFILE-TEMPORAL: post-cutoff junction counterex",
+      "transactions": 4,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "agent_version_technical_profile_field_assertions",
+      "fixture": "DEC-TA-003-S3C-PROFILE-TEMPORAL: post-cutoff junction counterex",
+      "transactions": 1,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "agent_version_technical_profile_field_evidence",
+      "fixture": "DEC-TA-003-S3C-PROFILE-TEMPORAL: post-cutoff junction counterex",
+      "transactions": 1,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "agent_version_technical_profile_materializations",
+      "fixture": "DEC-TA-003-S3C-PROFILE-TEMPORAL: post-cutoff junction counterex",
+      "transactions": 2,
+      "max_positions": 5,
+      "max_head_updates": 5
+    },
+    {
+      "command": "agent_version_technical_profile_proposal_field_assertions",
+      "fixture": "DEC-TA-003-S3C-PROFILE-TEMPORAL: post-cutoff junction counterex",
+      "transactions": 2,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "agent_version_technical_profile_proposal_field_evidence",
+      "fixture": "DEC-TA-003-S3C-PROFILE-TEMPORAL: post-cutoff junction counterex",
+      "transactions": 2,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "agent_version_technical_profile_proposals",
+      "fixture": "DEC-TA-003-S3C-PROFILE-TEMPORAL: post-cutoff junction counterex",
+      "transactions": 2,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "agent_version_technical_profiles",
+      "fixture": "DEC-TA-003-S3C-PROFILE-TEMPORAL: post-cutoff junction counterex",
+      "transactions": 1,
+      "max_positions": 5,
+      "max_head_updates": 5
+    },
+    {
+      "command": "authorization_decisions",
+      "fixture": "DEC-TA-003-S3C-PROFILE-TEMPORAL: post-cutoff junction counterex",
+      "transactions": 2,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "canonical_normalized_object_mappings",
+      "fixture": "DEC-TA-003-S3C-PROFILE-TEMPORAL: post-cutoff junction counterex",
+      "transactions": 2,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "canonical_objects",
+      "fixture": "DEC-TA-003-S3C-PROFILE-TEMPORAL: post-cutoff junction counterex",
+      "transactions": 2,
+      "max_positions": 6,
+      "max_head_updates": 6
+    },
+    {
+      "command": "discovery_candidates",
+      "fixture": "DEC-TA-003-S3C-PROFILE-TEMPORAL: post-cutoff junction counterex",
+      "transactions": 2,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "discovery_evidence",
+      "fixture": "DEC-TA-003-S3C-PROFILE-TEMPORAL: post-cutoff junction counterex",
+      "transactions": 2,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "materialization_operations",
+      "fixture": "DEC-TA-003-S3C-PROFILE-TEMPORAL: post-cutoff junction counterex",
+      "transactions": 2,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "outbox_events",
+      "fixture": "DEC-TA-003-S3C-PROFILE-TEMPORAL: post-cutoff junction counterex",
+      "transactions": 2,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "reconciliation_decision_assertions",
+      "fixture": "DEC-TA-003-S3C-PROFILE-TEMPORAL: post-cutoff junction counterex",
+      "transactions": 2,
+      "max_positions": 7,
+      "max_head_updates": 7
+    },
+    {
+      "command": "reconciliation_decision_evidence",
+      "fixture": "DEC-TA-003-S3C-PROFILE-TEMPORAL: post-cutoff junction counterex",
+      "transactions": 2,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "reconciliation_decisions",
+      "fixture": "DEC-TA-003-S3C-PROFILE-TEMPORAL: post-cutoff junction counterex",
+      "transactions": 2,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "reconciliation_invocations",
+      "fixture": "DEC-TA-003-S3C-PROFILE-TEMPORAL: post-cutoff junction counterex",
+      "transactions": 2,
+      "max_positions": 7,
+      "max_head_updates": 7
+    },
+    {
+      "command": "review_subjects",
+      "fixture": "DEC-TA-003-S3C-PROFILE-TEMPORAL: post-cutoff junction counterex",
+      "transactions": 2,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "source_assertion_evidence",
+      "fixture": "DEC-TA-003-S3C-PROFILE-TEMPORAL: post-cutoff junction counterex",
+      "transactions": 2,
+      "max_positions": 3,
+      "max_head_updates": 3
+    },
+    {
+      "command": "source_assertions",
+      "fixture": "DEC-TA-003-S3C-PROFILE-TEMPORAL: post-cutoff junction counterex",
+      "transactions": 2,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "acquisition_runs",
+      "fixture": "S3C setup",
+      "transactions": 8,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "agent_version_technical_profile_field_assertions",
+      "fixture": "S3C setup",
+      "transactions": 2,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "agent_version_technical_profile_field_evidence",
+      "fixture": "S3C setup",
+      "transactions": 2,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "agent_version_technical_profile_materializations",
+      "fixture": "S3C setup",
+      "transactions": 2,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "agent_version_technical_profile_proposal_field_assertions",
+      "fixture": "S3C setup",
+      "transactions": 2,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "agent_version_technical_profile_proposal_field_evidence",
+      "fixture": "S3C setup",
+      "transactions": 2,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "agent_version_technical_profile_proposals",
+      "fixture": "S3C setup",
+      "transactions": 2,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "agent_version_technical_profiles",
+      "fixture": "S3C setup",
+      "transactions": 2,
+      "max_positions": 5,
+      "max_head_updates": 5
+    },
+    {
+      "command": "authorization_decisions",
+      "fixture": "S3C setup",
+      "transactions": 4,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "canonical_normalized_object_mappings",
+      "fixture": "S3C setup",
+      "transactions": 4,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "canonical_objects",
+      "fixture": "S3C setup",
+      "transactions": 4,
+      "max_positions": 6,
+      "max_head_updates": 6
+    },
+    {
+      "command": "discovery_candidates",
+      "fixture": "S3C setup",
+      "transactions": 4,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "discovery_evidence",
+      "fixture": "S3C setup",
+      "transactions": 4,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "materialization_operations",
+      "fixture": "S3C setup",
+      "transactions": 4,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "outbox_events",
+      "fixture": "S3C setup",
+      "transactions": 4,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "reconciliation_decision_assertions",
+      "fixture": "S3C setup",
+      "transactions": 4,
+      "max_positions": 7,
+      "max_head_updates": 7
+    },
+    {
+      "command": "reconciliation_decision_evidence",
+      "fixture": "S3C setup",
+      "transactions": 4,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "reconciliation_decisions",
+      "fixture": "S3C setup",
+      "transactions": 4,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "reconciliation_invocations",
+      "fixture": "S3C setup",
+      "transactions": 4,
+      "max_positions": 7,
+      "max_head_updates": 7
+    },
+    {
+      "command": "review_subjects",
+      "fixture": "S3C setup",
+      "transactions": 4,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "source_assertion_evidence",
+      "fixture": "S3C setup",
+      "transactions": 4,
+      "max_positions": 3,
+      "max_head_updates": 3
+    },
+    {
+      "command": "source_assertions",
+      "fixture": "S3C setup",
+      "transactions": 4,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "acquisition_runs",
+      "fixture": "every new junction rejects valid foreign evidence/assertion/run",
+      "transactions": 68,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "agent_version_technical_profile_field_assertions",
+      "fixture": "every new junction rejects valid foreign evidence/assertion/run",
+      "transactions": 17,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "agent_version_technical_profile_field_evidence",
+      "fixture": "every new junction rejects valid foreign evidence/assertion/run",
+      "transactions": 17,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "agent_version_technical_profile_materializations",
+      "fixture": "every new junction rejects valid foreign evidence/assertion/run",
+      "transactions": 17,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "agent_version_technical_profile_proposal_field_assertions",
+      "fixture": "every new junction rejects valid foreign evidence/assertion/run",
+      "transactions": 17,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "agent_version_technical_profile_proposal_field_evidence",
+      "fixture": "every new junction rejects valid foreign evidence/assertion/run",
+      "transactions": 17,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "agent_version_technical_profile_proposals",
+      "fixture": "every new junction rejects valid foreign evidence/assertion/run",
+      "transactions": 17,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "agent_version_technical_profiles",
+      "fixture": "every new junction rejects valid foreign evidence/assertion/run",
+      "transactions": 17,
+      "max_positions": 5,
+      "max_head_updates": 5
+    },
+    {
+      "command": "authorization_decisions",
+      "fixture": "every new junction rejects valid foreign evidence/assertion/run",
+      "transactions": 34,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "canonical_normalized_object_mappings",
+      "fixture": "every new junction rejects valid foreign evidence/assertion/run",
+      "transactions": 34,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "canonical_objects",
+      "fixture": "every new junction rejects valid foreign evidence/assertion/run",
+      "transactions": 34,
+      "max_positions": 6,
+      "max_head_updates": 6
+    },
+    {
+      "command": "discovery_candidates",
+      "fixture": "every new junction rejects valid foreign evidence/assertion/run",
+      "transactions": 34,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "discovery_evidence",
+      "fixture": "every new junction rejects valid foreign evidence/assertion/run",
+      "transactions": 34,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "materialization_operations",
+      "fixture": "every new junction rejects valid foreign evidence/assertion/run",
+      "transactions": 34,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "outbox_events",
+      "fixture": "every new junction rejects valid foreign evidence/assertion/run",
+      "transactions": 34,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "reconciliation_decision_assertions",
+      "fixture": "every new junction rejects valid foreign evidence/assertion/run",
+      "transactions": 34,
+      "max_positions": 7,
+      "max_head_updates": 7
+    },
+    {
+      "command": "reconciliation_decision_evidence",
+      "fixture": "every new junction rejects valid foreign evidence/assertion/run",
+      "transactions": 34,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "reconciliation_decisions",
+      "fixture": "every new junction rejects valid foreign evidence/assertion/run",
+      "transactions": 34,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "reconciliation_invocations",
+      "fixture": "every new junction rejects valid foreign evidence/assertion/run",
+      "transactions": 34,
+      "max_positions": 7,
+      "max_head_updates": 7
+    },
+    {
+      "command": "review_subjects",
+      "fixture": "every new junction rejects valid foreign evidence/assertion/run",
+      "transactions": 34,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "source_assertion_evidence",
+      "fixture": "every new junction rejects valid foreign evidence/assertion/run",
+      "transactions": 34,
+      "max_positions": 3,
+      "max_head_updates": 3
+    },
+    {
+      "command": "source_assertions",
+      "fixture": "every new junction rejects valid foreign evidence/assertion/run",
+      "transactions": 34,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "acquisition_runs",
+      "fixture": "minor 1: mapping uniqueness counts all origin rows BEFORE tempo",
+      "transactions": 2,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "authorization_decisions",
+      "fixture": "minor 1: mapping uniqueness counts all origin rows BEFORE tempo",
+      "transactions": 1,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "canonical_normalized_object_mappings",
+      "fixture": "minor 1: mapping uniqueness counts all origin rows BEFORE tempo",
+      "transactions": 1,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "canonical_objects",
+      "fixture": "minor 1: mapping uniqueness counts all origin rows BEFORE tempo",
+      "transactions": 1,
+      "max_positions": 6,
+      "max_head_updates": 6
+    },
+    {
+      "command": "discovery_candidates",
+      "fixture": "minor 1: mapping uniqueness counts all origin rows BEFORE tempo",
+      "transactions": 1,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "discovery_evidence",
+      "fixture": "minor 1: mapping uniqueness counts all origin rows BEFORE tempo",
+      "transactions": 1,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "materialization_operations",
+      "fixture": "minor 1: mapping uniqueness counts all origin rows BEFORE tempo",
+      "transactions": 1,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "outbox_events",
+      "fixture": "minor 1: mapping uniqueness counts all origin rows BEFORE tempo",
+      "transactions": 2,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "reconciliation_decision_assertions",
+      "fixture": "minor 1: mapping uniqueness counts all origin rows BEFORE tempo",
+      "transactions": 1,
+      "max_positions": 7,
+      "max_head_updates": 7
+    },
+    {
+      "command": "reconciliation_decision_evidence",
+      "fixture": "minor 1: mapping uniqueness counts all origin rows BEFORE tempo",
+      "transactions": 1,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "reconciliation_decisions",
+      "fixture": "minor 1: mapping uniqueness counts all origin rows BEFORE tempo",
+      "transactions": 1,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "reconciliation_invocations",
+      "fixture": "minor 1: mapping uniqueness counts all origin rows BEFORE tempo",
+      "transactions": 1,
+      "max_positions": 7,
+      "max_head_updates": 7
+    },
+    {
+      "command": "review_subjects",
+      "fixture": "minor 1: mapping uniqueness counts all origin rows BEFORE tempo",
+      "transactions": 1,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "source_assertion_evidence",
+      "fixture": "minor 1: mapping uniqueness counts all origin rows BEFORE tempo",
+      "transactions": 1,
+      "max_positions": 3,
+      "max_head_updates": 3
+    },
+    {
+      "command": "source_assertions",
+      "fixture": "minor 1: mapping uniqueness counts all origin rows BEFORE tempo",
+      "transactions": 1,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "acquisition_runs",
+      "fixture": "own immutable row times remain explicit; mutable runs/review an",
+      "transactions": 4,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "authorization_decisions",
+      "fixture": "own immutable row times remain explicit; mutable runs/review an",
+      "transactions": 2,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "canonical_normalized_object_mappings",
+      "fixture": "own immutable row times remain explicit; mutable runs/review an",
+      "transactions": 2,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "canonical_objects",
+      "fixture": "own immutable row times remain explicit; mutable runs/review an",
+      "transactions": 2,
+      "max_positions": 6,
+      "max_head_updates": 6
+    },
+    {
+      "command": "discovery_candidates",
+      "fixture": "own immutable row times remain explicit; mutable runs/review an",
+      "transactions": 2,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "discovery_evidence",
+      "fixture": "own immutable row times remain explicit; mutable runs/review an",
+      "transactions": 2,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "materialization_operations",
+      "fixture": "own immutable row times remain explicit; mutable runs/review an",
+      "transactions": 2,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "outbox_events",
+      "fixture": "own immutable row times remain explicit; mutable runs/review an",
+      "transactions": 2,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "reconciliation_decision_assertions",
+      "fixture": "own immutable row times remain explicit; mutable runs/review an",
+      "transactions": 2,
+      "max_positions": 7,
+      "max_head_updates": 7
+    },
+    {
+      "command": "reconciliation_decision_evidence",
+      "fixture": "own immutable row times remain explicit; mutable runs/review an",
+      "transactions": 3,
+      "max_positions": 5,
+      "max_head_updates": 5
+    },
+    {
+      "command": "reconciliation_decisions",
+      "fixture": "own immutable row times remain explicit; mutable runs/review an",
+      "transactions": 2,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "reconciliation_invocations",
+      "fixture": "own immutable row times remain explicit; mutable runs/review an",
+      "transactions": 2,
+      "max_positions": 7,
+      "max_head_updates": 7
+    },
+    {
+      "command": "review_subjects",
+      "fixture": "own immutable row times remain explicit; mutable runs/review an",
+      "transactions": 2,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "source_assertion_evidence",
+      "fixture": "own immutable row times remain explicit; mutable runs/review an",
+      "transactions": 3,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "source_assertions",
+      "fixture": "own immutable row times remain explicit; mutable runs/review an",
+      "transactions": 2,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "acquisition_runs",
+      "fixture": "partial acquisition and unsupported temporal profile/run states",
+      "transactions": 16,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "agent_version_technical_profile_field_assertions",
+      "fixture": "partial acquisition and unsupported temporal profile/run states",
+      "transactions": 1,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "agent_version_technical_profile_field_evidence",
+      "fixture": "partial acquisition and unsupported temporal profile/run states",
+      "transactions": 1,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "agent_version_technical_profile_materializations",
+      "fixture": "partial acquisition and unsupported temporal profile/run states",
+      "transactions": 1,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "agent_version_technical_profile_proposal_field_assertions",
+      "fixture": "partial acquisition and unsupported temporal profile/run states",
+      "transactions": 1,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "agent_version_technical_profile_proposal_field_evidence",
+      "fixture": "partial acquisition and unsupported temporal profile/run states",
+      "transactions": 1,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "agent_version_technical_profile_proposals",
+      "fixture": "partial acquisition and unsupported temporal profile/run states",
+      "transactions": 1,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "agent_version_technical_profiles",
+      "fixture": "partial acquisition and unsupported temporal profile/run states",
+      "transactions": 2,
+      "max_positions": 7,
+      "max_head_updates": 7
+    },
+    {
+      "command": "authorization_decisions",
+      "fixture": "partial acquisition and unsupported temporal profile/run states",
+      "transactions": 6,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "canonical_normalized_object_mappings",
+      "fixture": "partial acquisition and unsupported temporal profile/run states",
+      "transactions": 6,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "canonical_objects",
+      "fixture": "partial acquisition and unsupported temporal profile/run states",
+      "transactions": 6,
+      "max_positions": 6,
+      "max_head_updates": 6
+    },
+    {
+      "command": "discovery_candidates",
+      "fixture": "partial acquisition and unsupported temporal profile/run states",
+      "transactions": 6,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "discovery_evidence",
+      "fixture": "partial acquisition and unsupported temporal profile/run states",
+      "transactions": 6,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "materialization_operations",
+      "fixture": "partial acquisition and unsupported temporal profile/run states",
+      "transactions": 6,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "outbox_events",
+      "fixture": "partial acquisition and unsupported temporal profile/run states",
+      "transactions": 6,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "reconciliation_decision_assertions",
+      "fixture": "partial acquisition and unsupported temporal profile/run states",
+      "transactions": 6,
+      "max_positions": 7,
+      "max_head_updates": 7
+    },
+    {
+      "command": "reconciliation_decision_evidence",
+      "fixture": "partial acquisition and unsupported temporal profile/run states",
+      "transactions": 6,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "reconciliation_decisions",
+      "fixture": "partial acquisition and unsupported temporal profile/run states",
+      "transactions": 6,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "reconciliation_invocations",
+      "fixture": "partial acquisition and unsupported temporal profile/run states",
+      "transactions": 6,
+      "max_positions": 7,
+      "max_head_updates": 7
+    },
+    {
+      "command": "review_subjects",
+      "fixture": "partial acquisition and unsupported temporal profile/run states",
+      "transactions": 6,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "source_assertion_evidence",
+      "fixture": "partial acquisition and unsupported temporal profile/run states",
+      "transactions": 6,
+      "max_positions": 3,
+      "max_head_updates": 3
+    },
+    {
+      "command": "source_assertions",
+      "fixture": "partial acquisition and unsupported temporal profile/run states",
+      "transactions": 6,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "acquisition_runs",
+      "fixture": "relationship origin stays typed and exact; a valid same-org obj",
+      "transactions": 6,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "authorization_decisions",
+      "fixture": "relationship origin stays typed and exact; a valid same-org obj",
+      "transactions": 4,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "canonical_normalized_object_mappings",
+      "fixture": "relationship origin stays typed and exact; a valid same-org obj",
+      "transactions": 3,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "canonical_objects",
+      "fixture": "relationship origin stays typed and exact; a valid same-org obj",
+      "transactions": 3,
+      "max_positions": 6,
+      "max_head_updates": 6
+    },
+    {
+      "command": "canonical_relationships",
+      "fixture": "relationship origin stays typed and exact; a valid same-org obj",
+      "transactions": 1,
+      "max_positions": 6,
+      "max_head_updates": 6
+    },
+    {
+      "command": "discovery_candidates",
+      "fixture": "relationship origin stays typed and exact; a valid same-org obj",
+      "transactions": 4,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "discovery_evidence",
+      "fixture": "relationship origin stays typed and exact; a valid same-org obj",
+      "transactions": 3,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "materialization_operations",
+      "fixture": "relationship origin stays typed and exact; a valid same-org obj",
+      "transactions": 3,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "outbox_events",
+      "fixture": "relationship origin stays typed and exact; a valid same-org obj",
+      "transactions": 3,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "reconciliation_decision_assertions",
+      "fixture": "relationship origin stays typed and exact; a valid same-org obj",
+      "transactions": 3,
+      "max_positions": 7,
+      "max_head_updates": 7
+    },
+    {
+      "command": "reconciliation_decision_evidence",
+      "fixture": "relationship origin stays typed and exact; a valid same-org obj",
+      "transactions": 3,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "reconciliation_decisions",
+      "fixture": "relationship origin stays typed and exact; a valid same-org obj",
+      "transactions": 4,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "reconciliation_invocations",
+      "fixture": "relationship origin stays typed and exact; a valid same-org obj",
+      "transactions": 4,
+      "max_positions": 7,
+      "max_head_updates": 7
+    },
+    {
+      "command": "review_subjects",
+      "fixture": "relationship origin stays typed and exact; a valid same-org obj",
+      "transactions": 3,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "source_assertion_evidence",
+      "fixture": "relationship origin stays typed and exact; a valid same-org obj",
+      "transactions": 3,
+      "max_positions": 3,
+      "max_head_updates": 3
+    },
+    {
+      "command": "source_assertions",
+      "fixture": "relationship origin stays typed and exact; a valid same-org obj",
+      "transactions": 3,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "acquisition_runs",
+      "fixture": "single statement cutoff race: writer commit never tears canonic",
+      "transactions": 2,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "authorization_decisions",
+      "fixture": "single statement cutoff race: writer commit never tears canonic",
+      "transactions": 1,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "canonical_normalized_object_mappings",
+      "fixture": "single statement cutoff race: writer commit never tears canonic",
+      "transactions": 1,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "canonical_objects",
+      "fixture": "single statement cutoff race: writer commit never tears canonic",
+      "transactions": 1,
+      "max_positions": 6,
+      "max_head_updates": 6
+    },
+    {
+      "command": "discovery_candidates",
+      "fixture": "single statement cutoff race: writer commit never tears canonic",
+      "transactions": 1,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "discovery_evidence",
+      "fixture": "single statement cutoff race: writer commit never tears canonic",
+      "transactions": 1,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "fixture_sql",
+      "fixture": "single statement cutoff race: writer commit never tears canonic",
+      "transactions": 1,
+      "max_positions": 47,
+      "max_head_updates": 47
+    },
+    {
+      "command": "materialization_operations",
+      "fixture": "single statement cutoff race: writer commit never tears canonic",
+      "transactions": 1,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "outbox_events",
+      "fixture": "single statement cutoff race: writer commit never tears canonic",
+      "transactions": 1,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "reconciliation_decision_assertions",
+      "fixture": "single statement cutoff race: writer commit never tears canonic",
+      "transactions": 1,
+      "max_positions": 7,
+      "max_head_updates": 7
+    },
+    {
+      "command": "reconciliation_decision_evidence",
+      "fixture": "single statement cutoff race: writer commit never tears canonic",
+      "transactions": 1,
+      "max_positions": 4,
+      "max_head_updates": 4
+    },
+    {
+      "command": "reconciliation_decisions",
+      "fixture": "single statement cutoff race: writer commit never tears canonic",
+      "transactions": 1,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "reconciliation_invocations",
+      "fixture": "single statement cutoff race: writer commit never tears canonic",
+      "transactions": 1,
+      "max_positions": 7,
+      "max_head_updates": 7
+    },
+    {
+      "command": "review_subjects",
+      "fixture": "single statement cutoff race: writer commit never tears canonic",
+      "transactions": 1,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "source_assertion_evidence",
+      "fixture": "single statement cutoff race: writer commit never tears canonic",
+      "transactions": 1,
+      "max_positions": 3,
+      "max_head_updates": 3
+    },
+    {
+      "command": "source_assertions",
+      "fixture": "single statement cutoff race: writer commit never tears canonic",
+      "transactions": 1,
+      "max_positions": 2,
+      "max_head_updates": 2
+    }
+  ],
+  "limit": 1000,
+  "violations": [],
+  "max_positions": 47
+}

@@ -249,16 +249,37 @@ references, source events and reconciliation of restored sources with the read
 model require an explicit governed runbook. Replica mode is not an erasure or
 projection-bypass mechanism; no restore/deletion procedure is improvised here.
 
-LIVE projection collects exact NEW tuples and operation types in postgres-owned,
-ACL-private backend-local temporary control buffers. These are not additional
-durable model tables or evidence. Their owner/ACLs are checked before qualified
-access, so application-planted temporary objects fail closed. At deferred flush,
-all touched heads are initialized/locked in ascending organisation_id order before
-staging any graph row. The append batch counts nodes/edges/members, reserves one
-block per organisation and assigns row_number offsets; it does not UPDATE the
-same durable head once per projected row. Unchanged state_digest on source UPDATE
-does not create a node version. Relationship node identity uses relationship_id,
-the source PK; the unchanged wire oracle still uses relationship_state_id.
+**DEC-TA-003-RM1A-ALLOCATOR** (architect decision approved by Carlos, 2026-12-22):
+revert the I1 event collection, projection buffers, staging/views, copying and
+flush implementation. LIVE projection uses the per-row allocator of 9fd7d9f:
+hub_rm_next_v1 for each appended node, edge or subject membership, inside the
+deferred source trigger. PostgreSQL retains the exact NEW row events. Only the
+organisation IDs and head-lock state are noted in a private temporary control
+table, so all touched heads are initialized/locked in ascending organisation_id
+order before the first append. This control contains no source tuples or projected
+rows; its owner/ACL are checked before qualified access. It is never evidence.
+
+The per-row allocator is accepted because existing product writes are short:
+discovery uses 14–158 RPCs in autocommit and the human decision writes four source
+rows. The architect's accepted sizing reference is approximately **42 ms per
+1,000 allocations in one transaction**, with quadratic growth above that range.
+This is not an unlimited bulk-write guarantee. **Every future bulk-write path must
+use set-based projection, as the backfill does.** A test probe measures total ledger
+positions per transaction, including multiple organisations, for each covered
+product/fixture flow and fails above 1,000. The probe is outside timed acceptance.
+
+I2 legacy validation, DEC-TA-003-RM1A-SOURCE-DELETE and all MINOR corrections remain.
+Unchanged state_digest on source UPDATE does not create a node version. Relationship
+node identity uses relationship_id, the source PK; the unchanged wire oracle still
+uses relationship_state_id. Cost acceptance uses the same diagnostic workload and
+server-clock boundary, alternating baseline/candidate order and median of three:
+human decision **≤+50 ms absolute**; under **DEC-TA-003-RM1A-COST-CRITERION**
+(architect decision approved by Carlos, 2026-12-22), discovery 4/52 keys accepts
+an increase **≤+10% OR ≤+250 ms absolute**, using the larger ceiling:
+delta_ms ≤ max(0.10 × baseline_ms, 250 ms). This prevents a percentage-only ceiling
+from penalizing small scenarios. The existing three medians are reclassified;
+no measurement is repeated. A failed criterion
+stops publication for Carlos's decision; old cost receipts do not qualify this SQL.
 
 The normal governed path uses initially deferred constraints. READ COMMITTED
 observes the preceding head holder after waiting and appends atomically. Under
@@ -266,7 +287,7 @@ REPEATABLE READ or SERIALIZABLE, an intervening head commit can produce SQLSTATE
 40001. The caller must retry the entire governed source transaction with a fresh
 snapshot; source and projection roll back together. No partial projection or
 silent isolation downgrade is allowed. Administrative early constraint drains
-form separate batches and must retain ascending head-lock order across the whole
+must retain ascending head-lock order across the whole
 transaction; a later previously-unlocked lower organisation requires a fresh
 transaction rather than acquiring locks in reverse order.
 
