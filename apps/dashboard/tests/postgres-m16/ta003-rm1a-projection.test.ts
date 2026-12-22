@@ -219,6 +219,7 @@ test('RM-1a PG17: immutable bitemporal source projections, rollback, deferred le
    values('rm1a-window-decision','${o}','RELATIONSHIP','CREATE_NEW','RELATIONSHIP','HUMAN','fixture-admin','MANUAL_APPROVAL','2026-12-10T00:00:00Z','rm1a-window-candidate','EXPOSES','1.1','{"assertionIds":[],"evidenceIds":[]}',repeat('a',64));
    insert into gov_repo.canonical_relationships(relationship_id,organisation_id,relationship_state_id,relationship_type,source_canonical_object_id,source_kind,target_canonical_object_id,target_kind,valid_from,valid_to,recorded_at,created_by_decision_id)
    values('rm1a-window-rel','${o}','rm1a-window-state','EXPOSES',${lit(s.objectId)},'MCP_SERVER',${lit(z.objectId)},'TOOL','2026-12-10T00:00:00Z','2026-12-11T00:00:00Z',now(),'rm1a-window-decision');commit;`);
+  assert.equal(await c.owner(`select node_key from gov_repo.hub_rm_node where organisation_id='${o}' and record_type='RELATIONSHIP'`),'RELATIONSHIP:rm1a-window-rel:v1','relationship projection identity is its source PK, independently of the wire state identity');
   const cut=await c.owner('select clock_timestamp()::text');
   const cuts=['2026-12-09T23:59:59.999Z','2026-12-10T00:00:00Z','2026-12-10T12:00:00Z','2026-12-10T23:59:59.999Z','2026-12-11T00:00:00Z','2026-12-12T00:00:00Z'];
   for(const [i,e]of cuts.entries()){

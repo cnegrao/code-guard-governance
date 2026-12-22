@@ -295,7 +295,7 @@ export const validateCanonicalChainWithTa003Rm0Successor=(actual:readonly Migrat
 };
 
 // Carlos-authorized option-B successor; exact local/CI receipt, no generic append or hosted authority.
-export const REGISTERED_TA003_RM1A_GRAPH={name:'20261216010000_ta003_rm1a_s3c_bitemporal_graph_v1.sql',sha256_lf:'47cb36eef219d6668dd332eb31dcd5ffc7aaf7881507270c325e3db4c8b0eb94'} as const;
+export const REGISTERED_TA003_RM1A_GRAPH={name:'20261216010000_ta003_rm1a_s3c_bitemporal_graph_v1.sql',sha256_lf:'e67bd5ff372cb6eb4a742eef091d02104c56e30f4d5aa4bf391e1853909da36b'} as const;
 export const validateCanonicalChainWithTa003Rm1aSuccessor=(actual:readonly MigrationEntry[],frozen:FrozenDependencyManifest,approved:readonly Migration[],anchor:string)=>{
  validateCanonicalChainWithTa003Rm0Successor(actual.slice(0,approved.length+10),frozen,approved,anchor);
  const successors=actual.slice(approved.length+10);

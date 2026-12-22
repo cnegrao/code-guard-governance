@@ -27,7 +27,7 @@ test('RM-1a: every new relation, column, constraint, index, function and trigger
   assert.ok(code.includes(`ALTER TABLE gov_repo.${table} ENABLE ROW LEVEL SECURITY;`));
   assert.ok(code.includes(`REVOKE ALL ON TABLE gov_repo.${table} FROM PUBLIC,anon,authenticated,service_role;`));
  }
- for(const [,index] of code.matchAll(/CREATE INDEX (\w+) ON/g))assert.ok(code.includes(`COMMENT ON INDEX gov_repo.${index} IS `),index);
+ for(const [,index,schema] of code.matchAll(/CREATE INDEX (\w+) ON (\w+)\./g))assert.ok(code.includes(`COMMENT ON INDEX ${schema}.${index} IS `),schema+'.'+index);
  for(const [,signature] of code.matchAll(/CREATE FUNCTION (gov_repo\.\w+\([^)]*\))/g)){
   assert.ok(code.includes(`COMMENT ON FUNCTION ${signature} IS `),signature);
   assert.ok(code.includes(`REVOKE ALL ON FUNCTION ${signature} FROM PUBLIC,anon,authenticated,service_role;`),signature);

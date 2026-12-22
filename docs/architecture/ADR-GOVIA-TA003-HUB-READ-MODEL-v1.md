@@ -231,3 +231,46 @@ static guard forbidding correlated `EXISTS`/`ARRAY(SELECT …)` over CTEs in any
 
 1. Projection mechanism: **triggers on the source tables** (owner decision, 2026-12-14).
 2. Node budget for the RM-0 capacity guard: measured in RM-0 (≤ 2 s at the budget).
+
+## Directed adversarial corrections — 2026-12-21
+
+**DEC-TA-003-RM1A-SOURCE-DELETE** (Carlos): keep DELETE blocked on all 24 S3C
+sources. Governance never silently deletes. This is an explicit retention/write
+decision, not an inference from the original absence of a product DELETE workflow.
+
+**Mandatory before the first real customer:** "procedimento governado de eliminação
+(LGPD / desligamento de tenant): pseudonimização ou crypto-shredding de dados
+pessoais, tombstone no read model, trilha de auditoria". This procedure is not
+implemented or authorized by RM-1a; it is a mandatory operational dependency.
+
+Logical restore is also an operational dependency: source projection/DELETE guards
+are ENABLE ALWAYS, therefore replica mode does not bypass them. Restore order,
+references, source events and reconciliation of restored sources with the read
+model require an explicit governed runbook. Replica mode is not an erasure or
+projection-bypass mechanism; no restore/deletion procedure is improvised here.
+
+LIVE projection collects exact NEW tuples and operation types in postgres-owned,
+ACL-private backend-local temporary control buffers. These are not additional
+durable model tables or evidence. Their owner/ACLs are checked before qualified
+access, so application-planted temporary objects fail closed. At deferred flush,
+all touched heads are initialized/locked in ascending organisation_id order before
+staging any graph row. The append batch counts nodes/edges/members, reserves one
+block per organisation and assigns row_number offsets; it does not UPDATE the
+same durable head once per projected row. Unchanged state_digest on source UPDATE
+does not create a node version. Relationship node identity uses relationship_id,
+the source PK; the unchanged wire oracle still uses relationship_state_id.
+
+The normal governed path uses initially deferred constraints. READ COMMITTED
+observes the preceding head holder after waiting and appends atomically. Under
+REPEATABLE READ or SERIALIZABLE, an intervening head commit can produce SQLSTATE
+40001. The caller must retry the entire governed source transaction with a fresh
+snapshot; source and projection roll back together. No partial projection or
+silent isolation downgrade is allowed. Administrative early constraint drains
+form separate batches and must retain ascending head-lock order across the whole
+transaction; a later previously-unlocked lower organisation requires a fresh
+transaction rather than acquiring locks in reverse order.
+
+Before BACKFILL, with the 24 source DDL locks held, set-based equality anti-joins
+apply the same reference binding, typed relationship-decision and review-finding
+rules as the LIVE guard. Any violation aborts the migration atomically and reports
+only counts by rule, without row identities or source data.

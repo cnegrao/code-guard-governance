@@ -14,6 +14,8 @@ assert.deepEqual([...new Set(oracle.match(/\bp_[a-z_]+/g))].sort(),['p_effective
 /** Offline verifier only, not a Hub reader. Graph identity is (typed source key)
  * and (parent key, child key); projection-version suffixes are normalized away.
  * Payload metadata, resolver-derived digests and admission belong to RM-1b.
+ * The durable relationship node key uses its source PK relationship_id. Only
+ * this graph comparison aliases it to the unchanged oracle's relationship_state_id.
  * DEC-TA-003-RM1A-POPULATION: the recording frontier is diagnostic only;
  * it never filters graph population. Use stored edges and source-owned times.
  * Immutable source PK joins
@@ -32,8 +34,11 @@ export function rm1aGraphSql(org:string,effective:string,recorded:string){
   ) receipts WHERE receipt_basis='BACKFILL' OR recorded_at<=${r}
  ),
  m_nodes AS MATERIALIZED (
-  SELECT DISTINCT ON (source_table,source_pk) n.*,regexp_replace(node_key,':v[0-9]+$','') base_key
-  FROM gov_repo.hub_rm_node n WHERE organisation_id=${o} ORDER BY source_table,source_pk,ledger_seq DESC
+  SELECT DISTINCT ON (n.source_table,n.source_pk) n.*,
+   CASE WHEN n.record_type='RELATIONSHIP' THEN 'RELATIONSHIP:'||rel.relationship_state_id ELSE regexp_replace(node_key,':v[0-9]+$','') END base_key
+  FROM gov_repo.hub_rm_node n LEFT JOIN gov_repo.canonical_relationships rel
+   ON rel.organisation_id=n.organisation_id AND n.record_type='RELATIONSHIP' AND rel.relationship_id=n.source_pk->>'relationship_id'
+  WHERE n.organisation_id=${o} ORDER BY n.source_table,n.source_pk,n.ledger_seq DESC
  ), m_edges AS MATERIALIZED (
   SELECT x.*,p.base_key parent_base,c.base_key child_base FROM gov_repo.hub_rm_edge x
   JOIN m_nodes p ON p.node_key=x.parent_key JOIN m_nodes c ON c.node_key=x.child_key WHERE x.organisation_id=${o}
