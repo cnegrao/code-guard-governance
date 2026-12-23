@@ -1,0 +1,68 @@
+{
+  "status": "PASS",
+  "sha256_lf": "e67bd5ff372cb6eb4a742eef091d02104c56e30f4d5aa4bf391e1853909da36b",
+  "checks": [
+    "I2_legacy_counts_atomic_abort",
+    "I1_1000_real_source_events_one_head_update",
+    "MINOR_noop_digest_update",
+    "MINOR_runtime_truncate_update_delete",
+    "I1_opposite_source_order_sorted_head_locks",
+    "I1_early_drain_reverse_order_40001",
+    "MINOR_repeatable_read_serializable_40001",
+    "I1_temp_buffer_spoof_rejected"
+  ],
+  "allocation_samples": [
+    {
+      "count": 1000,
+      "repeat": 0,
+      "ms": 4.929,
+      "head_updates": 1
+    },
+    {
+      "count": 1000,
+      "repeat": 1,
+      "ms": 2.32,
+      "head_updates": 1
+    },
+    {
+      "count": 1000,
+      "repeat": 2,
+      "ms": 2.499,
+      "head_updates": 1
+    },
+    {
+      "count": 10000,
+      "repeat": 0,
+      "ms": 8.364,
+      "head_updates": 1
+    },
+    {
+      "count": 10000,
+      "repeat": 1,
+      "ms": 8.66,
+      "head_updates": 1
+    },
+    {
+      "count": 10000,
+      "repeat": 2,
+      "ms": 18.973,
+      "head_updates": 1
+    }
+  ],
+  "legacy_counts": {
+    "REFERENCE_BINDING": 1,
+    "RELATIONSHIP_DECISION": 1,
+    "REVIEW_FINDING": 1
+  },
+  "allocation_medians": [
+    {
+      "count": 1000,
+      "ms": 2.499
+    },
+    {
+      "count": 10000,
+      "ms": 8.66
+    }
+  ],
+  "allocation_growth": 3.4653861544617848
+}

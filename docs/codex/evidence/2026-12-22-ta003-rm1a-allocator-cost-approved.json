@@ -1,0 +1,43 @@
+{
+  "status": "ACCEPTED_EXISTING_MEASUREMENTS",
+  "decision": "DEC-TA-003-RM1A-COST-CRITERION",
+  "authority": "Architect decision approved by Carlos in this session",
+  "measurements_repeated": false,
+  "source_receipt": "docs/codex/evidence/2026-12-22-ta003-rm1a-allocator-cost.json",
+  "source_receipt_sha256_lf": "4b8b5d94a9cbc2f882cc600aefbd64171d3839fc887d3a46d5b1e12f69b0db99",
+  "source_migration_sha256_lf": "16d1c68b6ed528f9568d46135b4f9d89017831a137fabd7128ac8bc7ecbf39b9",
+  "source_samples": 18,
+  "source_historical_status": "STOP_COST_CRITERION",
+  "summary": [
+    {
+      "profile": "discovery_4",
+      "baseline_ms": 1576.515,
+      "current_ms": 1741.521,
+      "increase_ms": 165.00599999999986,
+      "increase_percent": 10.466503648871072,
+      "limit_ms": 250,
+      "criterion": "<=+10% OR <=+250 ms (larger ceiling)",
+      "passed": true
+    },
+    {
+      "profile": "discovery_52",
+      "baseline_ms": 18929.91,
+      "current_ms": 20085.737,
+      "increase_ms": 1155.8270000000011,
+      "increase_percent": 6.105824063611509,
+      "limit_ms": 1892.991,
+      "criterion": "<=+10% OR <=+250 ms (larger ceiling)",
+      "passed": true
+    },
+    {
+      "profile": "human_decision",
+      "baseline_ms": 31.734,
+      "current_ms": 41.804,
+      "increase_ms": 10.07,
+      "increase_percent": 31.732526627591852,
+      "limit_ms": 50,
+      "criterion": "<=+50 ms",
+      "passed": true
+    }
+  ]
+}

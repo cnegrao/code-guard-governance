@@ -1,4 +1,4 @@
-import {REGISTERED_TA003_RM0_CAPACITY} from './helpers/m17-canonical-migration-chain';
+import {REGISTERED_TA003_RM0_CAPACITY,REGISTERED_TA003_RM1A_GRAPH} from './helpers/m17-canonical-migration-chain';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -8,10 +8,11 @@ import { tenantSessionBinding } from '../../../packages/assurance-hub-contracts/
 
 const migration = 'supabase/migrations/20261205010000_ta003_s3b_tenant_identity_lookup_v1.sql';
 const rm0Migration='supabase/migrations/'+REGISTERED_TA003_RM0_CAPACITY.name;
+const rm1aMigration='supabase/migrations/'+REGISTERED_TA003_RM1A_GRAPH.name;
 test('S3B static: historical migrations byte-exact against main; only the exact new successor and narrowly scoped routine ACLs', () => {
   const root = fileURLToPath(new URL('../../../', import.meta.url));
   const diff = execFileSync('git', ['diff','--name-only','65048d9742f235d1fbab2e82a51e6783817d7d42','--',':(glob)**/migrations/**'], { cwd: root, encoding: 'utf8' });
-  assert.ok(diff.trim() === '' || diff.trim().split(/\r?\n/).every(p => [rm0Migration,migration, 'supabase/migrations/20261209023402_ta003_s3e_m16_passport_v1.sql', "supabase/migrations/20261208152355_ta003_s3d_technical_execution_v1.sql", 'supabase/migrations/20261207021500_ta003_s3c_evidence_profiles_v1.sql', 'supabase/migrations/20261207190000_ta003_s3c_admission_paths_v2.sql'].includes(p)), diff);
+  assert.ok(diff.trim() === '' || diff.trim().split(/\r?\n/).every(p => [rm1aMigration,rm0Migration,migration, 'supabase/migrations/20261209023402_ta003_s3e_m16_passport_v1.sql', "supabase/migrations/20261208152355_ta003_s3d_technical_execution_v1.sql", 'supabase/migrations/20261207021500_ta003_s3c_evidence_profiles_v1.sql', 'supabase/migrations/20261207190000_ta003_s3c_admission_paths_v2.sql'].includes(p)), diff);
   const sql = readFileSync(new URL('../../../' + migration, import.meta.url), 'utf8').replace(/--[^\n]*/g, '');
   assert.equal((sql.match(/CREATE FUNCTION /g) ?? []).length, 1);
   assert.equal((sql.match(/CREATE OR REPLACE FUNCTION /g) ?? []).length, 1);

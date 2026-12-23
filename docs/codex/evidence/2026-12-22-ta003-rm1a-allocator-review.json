@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "sha256_lf": "16d1c68b6ed528f9568d46135b4f9d89017831a137fabd7128ac8bc7ecbf39b9",
+  "checks": [
+    "I2_legacy_counts_atomic_abort",
+    "ALLOCATOR_1000_boundary_per_row_updates",
+    "MINOR_noop_digest_update",
+    "MINOR_runtime_truncate_update_delete",
+    "I1_opposite_source_order_sorted_head_locks",
+    "I1_early_drain_reverse_order_40001",
+    "MINOR_repeatable_read_serializable_40001",
+    "I1_temp_buffer_spoof_rejected"
+  ],
+  "allocation_samples": [],
+  "legacy_counts": {
+    "REFERENCE_BINDING": 1,
+    "RELATIONSHIP_DECISION": 1,
+    "REVIEW_FINDING": 1
+  }
+}

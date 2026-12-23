@@ -1,0 +1,105 @@
+{
+  "flows": [
+    {
+      "command": "discovery_machine_admit_finding_v1",
+      "fixture": "product_guard_discovery_4",
+      "transactions": 4,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "discovery_machine_admit_observation_v1",
+      "fixture": "product_guard_discovery_4",
+      "transactions": 4,
+      "max_positions": 6,
+      "max_head_updates": 6
+    },
+    {
+      "command": "discovery_machine_complete_run_v1",
+      "fixture": "product_guard_discovery_4",
+      "transactions": 1,
+      "max_positions": 9,
+      "max_head_updates": 9
+    },
+    {
+      "command": "discovery_machine_create_subject_v1",
+      "fixture": "product_guard_discovery_4",
+      "transactions": 4,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "discovery_machine_open_run_v1",
+      "fixture": "product_guard_discovery_4",
+      "transactions": 1,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "discovery_machine_admit_finding_v1",
+      "fixture": "product_guard_discovery_52",
+      "transactions": 52,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "discovery_machine_admit_observation_v1",
+      "fixture": "product_guard_discovery_52",
+      "transactions": 52,
+      "max_positions": 6,
+      "max_head_updates": 6
+    },
+    {
+      "command": "discovery_machine_complete_run_v1",
+      "fixture": "product_guard_discovery_52",
+      "transactions": 1,
+      "max_positions": 105,
+      "max_head_updates": 105
+    },
+    {
+      "command": "discovery_machine_create_subject_v1",
+      "fixture": "product_guard_discovery_52",
+      "transactions": 52,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "discovery_machine_open_run_v1",
+      "fixture": "product_guard_discovery_52",
+      "transactions": 1,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "record_authorized_reconciliation_governed_v1",
+      "fixture": "product_guard_human_decision",
+      "transactions": 1,
+      "max_positions": 8,
+      "max_head_updates": 8
+    },
+    {
+      "command": "acquisition_runs",
+      "fixture": "psql",
+      "transactions": 1,
+      "max_positions": 1,
+      "max_head_updates": 1
+    },
+    {
+      "command": "discovery_candidates",
+      "fixture": "psql",
+      "transactions": 1,
+      "max_positions": 2,
+      "max_head_updates": 2
+    },
+    {
+      "command": "review_subjects",
+      "fixture": "psql",
+      "transactions": 1,
+      "max_positions": 1,
+      "max_head_updates": 1
+    }
+  ],
+  "limit": 1000,
+  "violations": [],
+  "max_positions": 105
+}
