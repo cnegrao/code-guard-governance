@@ -1,6 +1,7 @@
 # Trust & Assurance — catálogo brasileiro de frameworks (aditivo V1)
 
-**Documento:** ADR-GOVIA-TRUST-ASSURANCE-FRAMEWORK-CATALOG-BR-v1  
+**Documento:** ADR-GOVIA-TRUST-ASSURANCE-FRAMEWORK-CATALOG-BR-v1
+
 **Data do aditivo:** 28/12/2026 · **Decisão:** DEC-TA-FRAMEWORK-CATALOG-BR · **Status:** exclusivamente documental / fontes pendentes.
 
 Este ADR **COMPLEMENTA a §6** do [ADR Trust & Assurance original](ADR-GOVIA-TRUST-ASSURANCE-v1.md#6-external-framework-provenance), **sem alterá-lo**. O original permanece congelado por hash sob W-V1-01 e DEC-TA-003-S4-PINS.
