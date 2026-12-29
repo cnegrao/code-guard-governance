@@ -1,0 +1,2649 @@
+{
+  "status": "ACCEPTANCE_PASS",
+  "sha256_lf": "353c9e289b470d9196ee4aa5154cdc16b0576433235e1a108fba65e890b0711d",
+  "track_functions": "all",
+  "samples": [
+    {
+      "version": "baseline",
+      "profile": "discovery_4",
+      "repeat": 0,
+      "ms": 2940.004,
+      "business_rpcs": 14,
+      "actor_sql_transactions": 17,
+      "row_delta": {
+        "outbox_events": 0,
+        "review_subjects": 4,
+        "acquisition_runs": 1,
+        "canonical_objects": 0,
+        "source_assertions": 4,
+        "discovery_evidence": 4,
+        "discovery_findings": 4,
+        "review_audit_events": 0,
+        "discovery_candidates": 4,
+        "authorization_decisions": 0,
+        "canonical_relationships": 0,
+        "review_subject_evidence": 4,
+        "reconciliation_decisions": 0,
+        "source_assertion_evidence": 4,
+        "materialization_operations": 0,
+        "reconciliation_invocations": 0,
+        "agent_version_technical_profiles": 0,
+        "reconciliation_decision_evidence": 0,
+        "reconciliation_decision_assertions": 0,
+        "canonical_normalized_object_mappings": 0,
+        "reconciliation_decision_merge_members": 0,
+        "agent_version_technical_profile_proposals": 0,
+        "agent_version_technical_profile_field_evidence": 0,
+        "agent_version_technical_profile_field_assertions": 0,
+        "agent_version_technical_profile_materializations": 0,
+        "agent_version_technical_profile_proposal_field_evidence": 0,
+        "agent_version_technical_profile_proposal_field_assertions": 0
+      },
+      "functions": [
+        {
+          "name": "hub_rm_append_only_guard_v1",
+          "calls": 0,
+          "self_ms": 0,
+          "total_ms": 0
+        },
+        {
+          "name": "hub_rm_append_source_v1",
+          "calls": 22,
+          "self_ms": 16.262,
+          "total_ms": 55.312
+        },
+        {
+          "name": "hub_rm_check_source_v1",
+          "calls": 22,
+          "self_ms": 8.646,
+          "total_ms": 8.7
+        },
+        {
+          "name": "hub_rm_control_guard_v1",
+          "calls": 46,
+          "self_ms": 5.115,
+          "total_ms": 5.115
+        },
+        {
+          "name": "hub_rm_current_key_v1",
+          "calls": 40,
+          "self_ms": 1.236,
+          "total_ms": 1.236
+        },
+        {
+          "name": "hub_rm_ensure_v1",
+          "calls": 32,
+          "self_ms": 0.238,
+          "total_ms": 1.33
+        },
+        {
+          "name": "hub_rm_link_v1",
+          "calls": 24,
+          "self_ms": 5.964,
+          "total_ms": 10.83
+        },
+        {
+          "name": "hub_rm_lock_heads_v1",
+          "calls": 22,
+          "self_ms": 6.17,
+          "total_ms": 7.348
+        },
+        {
+          "name": "hub_rm_members_v1",
+          "calls": 22,
+          "self_ms": 4.509,
+          "total_ms": 4.509
+        },
+        {
+          "name": "hub_rm_next_v1",
+          "calls": 46,
+          "self_ms": 5.191,
+          "total_ms": 10.308
+        },
+        {
+          "name": "hub_rm_note_organisation_v1",
+          "calls": 22,
+          "self_ms": 11.634,
+          "total_ms": 18.885
+        },
+        {
+          "name": "hub_rm_prepare_scope_v1",
+          "calls": 44,
+          "self_ms": 8.429,
+          "total_ms": 8.429
+        },
+        {
+          "name": "hub_rm_project_source_v1",
+          "calls": 22,
+          "self_ms": 2.014,
+          "total_ms": 64.676
+        },
+        {
+          "name": "hub_rm_source_links_v1",
+          "calls": 22,
+          "self_ms": 5.53,
+          "total_ms": 5.53
+        },
+        {
+          "name": "hub_rm_source_metadata_v1",
+          "calls": 66,
+          "self_ms": 1.121,
+          "total_ms": 1.121
+        },
+        {
+          "name": "hub_rm_source_pk_v1",
+          "calls": 22,
+          "self_ms": 1.068,
+          "total_ms": 1.147
+        }
+      ],
+      "measured_at": "2026-12-29T19:40:20.612Z"
+    },
+    {
+      "version": "current",
+      "profile": "discovery_4",
+      "repeat": 0,
+      "ms": 2962.177,
+      "business_rpcs": 14,
+      "actor_sql_transactions": 17,
+      "row_delta": {
+        "outbox_events": 0,
+        "review_subjects": 4,
+        "acquisition_runs": 1,
+        "canonical_objects": 0,
+        "source_assertions": 4,
+        "discovery_evidence": 4,
+        "discovery_findings": 4,
+        "review_audit_events": 0,
+        "discovery_candidates": 4,
+        "authorization_decisions": 0,
+        "canonical_relationships": 0,
+        "review_subject_evidence": 4,
+        "reconciliation_decisions": 0,
+        "source_assertion_evidence": 4,
+        "materialization_operations": 0,
+        "reconciliation_invocations": 0,
+        "agent_version_technical_profiles": 0,
+        "reconciliation_decision_evidence": 0,
+        "reconciliation_decision_assertions": 0,
+        "canonical_normalized_object_mappings": 0,
+        "reconciliation_decision_merge_members": 0,
+        "agent_version_technical_profile_proposals": 0,
+        "agent_version_technical_profile_field_evidence": 0,
+        "agent_version_technical_profile_field_assertions": 0,
+        "agent_version_technical_profile_materializations": 0,
+        "agent_version_technical_profile_proposal_field_evidence": 0,
+        "agent_version_technical_profile_proposal_field_assertions": 0
+      },
+      "functions": [
+        {
+          "name": "hub_rm_append_only_guard_v1",
+          "calls": 0,
+          "self_ms": 0,
+          "total_ms": 0
+        },
+        {
+          "name": "hub_rm_append_source_v1",
+          "calls": 22,
+          "self_ms": 19.196,
+          "total_ms": 84.34
+        },
+        {
+          "name": "hub_rm_check_source_v1",
+          "calls": 22,
+          "self_ms": 8.849,
+          "total_ms": 8.908
+        },
+        {
+          "name": "hub_rm_control_guard_v1",
+          "calls": 70,
+          "self_ms": 10.956,
+          "total_ms": 10.956
+        },
+        {
+          "name": "hub_rm_current_key_v1",
+          "calls": 48,
+          "self_ms": 1.712,
+          "total_ms": 1.712
+        },
+        {
+          "name": "hub_rm_dependency_link_v1",
+          "calls": 32,
+          "self_ms": 5.686,
+          "total_ms": 10.858
+        },
+        {
+          "name": "hub_rm_dependency_project_v1",
+          "calls": 22,
+          "self_ms": 2.217,
+          "total_ms": 3.613
+        },
+        {
+          "name": "hub_rm_ensure_v1",
+          "calls": 32,
+          "self_ms": 0.53,
+          "total_ms": 1.937
+        },
+        {
+          "name": "hub_rm_link_v1",
+          "calls": 24,
+          "self_ms": 6.689,
+          "total_ms": 24.217
+        },
+        {
+          "name": "hub_rm_lock_heads_v1",
+          "calls": 22,
+          "self_ms": 7.267,
+          "total_ms": 9.751
+        },
+        {
+          "name": "hub_rm_members_v1",
+          "calls": 22,
+          "self_ms": 5.752,
+          "total_ms": 5.752
+        },
+        {
+          "name": "hub_rm_next_v1",
+          "calls": 70,
+          "self_ms": 11.874,
+          "total_ms": 22.83
+        },
+        {
+          "name": "hub_rm_note_organisation_v1",
+          "calls": 22,
+          "self_ms": 11.443,
+          "total_ms": 18.582
+        },
+        {
+          "name": "hub_rm_prepare_scope_v1",
+          "calls": 44,
+          "self_ms": 9.622,
+          "total_ms": 9.622
+        },
+        {
+          "name": "hub_rm_project_source_v1",
+          "calls": 22,
+          "self_ms": 2.392,
+          "total_ms": 96.486
+        },
+        {
+          "name": "hub_rm_source_dependencies_v1",
+          "calls": 22,
+          "self_ms": 0.708,
+          "total_ms": 0.708
+        },
+        {
+          "name": "hub_rm_source_links_v1",
+          "calls": 22,
+          "self_ms": 7.035,
+          "total_ms": 7.035
+        },
+        {
+          "name": "hub_rm_source_metadata_v1",
+          "calls": 66,
+          "self_ms": 1.145,
+          "total_ms": 1.145
+        },
+        {
+          "name": "hub_rm_source_pk_v1",
+          "calls": 22,
+          "self_ms": 1.096,
+          "total_ms": 1.17
+        }
+      ],
+      "measured_at": "2026-12-29T19:40:54.018Z"
+    },
+    {
+      "version": "current",
+      "profile": "discovery_4",
+      "repeat": 1,
+      "ms": 3009.595,
+      "business_rpcs": 14,
+      "actor_sql_transactions": 17,
+      "row_delta": {
+        "outbox_events": 0,
+        "review_subjects": 4,
+        "acquisition_runs": 1,
+        "canonical_objects": 0,
+        "source_assertions": 4,
+        "discovery_evidence": 4,
+        "discovery_findings": 4,
+        "review_audit_events": 0,
+        "discovery_candidates": 4,
+        "authorization_decisions": 0,
+        "canonical_relationships": 0,
+        "review_subject_evidence": 4,
+        "reconciliation_decisions": 0,
+        "source_assertion_evidence": 4,
+        "materialization_operations": 0,
+        "reconciliation_invocations": 0,
+        "agent_version_technical_profiles": 0,
+        "reconciliation_decision_evidence": 0,
+        "reconciliation_decision_assertions": 0,
+        "canonical_normalized_object_mappings": 0,
+        "reconciliation_decision_merge_members": 0,
+        "agent_version_technical_profile_proposals": 0,
+        "agent_version_technical_profile_field_evidence": 0,
+        "agent_version_technical_profile_field_assertions": 0,
+        "agent_version_technical_profile_materializations": 0,
+        "agent_version_technical_profile_proposal_field_evidence": 0,
+        "agent_version_technical_profile_proposal_field_assertions": 0
+      },
+      "functions": [
+        {
+          "name": "hub_rm_append_only_guard_v1",
+          "calls": 0,
+          "self_ms": 0,
+          "total_ms": 0
+        },
+        {
+          "name": "hub_rm_append_source_v1",
+          "calls": 22,
+          "self_ms": 16.049,
+          "total_ms": 72.452
+        },
+        {
+          "name": "hub_rm_check_source_v1",
+          "calls": 22,
+          "self_ms": 8.836,
+          "total_ms": 8.889
+        },
+        {
+          "name": "hub_rm_control_guard_v1",
+          "calls": 70,
+          "self_ms": 8.51,
+          "total_ms": 8.51
+        },
+        {
+          "name": "hub_rm_current_key_v1",
+          "calls": 48,
+          "self_ms": 1.466,
+          "total_ms": 1.466
+        },
+        {
+          "name": "hub_rm_dependency_link_v1",
+          "calls": 32,
+          "self_ms": 5.91,
+          "total_ms": 11.052
+        },
+        {
+          "name": "hub_rm_dependency_project_v1",
+          "calls": 22,
+          "self_ms": 1.679,
+          "total_ms": 3.121
+        },
+        {
+          "name": "hub_rm_ensure_v1",
+          "calls": 32,
+          "self_ms": 0.28,
+          "total_ms": 1.462
+        },
+        {
+          "name": "hub_rm_link_v1",
+          "calls": 24,
+          "self_ms": 7.157,
+          "total_ms": 22.855
+        },
+        {
+          "name": "hub_rm_lock_heads_v1",
+          "calls": 22,
+          "self_ms": 6.785,
+          "total_ms": 8.106
+        },
+        {
+          "name": "hub_rm_members_v1",
+          "calls": 22,
+          "self_ms": 5.181,
+          "total_ms": 5.181
+        },
+        {
+          "name": "hub_rm_next_v1",
+          "calls": 70,
+          "self_ms": 7.875,
+          "total_ms": 16.387
+        },
+        {
+          "name": "hub_rm_note_organisation_v1",
+          "calls": 22,
+          "self_ms": 12.298,
+          "total_ms": 20.524
+        },
+        {
+          "name": "hub_rm_prepare_scope_v1",
+          "calls": 44,
+          "self_ms": 9.545,
+          "total_ms": 9.545
+        },
+        {
+          "name": "hub_rm_project_source_v1",
+          "calls": 22,
+          "self_ms": 2.035,
+          "total_ms": 82.595
+        },
+        {
+          "name": "hub_rm_source_dependencies_v1",
+          "calls": 22,
+          "self_ms": 0.739,
+          "total_ms": 0.739
+        },
+        {
+          "name": "hub_rm_source_links_v1",
+          "calls": 22,
+          "self_ms": 5.621,
+          "total_ms": 5.621
+        },
+        {
+          "name": "hub_rm_source_metadata_v1",
+          "calls": 66,
+          "self_ms": 1.528,
+          "total_ms": 1.528
+        },
+        {
+          "name": "hub_rm_source_pk_v1",
+          "calls": 22,
+          "self_ms": 1.192,
+          "total_ms": 1.274
+        }
+      ],
+      "measured_at": "2026-12-29T19:40:58.315Z"
+    },
+    {
+      "version": "baseline",
+      "profile": "discovery_4",
+      "repeat": 1,
+      "ms": 3172.71,
+      "business_rpcs": 14,
+      "actor_sql_transactions": 17,
+      "row_delta": {
+        "outbox_events": 0,
+        "review_subjects": 4,
+        "acquisition_runs": 1,
+        "canonical_objects": 0,
+        "source_assertions": 4,
+        "discovery_evidence": 4,
+        "discovery_findings": 4,
+        "review_audit_events": 0,
+        "discovery_candidates": 4,
+        "authorization_decisions": 0,
+        "canonical_relationships": 0,
+        "review_subject_evidence": 4,
+        "reconciliation_decisions": 0,
+        "source_assertion_evidence": 4,
+        "materialization_operations": 0,
+        "reconciliation_invocations": 0,
+        "agent_version_technical_profiles": 0,
+        "reconciliation_decision_evidence": 0,
+        "reconciliation_decision_assertions": 0,
+        "canonical_normalized_object_mappings": 0,
+        "reconciliation_decision_merge_members": 0,
+        "agent_version_technical_profile_proposals": 0,
+        "agent_version_technical_profile_field_evidence": 0,
+        "agent_version_technical_profile_field_assertions": 0,
+        "agent_version_technical_profile_materializations": 0,
+        "agent_version_technical_profile_proposal_field_evidence": 0,
+        "agent_version_technical_profile_proposal_field_assertions": 0
+      },
+      "functions": [
+        {
+          "name": "hub_rm_append_only_guard_v1",
+          "calls": 0,
+          "self_ms": 0,
+          "total_ms": 0
+        },
+        {
+          "name": "hub_rm_append_source_v1",
+          "calls": 22,
+          "self_ms": 15.136,
+          "total_ms": 62.497
+        },
+        {
+          "name": "hub_rm_check_source_v1",
+          "calls": 22,
+          "self_ms": 9.42,
+          "total_ms": 9.61
+        },
+        {
+          "name": "hub_rm_control_guard_v1",
+          "calls": 46,
+          "self_ms": 6.834,
+          "total_ms": 6.834
+        },
+        {
+          "name": "hub_rm_current_key_v1",
+          "calls": 40,
+          "self_ms": 1.405,
+          "total_ms": 1.405
+        },
+        {
+          "name": "hub_rm_ensure_v1",
+          "calls": 32,
+          "self_ms": 0.258,
+          "total_ms": 1.453
+        },
+        {
+          "name": "hub_rm_link_v1",
+          "calls": 24,
+          "self_ms": 6.814,
+          "total_ms": 11.853
+        },
+        {
+          "name": "hub_rm_lock_heads_v1",
+          "calls": 22,
+          "self_ms": 7.598,
+          "total_ms": 8.828
+        },
+        {
+          "name": "hub_rm_members_v1",
+          "calls": 22,
+          "self_ms": 8.188,
+          "total_ms": 8.188
+        },
+        {
+          "name": "hub_rm_next_v1",
+          "calls": 46,
+          "self_ms": 6.008,
+          "total_ms": 12.843
+        },
+        {
+          "name": "hub_rm_note_organisation_v1",
+          "calls": 22,
+          "self_ms": 13.174,
+          "total_ms": 21.549
+        },
+        {
+          "name": "hub_rm_prepare_scope_v1",
+          "calls": 44,
+          "self_ms": 9.602,
+          "total_ms": 9.602
+        },
+        {
+          "name": "hub_rm_project_source_v1",
+          "calls": 22,
+          "self_ms": 2.037,
+          "total_ms": 73.364
+        },
+        {
+          "name": "hub_rm_source_links_v1",
+          "calls": 22,
+          "self_ms": 5.725,
+          "total_ms": 5.725
+        },
+        {
+          "name": "hub_rm_source_metadata_v1",
+          "calls": 66,
+          "self_ms": 1.278,
+          "total_ms": 1.278
+        },
+        {
+          "name": "hub_rm_source_pk_v1",
+          "calls": 22,
+          "self_ms": 0.992,
+          "total_ms": 1.055
+        }
+      ],
+      "measured_at": "2026-12-29T19:41:02.752Z"
+    },
+    {
+      "version": "baseline",
+      "profile": "discovery_4",
+      "repeat": 2,
+      "ms": 2782.307,
+      "business_rpcs": 14,
+      "actor_sql_transactions": 17,
+      "row_delta": {
+        "outbox_events": 0,
+        "review_subjects": 4,
+        "acquisition_runs": 1,
+        "canonical_objects": 0,
+        "source_assertions": 4,
+        "discovery_evidence": 4,
+        "discovery_findings": 4,
+        "review_audit_events": 0,
+        "discovery_candidates": 4,
+        "authorization_decisions": 0,
+        "canonical_relationships": 0,
+        "review_subject_evidence": 4,
+        "reconciliation_decisions": 0,
+        "source_assertion_evidence": 4,
+        "materialization_operations": 0,
+        "reconciliation_invocations": 0,
+        "agent_version_technical_profiles": 0,
+        "reconciliation_decision_evidence": 0,
+        "reconciliation_decision_assertions": 0,
+        "canonical_normalized_object_mappings": 0,
+        "reconciliation_decision_merge_members": 0,
+        "agent_version_technical_profile_proposals": 0,
+        "agent_version_technical_profile_field_evidence": 0,
+        "agent_version_technical_profile_field_assertions": 0,
+        "agent_version_technical_profile_materializations": 0,
+        "agent_version_technical_profile_proposal_field_evidence": 0,
+        "agent_version_technical_profile_proposal_field_assertions": 0
+      },
+      "functions": [
+        {
+          "name": "hub_rm_append_only_guard_v1",
+          "calls": 0,
+          "self_ms": 0,
+          "total_ms": 0
+        },
+        {
+          "name": "hub_rm_append_source_v1",
+          "calls": 22,
+          "self_ms": 15.648,
+          "total_ms": 54.493
+        },
+        {
+          "name": "hub_rm_check_source_v1",
+          "calls": 22,
+          "self_ms": 8.546,
+          "total_ms": 8.603
+        },
+        {
+          "name": "hub_rm_control_guard_v1",
+          "calls": 46,
+          "self_ms": 5.285,
+          "total_ms": 5.285
+        },
+        {
+          "name": "hub_rm_current_key_v1",
+          "calls": 40,
+          "self_ms": 1.394,
+          "total_ms": 1.394
+        },
+        {
+          "name": "hub_rm_ensure_v1",
+          "calls": 32,
+          "self_ms": 0.264,
+          "total_ms": 1.415
+        },
+        {
+          "name": "hub_rm_link_v1",
+          "calls": 24,
+          "self_ms": 5.698,
+          "total_ms": 10.589
+        },
+        {
+          "name": "hub_rm_lock_heads_v1",
+          "calls": 22,
+          "self_ms": 5.94,
+          "total_ms": 7.112
+        },
+        {
+          "name": "hub_rm_members_v1",
+          "calls": 22,
+          "self_ms": 4.897,
+          "total_ms": 4.897
+        },
+        {
+          "name": "hub_rm_next_v1",
+          "calls": 46,
+          "self_ms": 4.504,
+          "total_ms": 9.791
+        },
+        {
+          "name": "hub_rm_note_organisation_v1",
+          "calls": 22,
+          "self_ms": 11.101,
+          "total_ms": 18.451
+        },
+        {
+          "name": "hub_rm_prepare_scope_v1",
+          "calls": 44,
+          "self_ms": 8.521,
+          "total_ms": 8.521
+        },
+        {
+          "name": "hub_rm_project_source_v1",
+          "calls": 22,
+          "self_ms": 1.969,
+          "total_ms": 63.577
+        },
+        {
+          "name": "hub_rm_source_links_v1",
+          "calls": 22,
+          "self_ms": 5.705,
+          "total_ms": 5.705
+        },
+        {
+          "name": "hub_rm_source_metadata_v1",
+          "calls": 66,
+          "self_ms": 1.164,
+          "total_ms": 1.164
+        },
+        {
+          "name": "hub_rm_source_pk_v1",
+          "calls": 22,
+          "self_ms": 0.971,
+          "total_ms": 1.033
+        }
+      ],
+      "measured_at": "2026-12-29T19:41:06.782Z"
+    },
+    {
+      "version": "current",
+      "profile": "discovery_4",
+      "repeat": 2,
+      "ms": 2935.368,
+      "business_rpcs": 14,
+      "actor_sql_transactions": 17,
+      "row_delta": {
+        "outbox_events": 0,
+        "review_subjects": 4,
+        "acquisition_runs": 1,
+        "canonical_objects": 0,
+        "source_assertions": 4,
+        "discovery_evidence": 4,
+        "discovery_findings": 4,
+        "review_audit_events": 0,
+        "discovery_candidates": 4,
+        "authorization_decisions": 0,
+        "canonical_relationships": 0,
+        "review_subject_evidence": 4,
+        "reconciliation_decisions": 0,
+        "source_assertion_evidence": 4,
+        "materialization_operations": 0,
+        "reconciliation_invocations": 0,
+        "agent_version_technical_profiles": 0,
+        "reconciliation_decision_evidence": 0,
+        "reconciliation_decision_assertions": 0,
+        "canonical_normalized_object_mappings": 0,
+        "reconciliation_decision_merge_members": 0,
+        "agent_version_technical_profile_proposals": 0,
+        "agent_version_technical_profile_field_evidence": 0,
+        "agent_version_technical_profile_field_assertions": 0,
+        "agent_version_technical_profile_materializations": 0,
+        "agent_version_technical_profile_proposal_field_evidence": 0,
+        "agent_version_technical_profile_proposal_field_assertions": 0
+      },
+      "functions": [
+        {
+          "name": "hub_rm_append_only_guard_v1",
+          "calls": 0,
+          "self_ms": 0,
+          "total_ms": 0
+        },
+        {
+          "name": "hub_rm_append_source_v1",
+          "calls": 22,
+          "self_ms": 16.418,
+          "total_ms": 75.252
+        },
+        {
+          "name": "hub_rm_check_source_v1",
+          "calls": 22,
+          "self_ms": 8.161,
+          "total_ms": 8.213
+        },
+        {
+          "name": "hub_rm_control_guard_v1",
+          "calls": 70,
+          "self_ms": 10.172,
+          "total_ms": 10.172
+        },
+        {
+          "name": "hub_rm_current_key_v1",
+          "calls": 48,
+          "self_ms": 1.47,
+          "total_ms": 1.47
+        },
+        {
+          "name": "hub_rm_dependency_link_v1",
+          "calls": 32,
+          "self_ms": 8.937,
+          "total_ms": 15.57
+        },
+        {
+          "name": "hub_rm_dependency_project_v1",
+          "calls": 22,
+          "self_ms": 3.735,
+          "total_ms": 5.343
+        },
+        {
+          "name": "hub_rm_ensure_v1",
+          "calls": 32,
+          "self_ms": 0.264,
+          "total_ms": 1.408
+        },
+        {
+          "name": "hub_rm_link_v1",
+          "calls": 24,
+          "self_ms": 6.061,
+          "total_ms": 26.003
+        },
+        {
+          "name": "hub_rm_lock_heads_v1",
+          "calls": 22,
+          "self_ms": 9.318,
+          "total_ms": 10.902
+        },
+        {
+          "name": "hub_rm_members_v1",
+          "calls": 22,
+          "self_ms": 4.412,
+          "total_ms": 4.412
+        },
+        {
+          "name": "hub_rm_next_v1",
+          "calls": 70,
+          "self_ms": 6.53,
+          "total_ms": 16.704
+        },
+        {
+          "name": "hub_rm_note_organisation_v1",
+          "calls": 22,
+          "self_ms": 12.368,
+          "total_ms": 20.429
+        },
+        {
+          "name": "hub_rm_prepare_scope_v1",
+          "calls": 44,
+          "self_ms": 9.643,
+          "total_ms": 9.643
+        },
+        {
+          "name": "hub_rm_project_source_v1",
+          "calls": 22,
+          "self_ms": 2.014,
+          "total_ms": 88.171
+        },
+        {
+          "name": "hub_rm_source_dependencies_v1",
+          "calls": 22,
+          "self_ms": 0.748,
+          "total_ms": 0.748
+        },
+        {
+          "name": "hub_rm_source_links_v1",
+          "calls": 22,
+          "self_ms": 5.793,
+          "total_ms": 5.793
+        },
+        {
+          "name": "hub_rm_source_metadata_v1",
+          "calls": 66,
+          "self_ms": 1.118,
+          "total_ms": 1.118
+        },
+        {
+          "name": "hub_rm_source_pk_v1",
+          "calls": 22,
+          "self_ms": 0.943,
+          "total_ms": 1.008
+        }
+      ],
+      "measured_at": "2026-12-29T19:41:11.003Z"
+    },
+    {
+      "version": "baseline",
+      "profile": "discovery_52",
+      "repeat": 0,
+      "ms": 35325.53,
+      "business_rpcs": 158,
+      "actor_sql_transactions": 161,
+      "row_delta": {
+        "outbox_events": 0,
+        "review_subjects": 52,
+        "acquisition_runs": 1,
+        "canonical_objects": 0,
+        "source_assertions": 52,
+        "discovery_evidence": 52,
+        "discovery_findings": 52,
+        "review_audit_events": 0,
+        "discovery_candidates": 52,
+        "authorization_decisions": 0,
+        "canonical_relationships": 0,
+        "review_subject_evidence": 52,
+        "reconciliation_decisions": 0,
+        "source_assertion_evidence": 52,
+        "materialization_operations": 0,
+        "reconciliation_invocations": 0,
+        "agent_version_technical_profiles": 0,
+        "reconciliation_decision_evidence": 0,
+        "reconciliation_decision_assertions": 0,
+        "canonical_normalized_object_mappings": 0,
+        "reconciliation_decision_merge_members": 0,
+        "agent_version_technical_profile_proposals": 0,
+        "agent_version_technical_profile_field_evidence": 0,
+        "agent_version_technical_profile_field_assertions": 0,
+        "agent_version_technical_profile_materializations": 0,
+        "agent_version_technical_profile_proposal_field_evidence": 0,
+        "agent_version_technical_profile_proposal_field_assertions": 0
+      },
+      "functions": [
+        {
+          "name": "hub_rm_append_only_guard_v1",
+          "calls": 0,
+          "self_ms": 0,
+          "total_ms": 0
+        },
+        {
+          "name": "hub_rm_append_source_v1",
+          "calls": 262,
+          "self_ms": 130.111,
+          "total_ms": 463.846
+        },
+        {
+          "name": "hub_rm_check_source_v1",
+          "calls": 262,
+          "self_ms": 63.314,
+          "total_ms": 63.989
+        },
+        {
+          "name": "hub_rm_control_guard_v1",
+          "calls": 574,
+          "self_ms": 74.028,
+          "total_ms": 74.028
+        },
+        {
+          "name": "hub_rm_current_key_v1",
+          "calls": 520,
+          "self_ms": 12.297,
+          "total_ms": 12.297
+        },
+        {
+          "name": "hub_rm_ensure_v1",
+          "calls": 416,
+          "self_ms": 2.449,
+          "total_ms": 12.863
+        },
+        {
+          "name": "hub_rm_link_v1",
+          "calls": 312,
+          "self_ms": 54.751,
+          "total_ms": 126.721
+        },
+        {
+          "name": "hub_rm_lock_heads_v1",
+          "calls": 262,
+          "self_ms": 71.997,
+          "total_ms": 83.693
+        },
+        {
+          "name": "hub_rm_members_v1",
+          "calls": 262,
+          "self_ms": 31.403,
+          "total_ms": 31.403
+        },
+        {
+          "name": "hub_rm_next_v1",
+          "calls": 574,
+          "self_ms": 52.284,
+          "total_ms": 126.324
+        },
+        {
+          "name": "hub_rm_note_organisation_v1",
+          "calls": 262,
+          "self_ms": 217.294,
+          "total_ms": 246.08
+        },
+        {
+          "name": "hub_rm_prepare_scope_v1",
+          "calls": 524,
+          "self_ms": 40.471,
+          "total_ms": 40.471
+        },
+        {
+          "name": "hub_rm_project_source_v1",
+          "calls": 262,
+          "self_ms": 13.649,
+          "total_ms": 561.211
+        },
+        {
+          "name": "hub_rm_source_links_v1",
+          "calls": 262,
+          "self_ms": 23.208,
+          "total_ms": 23.208
+        },
+        {
+          "name": "hub_rm_source_metadata_v1",
+          "calls": 786,
+          "self_ms": 5.203,
+          "total_ms": 5.203
+        },
+        {
+          "name": "hub_rm_source_pk_v1",
+          "calls": 262,
+          "self_ms": 8.493,
+          "total_ms": 9.348
+        }
+      ],
+      "measured_at": "2026-12-29T19:41:47.669Z"
+    },
+    {
+      "version": "current",
+      "profile": "discovery_52",
+      "repeat": 0,
+      "ms": 40671.37,
+      "business_rpcs": 158,
+      "actor_sql_transactions": 161,
+      "row_delta": {
+        "outbox_events": 0,
+        "review_subjects": 52,
+        "acquisition_runs": 1,
+        "canonical_objects": 0,
+        "source_assertions": 52,
+        "discovery_evidence": 52,
+        "discovery_findings": 52,
+        "review_audit_events": 0,
+        "discovery_candidates": 52,
+        "authorization_decisions": 0,
+        "canonical_relationships": 0,
+        "review_subject_evidence": 52,
+        "reconciliation_decisions": 0,
+        "source_assertion_evidence": 52,
+        "materialization_operations": 0,
+        "reconciliation_invocations": 0,
+        "agent_version_technical_profiles": 0,
+        "reconciliation_decision_evidence": 0,
+        "reconciliation_decision_assertions": 0,
+        "canonical_normalized_object_mappings": 0,
+        "reconciliation_decision_merge_members": 0,
+        "agent_version_technical_profile_proposals": 0,
+        "agent_version_technical_profile_field_evidence": 0,
+        "agent_version_technical_profile_field_assertions": 0,
+        "agent_version_technical_profile_materializations": 0,
+        "agent_version_technical_profile_proposal_field_evidence": 0,
+        "agent_version_technical_profile_proposal_field_assertions": 0
+      },
+      "functions": [
+        {
+          "name": "hub_rm_append_only_guard_v1",
+          "calls": 0,
+          "self_ms": 0,
+          "total_ms": 0
+        },
+        {
+          "name": "hub_rm_append_source_v1",
+          "calls": 262,
+          "self_ms": 3597.35,
+          "total_ms": 4079.243
+        },
+        {
+          "name": "hub_rm_check_source_v1",
+          "calls": 262,
+          "self_ms": 62.666,
+          "total_ms": 63.37
+        },
+        {
+          "name": "hub_rm_control_guard_v1",
+          "calls": 886,
+          "self_ms": 111.132,
+          "total_ms": 111.132
+        },
+        {
+          "name": "hub_rm_current_key_v1",
+          "calls": 624,
+          "self_ms": 15.417,
+          "total_ms": 15.417
+        },
+        {
+          "name": "hub_rm_dependency_link_v1",
+          "calls": 416,
+          "self_ms": 47.775,
+          "total_ms": 119.248
+        },
+        {
+          "name": "hub_rm_dependency_project_v1",
+          "calls": 262,
+          "self_ms": 10.855,
+          "total_ms": 18.842
+        },
+        {
+          "name": "hub_rm_ensure_v1",
+          "calls": 416,
+          "self_ms": 2.657,
+          "total_ms": 14.717
+        },
+        {
+          "name": "hub_rm_link_v1",
+          "calls": 312,
+          "self_ms": 60.349,
+          "total_ms": 246.587
+        },
+        {
+          "name": "hub_rm_lock_heads_v1",
+          "calls": 262,
+          "self_ms": 87.932,
+          "total_ms": 103.227
+        },
+        {
+          "name": "hub_rm_members_v1",
+          "calls": 262,
+          "self_ms": 30.049,
+          "total_ms": 30.049
+        },
+        {
+          "name": "hub_rm_next_v1",
+          "calls": 886,
+          "self_ms": 88.665,
+          "total_ms": 199.813
+        },
+        {
+          "name": "hub_rm_note_organisation_v1",
+          "calls": 262,
+          "self_ms": 1255.581,
+          "total_ms": 1284.005
+        },
+        {
+          "name": "hub_rm_prepare_scope_v1",
+          "calls": 524,
+          "self_ms": 43.705,
+          "total_ms": 43.705
+        },
+        {
+          "name": "hub_rm_project_source_v1",
+          "calls": 262,
+          "self_ms": 14.408,
+          "total_ms": 4196.91
+        },
+        {
+          "name": "hub_rm_source_dependencies_v1",
+          "calls": 262,
+          "self_ms": 4.342,
+          "total_ms": 4.342
+        },
+        {
+          "name": "hub_rm_source_links_v1",
+          "calls": 262,
+          "self_ms": 25.79,
+          "total_ms": 25.79
+        },
+        {
+          "name": "hub_rm_source_metadata_v1",
+          "calls": 786,
+          "self_ms": 5.804,
+          "total_ms": 5.804
+        },
+        {
+          "name": "hub_rm_source_pk_v1",
+          "calls": 262,
+          "self_ms": 9.807,
+          "total_ms": 10.68
+        }
+      ],
+      "measured_at": "2026-12-29T19:42:30.569Z"
+    },
+    {
+      "version": "current",
+      "profile": "discovery_52",
+      "repeat": 1,
+      "ms": 39594.31,
+      "business_rpcs": 158,
+      "actor_sql_transactions": 161,
+      "row_delta": {
+        "outbox_events": 0,
+        "review_subjects": 52,
+        "acquisition_runs": 1,
+        "canonical_objects": 0,
+        "source_assertions": 52,
+        "discovery_evidence": 52,
+        "discovery_findings": 52,
+        "review_audit_events": 0,
+        "discovery_candidates": 52,
+        "authorization_decisions": 0,
+        "canonical_relationships": 0,
+        "review_subject_evidence": 52,
+        "reconciliation_decisions": 0,
+        "source_assertion_evidence": 52,
+        "materialization_operations": 0,
+        "reconciliation_invocations": 0,
+        "agent_version_technical_profiles": 0,
+        "reconciliation_decision_evidence": 0,
+        "reconciliation_decision_assertions": 0,
+        "canonical_normalized_object_mappings": 0,
+        "reconciliation_decision_merge_members": 0,
+        "agent_version_technical_profile_proposals": 0,
+        "agent_version_technical_profile_field_evidence": 0,
+        "agent_version_technical_profile_field_assertions": 0,
+        "agent_version_technical_profile_materializations": 0,
+        "agent_version_technical_profile_proposal_field_evidence": 0,
+        "agent_version_technical_profile_proposal_field_assertions": 0
+      },
+      "functions": [
+        {
+          "name": "hub_rm_append_only_guard_v1",
+          "calls": 0,
+          "self_ms": 0,
+          "total_ms": 0
+        },
+        {
+          "name": "hub_rm_append_source_v1",
+          "calls": 262,
+          "self_ms": 127.509,
+          "total_ms": 741.146
+        },
+        {
+          "name": "hub_rm_check_source_v1",
+          "calls": 262,
+          "self_ms": 63.516,
+          "total_ms": 64.21
+        },
+        {
+          "name": "hub_rm_control_guard_v1",
+          "calls": 886,
+          "self_ms": 128.972,
+          "total_ms": 128.972
+        },
+        {
+          "name": "hub_rm_current_key_v1",
+          "calls": 624,
+          "self_ms": 14.564,
+          "total_ms": 14.564
+        },
+        {
+          "name": "hub_rm_dependency_link_v1",
+          "calls": 416,
+          "self_ms": 54.519,
+          "total_ms": 140.837
+        },
+        {
+          "name": "hub_rm_dependency_project_v1",
+          "calls": 262,
+          "self_ms": 13.079,
+          "total_ms": 23.169
+        },
+        {
+          "name": "hub_rm_ensure_v1",
+          "calls": 416,
+          "self_ms": 2.392,
+          "total_ms": 11.528
+        },
+        {
+          "name": "hub_rm_link_v1",
+          "calls": 312,
+          "self_ms": 63.996,
+          "total_ms": 283.562
+        },
+        {
+          "name": "hub_rm_lock_heads_v1",
+          "calls": 262,
+          "self_ms": 75.177,
+          "total_ms": 90.594
+        },
+        {
+          "name": "hub_rm_members_v1",
+          "calls": 262,
+          "self_ms": 126.372,
+          "total_ms": 126.372
+        },
+        {
+          "name": "hub_rm_next_v1",
+          "calls": 886,
+          "self_ms": 97.4,
+          "total_ms": 226.388
+        },
+        {
+          "name": "hub_rm_note_organisation_v1",
+          "calls": 262,
+          "self_ms": 159.303,
+          "total_ms": 178.873
+        },
+        {
+          "name": "hub_rm_prepare_scope_v1",
+          "calls": 524,
+          "self_ms": 34.972,
+          "total_ms": 34.972
+        },
+        {
+          "name": "hub_rm_project_source_v1",
+          "calls": 262,
+          "self_ms": 13.745,
+          "total_ms": 845.513
+        },
+        {
+          "name": "hub_rm_source_dependencies_v1",
+          "calls": 262,
+          "self_ms": 3.536,
+          "total_ms": 3.536
+        },
+        {
+          "name": "hub_rm_source_links_v1",
+          "calls": 262,
+          "self_ms": 25.674,
+          "total_ms": 25.674
+        },
+        {
+          "name": "hub_rm_source_metadata_v1",
+          "calls": 786,
+          "self_ms": 4.917,
+          "total_ms": 4.917
+        },
+        {
+          "name": "hub_rm_source_pk_v1",
+          "calls": 262,
+          "self_ms": 8.528,
+          "total_ms": 9.289
+        }
+      ],
+      "measured_at": "2026-12-29T19:43:11.532Z"
+    },
+    {
+      "version": "baseline",
+      "profile": "discovery_52",
+      "repeat": 1,
+      "ms": 39854.297,
+      "business_rpcs": 158,
+      "actor_sql_transactions": 161,
+      "row_delta": {
+        "outbox_events": 0,
+        "review_subjects": 52,
+        "acquisition_runs": 1,
+        "canonical_objects": 0,
+        "source_assertions": 52,
+        "discovery_evidence": 52,
+        "discovery_findings": 52,
+        "review_audit_events": 0,
+        "discovery_candidates": 52,
+        "authorization_decisions": 0,
+        "canonical_relationships": 0,
+        "review_subject_evidence": 52,
+        "reconciliation_decisions": 0,
+        "source_assertion_evidence": 52,
+        "materialization_operations": 0,
+        "reconciliation_invocations": 0,
+        "agent_version_technical_profiles": 0,
+        "reconciliation_decision_evidence": 0,
+        "reconciliation_decision_assertions": 0,
+        "canonical_normalized_object_mappings": 0,
+        "reconciliation_decision_merge_members": 0,
+        "agent_version_technical_profile_proposals": 0,
+        "agent_version_technical_profile_field_evidence": 0,
+        "agent_version_technical_profile_field_assertions": 0,
+        "agent_version_technical_profile_materializations": 0,
+        "agent_version_technical_profile_proposal_field_evidence": 0,
+        "agent_version_technical_profile_proposal_field_assertions": 0
+      },
+      "functions": [
+        {
+          "name": "hub_rm_append_only_guard_v1",
+          "calls": 0,
+          "self_ms": 0,
+          "total_ms": 0
+        },
+        {
+          "name": "hub_rm_append_source_v1",
+          "calls": 262,
+          "self_ms": 131.738,
+          "total_ms": 606.044
+        },
+        {
+          "name": "hub_rm_check_source_v1",
+          "calls": 262,
+          "self_ms": 59.028,
+          "total_ms": 59.753
+        },
+        {
+          "name": "hub_rm_control_guard_v1",
+          "calls": 574,
+          "self_ms": 79.403,
+          "total_ms": 79.403
+        },
+        {
+          "name": "hub_rm_current_key_v1",
+          "calls": 520,
+          "self_ms": 12.536,
+          "total_ms": 12.536
+        },
+        {
+          "name": "hub_rm_ensure_v1",
+          "calls": 416,
+          "self_ms": 2.494,
+          "total_ms": 12.136
+        },
+        {
+          "name": "hub_rm_link_v1",
+          "calls": 312,
+          "self_ms": 64.824,
+          "total_ms": 150.26
+        },
+        {
+          "name": "hub_rm_lock_heads_v1",
+          "calls": 262,
+          "self_ms": 70.38,
+          "total_ms": 83.734
+        },
+        {
+          "name": "hub_rm_members_v1",
+          "calls": 262,
+          "self_ms": 136.086,
+          "total_ms": 136.086
+        },
+        {
+          "name": "hub_rm_next_v1",
+          "calls": 574,
+          "self_ms": 65.149,
+          "total_ms": 144.57
+        },
+        {
+          "name": "hub_rm_note_organisation_v1",
+          "calls": 262,
+          "self_ms": 150.788,
+          "total_ms": 171.862
+        },
+        {
+          "name": "hub_rm_prepare_scope_v1",
+          "calls": 524,
+          "self_ms": 34.41,
+          "total_ms": 34.41
+        },
+        {
+          "name": "hub_rm_project_source_v1",
+          "calls": 262,
+          "self_ms": 15.232,
+          "total_ms": 705.043
+        },
+        {
+          "name": "hub_rm_source_links_v1",
+          "calls": 262,
+          "self_ms": 25.161,
+          "total_ms": 25.161
+        },
+        {
+          "name": "hub_rm_source_metadata_v1",
+          "calls": 786,
+          "self_ms": 13.714,
+          "total_ms": 13.714
+        },
+        {
+          "name": "hub_rm_source_pk_v1",
+          "calls": 262,
+          "self_ms": 9.035,
+          "total_ms": 10.698
+        }
+      ],
+      "measured_at": "2026-12-29T19:43:53.315Z"
+    },
+    {
+      "version": "baseline",
+      "profile": "discovery_52",
+      "repeat": 2,
+      "ms": 40403.602,
+      "business_rpcs": 158,
+      "actor_sql_transactions": 161,
+      "row_delta": {
+        "outbox_events": 0,
+        "review_subjects": 52,
+        "acquisition_runs": 1,
+        "canonical_objects": 0,
+        "source_assertions": 52,
+        "discovery_evidence": 52,
+        "discovery_findings": 52,
+        "review_audit_events": 0,
+        "discovery_candidates": 52,
+        "authorization_decisions": 0,
+        "canonical_relationships": 0,
+        "review_subject_evidence": 52,
+        "reconciliation_decisions": 0,
+        "source_assertion_evidence": 52,
+        "materialization_operations": 0,
+        "reconciliation_invocations": 0,
+        "agent_version_technical_profiles": 0,
+        "reconciliation_decision_evidence": 0,
+        "reconciliation_decision_assertions": 0,
+        "canonical_normalized_object_mappings": 0,
+        "reconciliation_decision_merge_members": 0,
+        "agent_version_technical_profile_proposals": 0,
+        "agent_version_technical_profile_field_evidence": 0,
+        "agent_version_technical_profile_field_assertions": 0,
+        "agent_version_technical_profile_materializations": 0,
+        "agent_version_technical_profile_proposal_field_evidence": 0,
+        "agent_version_technical_profile_proposal_field_assertions": 0
+      },
+      "functions": [
+        {
+          "name": "hub_rm_append_only_guard_v1",
+          "calls": 0,
+          "self_ms": 0,
+          "total_ms": 0
+        },
+        {
+          "name": "hub_rm_append_source_v1",
+          "calls": 262,
+          "self_ms": 121.924,
+          "total_ms": 549.265
+        },
+        {
+          "name": "hub_rm_check_source_v1",
+          "calls": 262,
+          "self_ms": 56.649,
+          "total_ms": 57.326
+        },
+        {
+          "name": "hub_rm_control_guard_v1",
+          "calls": 574,
+          "self_ms": 71.882,
+          "total_ms": 71.882
+        },
+        {
+          "name": "hub_rm_current_key_v1",
+          "calls": 520,
+          "self_ms": 11.048,
+          "total_ms": 11.048
+        },
+        {
+          "name": "hub_rm_ensure_v1",
+          "calls": 416,
+          "self_ms": 2.285,
+          "total_ms": 10.915
+        },
+        {
+          "name": "hub_rm_link_v1",
+          "calls": 312,
+          "self_ms": 55.712,
+          "total_ms": 129.01
+        },
+        {
+          "name": "hub_rm_lock_heads_v1",
+          "calls": 262,
+          "self_ms": 65.655,
+          "total_ms": 77.632
+        },
+        {
+          "name": "hub_rm_members_v1",
+          "calls": 262,
+          "self_ms": 129.92,
+          "total_ms": 129.92
+        },
+        {
+          "name": "hub_rm_next_v1",
+          "calls": 574,
+          "self_ms": 56.815,
+          "total_ms": 128.713
+        },
+        {
+          "name": "hub_rm_note_organisation_v1",
+          "calls": 262,
+          "self_ms": 152.434,
+          "total_ms": 171.773
+        },
+        {
+          "name": "hub_rm_prepare_scope_v1",
+          "calls": 524,
+          "self_ms": 31.302,
+          "total_ms": 31.302
+        },
+        {
+          "name": "hub_rm_project_source_v1",
+          "calls": 262,
+          "self_ms": 13.778,
+          "total_ms": 640.703
+        },
+        {
+          "name": "hub_rm_source_links_v1",
+          "calls": 262,
+          "self_ms": 23.153,
+          "total_ms": 23.153
+        },
+        {
+          "name": "hub_rm_source_metadata_v1",
+          "calls": 786,
+          "self_ms": 5.327,
+          "total_ms": 5.327
+        },
+        {
+          "name": "hub_rm_source_pk_v1",
+          "calls": 262,
+          "self_ms": 8.61,
+          "total_ms": 9.429
+        }
+      ],
+      "measured_at": "2026-12-29T19:44:35.238Z"
+    },
+    {
+      "version": "current",
+      "profile": "discovery_52",
+      "repeat": 2,
+      "ms": 37884.394,
+      "business_rpcs": 158,
+      "actor_sql_transactions": 161,
+      "row_delta": {
+        "outbox_events": 0,
+        "review_subjects": 52,
+        "acquisition_runs": 1,
+        "canonical_objects": 0,
+        "source_assertions": 52,
+        "discovery_evidence": 52,
+        "discovery_findings": 52,
+        "review_audit_events": 0,
+        "discovery_candidates": 52,
+        "authorization_decisions": 0,
+        "canonical_relationships": 0,
+        "review_subject_evidence": 52,
+        "reconciliation_decisions": 0,
+        "source_assertion_evidence": 52,
+        "materialization_operations": 0,
+        "reconciliation_invocations": 0,
+        "agent_version_technical_profiles": 0,
+        "reconciliation_decision_evidence": 0,
+        "reconciliation_decision_assertions": 0,
+        "canonical_normalized_object_mappings": 0,
+        "reconciliation_decision_merge_members": 0,
+        "agent_version_technical_profile_proposals": 0,
+        "agent_version_technical_profile_field_evidence": 0,
+        "agent_version_technical_profile_field_assertions": 0,
+        "agent_version_technical_profile_materializations": 0,
+        "agent_version_technical_profile_proposal_field_evidence": 0,
+        "agent_version_technical_profile_proposal_field_assertions": 0
+      },
+      "functions": [
+        {
+          "name": "hub_rm_append_only_guard_v1",
+          "calls": 0,
+          "self_ms": 0,
+          "total_ms": 0
+        },
+        {
+          "name": "hub_rm_append_source_v1",
+          "calls": 262,
+          "self_ms": 132.941,
+          "total_ms": 732.375
+        },
+        {
+          "name": "hub_rm_check_source_v1",
+          "calls": 262,
+          "self_ms": 59.883,
+          "total_ms": 60.576
+        },
+        {
+          "name": "hub_rm_control_guard_v1",
+          "calls": 886,
+          "self_ms": 122.618,
+          "total_ms": 122.618
+        },
+        {
+          "name": "hub_rm_current_key_v1",
+          "calls": 624,
+          "self_ms": 12.596,
+          "total_ms": 12.596
+        },
+        {
+          "name": "hub_rm_dependency_link_v1",
+          "calls": 416,
+          "self_ms": 50.574,
+          "total_ms": 131.132
+        },
+        {
+          "name": "hub_rm_dependency_project_v1",
+          "calls": 262,
+          "self_ms": 12.213,
+          "total_ms": 19.371
+        },
+        {
+          "name": "hub_rm_ensure_v1",
+          "calls": 416,
+          "self_ms": 2.47,
+          "total_ms": 11.553
+        },
+        {
+          "name": "hub_rm_link_v1",
+          "calls": 312,
+          "self_ms": 59.954,
+          "total_ms": 263.981
+        },
+        {
+          "name": "hub_rm_lock_heads_v1",
+          "calls": 262,
+          "self_ms": 75.421,
+          "total_ms": 88.703
+        },
+        {
+          "name": "hub_rm_members_v1",
+          "calls": 262,
+          "self_ms": 139.16,
+          "total_ms": 139.16
+        },
+        {
+          "name": "hub_rm_next_v1",
+          "calls": 886,
+          "self_ms": 91.23,
+          "total_ms": 213.865
+        },
+        {
+          "name": "hub_rm_note_organisation_v1",
+          "calls": 262,
+          "self_ms": 154.769,
+          "total_ms": 174.204
+        },
+        {
+          "name": "hub_rm_prepare_scope_v1",
+          "calls": 524,
+          "self_ms": 32.703,
+          "total_ms": 32.703
+        },
+        {
+          "name": "hub_rm_project_source_v1",
+          "calls": 262,
+          "self_ms": 14.162,
+          "total_ms": 835.271
+        },
+        {
+          "name": "hub_rm_source_dependencies_v1",
+          "calls": 262,
+          "self_ms": 3.434,
+          "total_ms": 3.434
+        },
+        {
+          "name": "hub_rm_source_links_v1",
+          "calls": 262,
+          "self_ms": 24.809,
+          "total_ms": 24.809
+        },
+        {
+          "name": "hub_rm_source_metadata_v1",
+          "calls": 786,
+          "self_ms": 5.02,
+          "total_ms": 5.02
+        },
+        {
+          "name": "hub_rm_source_pk_v1",
+          "calls": 262,
+          "self_ms": 8.877,
+          "total_ms": 9.63
+        }
+      ],
+      "measured_at": "2026-12-29T19:45:14.861Z"
+    },
+    {
+      "version": "baseline",
+      "profile": "human_decision",
+      "repeat": 0,
+      "ms": 62.399,
+      "business_rpcs": 1,
+      "actor_sql_transactions": 3,
+      "row_delta": {
+        "outbox_events": 1,
+        "review_subjects": 0,
+        "acquisition_runs": 0,
+        "canonical_objects": 0,
+        "source_assertions": 0,
+        "discovery_evidence": 0,
+        "discovery_findings": 0,
+        "review_audit_events": 0,
+        "discovery_candidates": 0,
+        "authorization_decisions": 1,
+        "canonical_relationships": 0,
+        "review_subject_evidence": 0,
+        "reconciliation_decisions": 1,
+        "source_assertion_evidence": 0,
+        "materialization_operations": 0,
+        "reconciliation_invocations": 1,
+        "agent_version_technical_profiles": 0,
+        "reconciliation_decision_evidence": 0,
+        "reconciliation_decision_assertions": 0,
+        "canonical_normalized_object_mappings": 0,
+        "reconciliation_decision_merge_members": 0,
+        "agent_version_technical_profile_proposals": 0,
+        "agent_version_technical_profile_field_evidence": 0,
+        "agent_version_technical_profile_field_assertions": 0,
+        "agent_version_technical_profile_materializations": 0,
+        "agent_version_technical_profile_proposal_field_evidence": 0,
+        "agent_version_technical_profile_proposal_field_assertions": 0
+      },
+      "functions": [
+        {
+          "name": "hub_rm_append_only_guard_v1",
+          "calls": 0,
+          "self_ms": 0,
+          "total_ms": 0
+        },
+        {
+          "name": "hub_rm_append_source_v1",
+          "calls": 4,
+          "self_ms": 5.585,
+          "total_ms": 20.193
+        },
+        {
+          "name": "hub_rm_check_source_v1",
+          "calls": 4,
+          "self_ms": 1.758,
+          "total_ms": 1.772
+        },
+        {
+          "name": "hub_rm_control_guard_v1",
+          "calls": 8,
+          "self_ms": 1.193,
+          "total_ms": 1.193
+        },
+        {
+          "name": "hub_rm_current_key_v1",
+          "calls": 8,
+          "self_ms": 0.741,
+          "total_ms": 0.741
+        },
+        {
+          "name": "hub_rm_ensure_v1",
+          "calls": 8,
+          "self_ms": 0.122,
+          "total_ms": 0.864
+        },
+        {
+          "name": "hub_rm_link_v1",
+          "calls": 4,
+          "self_ms": 1.82,
+          "total_ms": 2.841
+        },
+        {
+          "name": "hub_rm_lock_heads_v1",
+          "calls": 4,
+          "self_ms": 0.997,
+          "total_ms": 1.36
+        },
+        {
+          "name": "hub_rm_members_v1",
+          "calls": 4,
+          "self_ms": 2.906,
+          "total_ms": 2.906
+        },
+        {
+          "name": "hub_rm_next_v1",
+          "calls": 8,
+          "self_ms": 1.456,
+          "total_ms": 2.65
+        },
+        {
+          "name": "hub_rm_note_organisation_v1",
+          "calls": 4,
+          "self_ms": 1.105,
+          "total_ms": 8.293
+        },
+        {
+          "name": "hub_rm_prepare_scope_v1",
+          "calls": 8,
+          "self_ms": 7.55,
+          "total_ms": 7.55
+        },
+        {
+          "name": "hub_rm_project_source_v1",
+          "calls": 4,
+          "self_ms": 1.713,
+          "total_ms": 23.267
+        },
+        {
+          "name": "hub_rm_source_links_v1",
+          "calls": 4,
+          "self_ms": 3.577,
+          "total_ms": 3.577
+        },
+        {
+          "name": "hub_rm_source_metadata_v1",
+          "calls": 12,
+          "self_ms": 0.725,
+          "total_ms": 0.725
+        },
+        {
+          "name": "hub_rm_source_pk_v1",
+          "calls": 4,
+          "self_ms": 0.304,
+          "total_ms": 0.321
+        }
+      ],
+      "measured_at": "2026-12-29T19:45:16.353Z"
+    },
+    {
+      "version": "current",
+      "profile": "human_decision",
+      "repeat": 0,
+      "ms": 120.756,
+      "business_rpcs": 1,
+      "actor_sql_transactions": 3,
+      "row_delta": {
+        "outbox_events": 1,
+        "review_subjects": 0,
+        "acquisition_runs": 0,
+        "canonical_objects": 0,
+        "source_assertions": 0,
+        "discovery_evidence": 0,
+        "discovery_findings": 0,
+        "review_audit_events": 0,
+        "discovery_candidates": 0,
+        "authorization_decisions": 1,
+        "canonical_relationships": 0,
+        "review_subject_evidence": 0,
+        "reconciliation_decisions": 1,
+        "source_assertion_evidence": 0,
+        "materialization_operations": 0,
+        "reconciliation_invocations": 1,
+        "agent_version_technical_profiles": 0,
+        "reconciliation_decision_evidence": 0,
+        "reconciliation_decision_assertions": 0,
+        "canonical_normalized_object_mappings": 0,
+        "reconciliation_decision_merge_members": 0,
+        "agent_version_technical_profile_proposals": 0,
+        "agent_version_technical_profile_field_evidence": 0,
+        "agent_version_technical_profile_field_assertions": 0,
+        "agent_version_technical_profile_materializations": 0,
+        "agent_version_technical_profile_proposal_field_evidence": 0,
+        "agent_version_technical_profile_proposal_field_assertions": 0
+      },
+      "functions": [
+        {
+          "name": "hub_rm_append_only_guard_v1",
+          "calls": 0,
+          "self_ms": 0,
+          "total_ms": 0
+        },
+        {
+          "name": "hub_rm_append_source_v1",
+          "calls": 4,
+          "self_ms": 10.889,
+          "total_ms": 49.112
+        },
+        {
+          "name": "hub_rm_check_source_v1",
+          "calls": 4,
+          "self_ms": 3.687,
+          "total_ms": 3.712
+        },
+        {
+          "name": "hub_rm_control_guard_v1",
+          "calls": 12,
+          "self_ms": 4.08,
+          "total_ms": 4.08
+        },
+        {
+          "name": "hub_rm_current_key_v1",
+          "calls": 8,
+          "self_ms": 1.711,
+          "total_ms": 1.711
+        },
+        {
+          "name": "hub_rm_dependency_link_v1",
+          "calls": 4,
+          "self_ms": 3.556,
+          "total_ms": 5.671
+        },
+        {
+          "name": "hub_rm_dependency_project_v1",
+          "calls": 4,
+          "self_ms": 0.522,
+          "total_ms": 1.062
+        },
+        {
+          "name": "hub_rm_ensure_v1",
+          "calls": 8,
+          "self_ms": 0.251,
+          "total_ms": 1.963
+        },
+        {
+          "name": "hub_rm_link_v1",
+          "calls": 4,
+          "self_ms": 5.106,
+          "total_ms": 13.035
+        },
+        {
+          "name": "hub_rm_lock_heads_v1",
+          "calls": 4,
+          "self_ms": 1.881,
+          "total_ms": 2.575
+        },
+        {
+          "name": "hub_rm_members_v1",
+          "calls": 4,
+          "self_ms": 5.326,
+          "total_ms": 5.326
+        },
+        {
+          "name": "hub_rm_next_v1",
+          "calls": 12,
+          "self_ms": 3.934,
+          "total_ms": 8.014
+        },
+        {
+          "name": "hub_rm_note_organisation_v1",
+          "calls": 4,
+          "self_ms": 1.945,
+          "total_ms": 13.658
+        },
+        {
+          "name": "hub_rm_prepare_scope_v1",
+          "calls": 8,
+          "self_ms": 12.406,
+          "total_ms": 12.406
+        },
+        {
+          "name": "hub_rm_project_source_v1",
+          "calls": 4,
+          "self_ms": 1.137,
+          "total_ms": 52.824
+        },
+        {
+          "name": "hub_rm_source_dependencies_v1",
+          "calls": 4,
+          "self_ms": 0.54,
+          "total_ms": 0.54
+        },
+        {
+          "name": "hub_rm_source_links_v1",
+          "calls": 4,
+          "self_ms": 7.544,
+          "total_ms": 7.544
+        },
+        {
+          "name": "hub_rm_source_metadata_v1",
+          "calls": 12,
+          "self_ms": 1.379,
+          "total_ms": 1.379
+        },
+        {
+          "name": "hub_rm_source_pk_v1",
+          "calls": 4,
+          "self_ms": 0.58,
+          "total_ms": 0.617
+        }
+      ],
+      "measured_at": "2026-12-29T19:45:17.753Z"
+    },
+    {
+      "version": "current",
+      "profile": "human_decision",
+      "repeat": 1,
+      "ms": 115.184,
+      "business_rpcs": 1,
+      "actor_sql_transactions": 3,
+      "row_delta": {
+        "outbox_events": 1,
+        "review_subjects": 0,
+        "acquisition_runs": 0,
+        "canonical_objects": 0,
+        "source_assertions": 0,
+        "discovery_evidence": 0,
+        "discovery_findings": 0,
+        "review_audit_events": 0,
+        "discovery_candidates": 0,
+        "authorization_decisions": 1,
+        "canonical_relationships": 0,
+        "review_subject_evidence": 0,
+        "reconciliation_decisions": 1,
+        "source_assertion_evidence": 0,
+        "materialization_operations": 0,
+        "reconciliation_invocations": 1,
+        "agent_version_technical_profiles": 0,
+        "reconciliation_decision_evidence": 0,
+        "reconciliation_decision_assertions": 0,
+        "canonical_normalized_object_mappings": 0,
+        "reconciliation_decision_merge_members": 0,
+        "agent_version_technical_profile_proposals": 0,
+        "agent_version_technical_profile_field_evidence": 0,
+        "agent_version_technical_profile_field_assertions": 0,
+        "agent_version_technical_profile_materializations": 0,
+        "agent_version_technical_profile_proposal_field_evidence": 0,
+        "agent_version_technical_profile_proposal_field_assertions": 0
+      },
+      "functions": [
+        {
+          "name": "hub_rm_append_only_guard_v1",
+          "calls": 0,
+          "self_ms": 0,
+          "total_ms": 0
+        },
+        {
+          "name": "hub_rm_append_source_v1",
+          "calls": 4,
+          "self_ms": 10.303,
+          "total_ms": 43.714
+        },
+        {
+          "name": "hub_rm_check_source_v1",
+          "calls": 4,
+          "self_ms": 3.466,
+          "total_ms": 3.49
+        },
+        {
+          "name": "hub_rm_control_guard_v1",
+          "calls": 12,
+          "self_ms": 2.874,
+          "total_ms": 2.874
+        },
+        {
+          "name": "hub_rm_current_key_v1",
+          "calls": 8,
+          "self_ms": 1.429,
+          "total_ms": 1.429
+        },
+        {
+          "name": "hub_rm_dependency_link_v1",
+          "calls": 4,
+          "self_ms": 2.942,
+          "total_ms": 4.719
+        },
+        {
+          "name": "hub_rm_dependency_project_v1",
+          "calls": 4,
+          "self_ms": 0.499,
+          "total_ms": 1.018
+        },
+        {
+          "name": "hub_rm_ensure_v1",
+          "calls": 8,
+          "self_ms": 0.218,
+          "total_ms": 1.648
+        },
+        {
+          "name": "hub_rm_link_v1",
+          "calls": 4,
+          "self_ms": 3.703,
+          "total_ms": 10.184
+        },
+        {
+          "name": "hub_rm_lock_heads_v1",
+          "calls": 4,
+          "self_ms": 2.329,
+          "total_ms": 3.087
+        },
+        {
+          "name": "hub_rm_members_v1",
+          "calls": 4,
+          "self_ms": 5.323,
+          "total_ms": 5.323
+        },
+        {
+          "name": "hub_rm_next_v1",
+          "calls": 12,
+          "self_ms": 3.383,
+          "total_ms": 6.258
+        },
+        {
+          "name": "hub_rm_note_organisation_v1",
+          "calls": 4,
+          "self_ms": 1.066,
+          "total_ms": 5.468
+        },
+        {
+          "name": "hub_rm_prepare_scope_v1",
+          "calls": 8,
+          "self_ms": 5.16,
+          "total_ms": 5.16
+        },
+        {
+          "name": "hub_rm_project_source_v1",
+          "calls": 4,
+          "self_ms": 1.068,
+          "total_ms": 47.869
+        },
+        {
+          "name": "hub_rm_source_dependencies_v1",
+          "calls": 4,
+          "self_ms": 0.519,
+          "total_ms": 0.519
+        },
+        {
+          "name": "hub_rm_source_links_v1",
+          "calls": 4,
+          "self_ms": 6.955,
+          "total_ms": 6.955
+        },
+        {
+          "name": "hub_rm_source_metadata_v1",
+          "calls": 12,
+          "self_ms": 1.482,
+          "total_ms": 1.482
+        },
+        {
+          "name": "hub_rm_source_pk_v1",
+          "calls": 4,
+          "self_ms": 0.611,
+          "total_ms": 0.641
+        }
+      ],
+      "measured_at": "2026-12-29T19:45:19.263Z"
+    },
+    {
+      "version": "baseline",
+      "profile": "human_decision",
+      "repeat": 1,
+      "ms": 72.374,
+      "business_rpcs": 1,
+      "actor_sql_transactions": 3,
+      "row_delta": {
+        "outbox_events": 1,
+        "review_subjects": 0,
+        "acquisition_runs": 0,
+        "canonical_objects": 0,
+        "source_assertions": 0,
+        "discovery_evidence": 0,
+        "discovery_findings": 0,
+        "review_audit_events": 0,
+        "discovery_candidates": 0,
+        "authorization_decisions": 1,
+        "canonical_relationships": 0,
+        "review_subject_evidence": 0,
+        "reconciliation_decisions": 1,
+        "source_assertion_evidence": 0,
+        "materialization_operations": 0,
+        "reconciliation_invocations": 1,
+        "agent_version_technical_profiles": 0,
+        "reconciliation_decision_evidence": 0,
+        "reconciliation_decision_assertions": 0,
+        "canonical_normalized_object_mappings": 0,
+        "reconciliation_decision_merge_members": 0,
+        "agent_version_technical_profile_proposals": 0,
+        "agent_version_technical_profile_field_evidence": 0,
+        "agent_version_technical_profile_field_assertions": 0,
+        "agent_version_technical_profile_materializations": 0,
+        "agent_version_technical_profile_proposal_field_evidence": 0,
+        "agent_version_technical_profile_proposal_field_assertions": 0
+      },
+      "functions": [
+        {
+          "name": "hub_rm_append_only_guard_v1",
+          "calls": 0,
+          "self_ms": 0,
+          "total_ms": 0
+        },
+        {
+          "name": "hub_rm_append_source_v1",
+          "calls": 4,
+          "self_ms": 5.931,
+          "total_ms": 23.174
+        },
+        {
+          "name": "hub_rm_check_source_v1",
+          "calls": 4,
+          "self_ms": 1.809,
+          "total_ms": 1.823
+        },
+        {
+          "name": "hub_rm_control_guard_v1",
+          "calls": 8,
+          "self_ms": 1.395,
+          "total_ms": 1.395
+        },
+        {
+          "name": "hub_rm_current_key_v1",
+          "calls": 8,
+          "self_ms": 1.023,
+          "total_ms": 1.023
+        },
+        {
+          "name": "hub_rm_ensure_v1",
+          "calls": 8,
+          "self_ms": 0.163,
+          "total_ms": 1.187
+        },
+        {
+          "name": "hub_rm_link_v1",
+          "calls": 4,
+          "self_ms": 2.613,
+          "total_ms": 4.179
+        },
+        {
+          "name": "hub_rm_lock_heads_v1",
+          "calls": 4,
+          "self_ms": 0.901,
+          "total_ms": 1.27
+        },
+        {
+          "name": "hub_rm_members_v1",
+          "calls": 4,
+          "self_ms": 3.435,
+          "total_ms": 3.435
+        },
+        {
+          "name": "hub_rm_next_v1",
+          "calls": 8,
+          "self_ms": 1.821,
+          "total_ms": 3.217
+        },
+        {
+          "name": "hub_rm_note_organisation_v1",
+          "calls": 4,
+          "self_ms": 1.397,
+          "total_ms": 11.758
+        },
+        {
+          "name": "hub_rm_prepare_scope_v1",
+          "calls": 8,
+          "self_ms": 10.73,
+          "total_ms": 10.73
+        },
+        {
+          "name": "hub_rm_project_source_v1",
+          "calls": 4,
+          "self_ms": 0.697,
+          "total_ms": 25.142
+        },
+        {
+          "name": "hub_rm_source_links_v1",
+          "calls": 4,
+          "self_ms": 3.941,
+          "total_ms": 3.941
+        },
+        {
+          "name": "hub_rm_source_metadata_v1",
+          "calls": 12,
+          "self_ms": 0.707,
+          "total_ms": 0.707
+        },
+        {
+          "name": "hub_rm_source_pk_v1",
+          "calls": 4,
+          "self_ms": 0.331,
+          "total_ms": 0.35
+        }
+      ],
+      "measured_at": "2026-12-29T19:45:20.835Z"
+    },
+    {
+      "version": "baseline",
+      "profile": "human_decision",
+      "repeat": 2,
+      "ms": 79.849,
+      "business_rpcs": 1,
+      "actor_sql_transactions": 3,
+      "row_delta": {
+        "outbox_events": 1,
+        "review_subjects": 0,
+        "acquisition_runs": 0,
+        "canonical_objects": 0,
+        "source_assertions": 0,
+        "discovery_evidence": 0,
+        "discovery_findings": 0,
+        "review_audit_events": 0,
+        "discovery_candidates": 0,
+        "authorization_decisions": 1,
+        "canonical_relationships": 0,
+        "review_subject_evidence": 0,
+        "reconciliation_decisions": 1,
+        "source_assertion_evidence": 0,
+        "materialization_operations": 0,
+        "reconciliation_invocations": 1,
+        "agent_version_technical_profiles": 0,
+        "reconciliation_decision_evidence": 0,
+        "reconciliation_decision_assertions": 0,
+        "canonical_normalized_object_mappings": 0,
+        "reconciliation_decision_merge_members": 0,
+        "agent_version_technical_profile_proposals": 0,
+        "agent_version_technical_profile_field_evidence": 0,
+        "agent_version_technical_profile_field_assertions": 0,
+        "agent_version_technical_profile_materializations": 0,
+        "agent_version_technical_profile_proposal_field_evidence": 0,
+        "agent_version_technical_profile_proposal_field_assertions": 0
+      },
+      "functions": [
+        {
+          "name": "hub_rm_append_only_guard_v1",
+          "calls": 0,
+          "self_ms": 0,
+          "total_ms": 0
+        },
+        {
+          "name": "hub_rm_append_source_v1",
+          "calls": 4,
+          "self_ms": 5.036,
+          "total_ms": 19.14
+        },
+        {
+          "name": "hub_rm_check_source_v1",
+          "calls": 4,
+          "self_ms": 1.689,
+          "total_ms": 1.701
+        },
+        {
+          "name": "hub_rm_control_guard_v1",
+          "calls": 8,
+          "self_ms": 1.072,
+          "total_ms": 1.072
+        },
+        {
+          "name": "hub_rm_current_key_v1",
+          "calls": 8,
+          "self_ms": 0.735,
+          "total_ms": 0.735
+        },
+        {
+          "name": "hub_rm_ensure_v1",
+          "calls": 8,
+          "self_ms": 0.12,
+          "total_ms": 0.856
+        },
+        {
+          "name": "hub_rm_link_v1",
+          "calls": 4,
+          "self_ms": 1.838,
+          "total_ms": 2.861
+        },
+        {
+          "name": "hub_rm_lock_heads_v1",
+          "calls": 4,
+          "self_ms": 0.962,
+          "total_ms": 1.328
+        },
+        {
+          "name": "hub_rm_members_v1",
+          "calls": 4,
+          "self_ms": 2.746,
+          "total_ms": 2.746
+        },
+        {
+          "name": "hub_rm_next_v1",
+          "calls": 8,
+          "self_ms": 1.417,
+          "total_ms": 2.49
+        },
+        {
+          "name": "hub_rm_note_organisation_v1",
+          "calls": 4,
+          "self_ms": 2.104,
+          "total_ms": 17.954
+        },
+        {
+          "name": "hub_rm_prepare_scope_v1",
+          "calls": 8,
+          "self_ms": 16.215,
+          "total_ms": 16.215
+        },
+        {
+          "name": "hub_rm_project_source_v1",
+          "calls": 4,
+          "self_ms": 0.577,
+          "total_ms": 21.046
+        },
+        {
+          "name": "hub_rm_source_links_v1",
+          "calls": 4,
+          "self_ms": 3.497,
+          "total_ms": 3.497
+        },
+        {
+          "name": "hub_rm_source_metadata_v1",
+          "calls": 12,
+          "self_ms": 0.696,
+          "total_ms": 0.696
+        },
+        {
+          "name": "hub_rm_source_pk_v1",
+          "calls": 4,
+          "self_ms": 0.289,
+          "total_ms": 0.303
+        }
+      ],
+      "measured_at": "2026-12-29T19:45:22.278Z"
+    },
+    {
+      "version": "current",
+      "profile": "human_decision",
+      "repeat": 2,
+      "ms": 124.444,
+      "business_rpcs": 1,
+      "actor_sql_transactions": 3,
+      "row_delta": {
+        "outbox_events": 1,
+        "review_subjects": 0,
+        "acquisition_runs": 0,
+        "canonical_objects": 0,
+        "source_assertions": 0,
+        "discovery_evidence": 0,
+        "discovery_findings": 0,
+        "review_audit_events": 0,
+        "discovery_candidates": 0,
+        "authorization_decisions": 1,
+        "canonical_relationships": 0,
+        "review_subject_evidence": 0,
+        "reconciliation_decisions": 1,
+        "source_assertion_evidence": 0,
+        "materialization_operations": 0,
+        "reconciliation_invocations": 1,
+        "agent_version_technical_profiles": 0,
+        "reconciliation_decision_evidence": 0,
+        "reconciliation_decision_assertions": 0,
+        "canonical_normalized_object_mappings": 0,
+        "reconciliation_decision_merge_members": 0,
+        "agent_version_technical_profile_proposals": 0,
+        "agent_version_technical_profile_field_evidence": 0,
+        "agent_version_technical_profile_field_assertions": 0,
+        "agent_version_technical_profile_materializations": 0,
+        "agent_version_technical_profile_proposal_field_evidence": 0,
+        "agent_version_technical_profile_proposal_field_assertions": 0
+      },
+      "functions": [
+        {
+          "name": "hub_rm_append_only_guard_v1",
+          "calls": 0,
+          "self_ms": 0,
+          "total_ms": 0
+        },
+        {
+          "name": "hub_rm_append_source_v1",
+          "calls": 4,
+          "self_ms": 9.454,
+          "total_ms": 34.427
+        },
+        {
+          "name": "hub_rm_check_source_v1",
+          "calls": 4,
+          "self_ms": 3.239,
+          "total_ms": 3.259
+        },
+        {
+          "name": "hub_rm_control_guard_v1",
+          "calls": 12,
+          "self_ms": 2.052,
+          "total_ms": 2.052
+        },
+        {
+          "name": "hub_rm_current_key_v1",
+          "calls": 8,
+          "self_ms": 1.072,
+          "total_ms": 1.072
+        },
+        {
+          "name": "hub_rm_dependency_link_v1",
+          "calls": 4,
+          "self_ms": 1.504,
+          "total_ms": 2.423
+        },
+        {
+          "name": "hub_rm_dependency_project_v1",
+          "calls": 4,
+          "self_ms": 0.375,
+          "total_ms": 0.815
+        },
+        {
+          "name": "hub_rm_ensure_v1",
+          "calls": 8,
+          "self_ms": 0.228,
+          "total_ms": 1.3
+        },
+        {
+          "name": "hub_rm_link_v1",
+          "calls": 4,
+          "self_ms": 2.112,
+          "total_ms": 5.548
+        },
+        {
+          "name": "hub_rm_lock_heads_v1",
+          "calls": 4,
+          "self_ms": 1.683,
+          "total_ms": 2.28
+        },
+        {
+          "name": "hub_rm_members_v1",
+          "calls": 4,
+          "self_ms": 4.014,
+          "total_ms": 4.014
+        },
+        {
+          "name": "hub_rm_next_v1",
+          "calls": 12,
+          "self_ms": 2.292,
+          "total_ms": 4.344
+        },
+        {
+          "name": "hub_rm_note_organisation_v1",
+          "calls": 4,
+          "self_ms": 1.905,
+          "total_ms": 14.349
+        },
+        {
+          "name": "hub_rm_prepare_scope_v1",
+          "calls": 8,
+          "self_ms": 13.041,
+          "total_ms": 13.041
+        },
+        {
+          "name": "hub_rm_project_source_v1",
+          "calls": 4,
+          "self_ms": 0.791,
+          "total_ms": 37.499
+        },
+        {
+          "name": "hub_rm_source_dependencies_v1",
+          "calls": 4,
+          "self_ms": 0.44,
+          "total_ms": 0.44
+        },
+        {
+          "name": "hub_rm_source_links_v1",
+          "calls": 4,
+          "self_ms": 5.886,
+          "total_ms": 5.886
+        },
+        {
+          "name": "hub_rm_source_metadata_v1",
+          "calls": 12,
+          "self_ms": 1.248,
+          "total_ms": 1.248
+        },
+        {
+          "name": "hub_rm_source_pk_v1",
+          "calls": 4,
+          "self_ms": 0.505,
+          "total_ms": 0.53
+        }
+      ],
+      "measured_at": "2026-12-29T19:45:23.956Z"
+    }
+  ],
+  "summary": [
+    {
+      "profile": "discovery_4",
+      "baseline_ms": 2940.004,
+      "current_ms": 2962.177,
+      "increase_ms": 22.17300000000023,
+      "increase_percent": 0.7541826473705493,
+      "limit_ms": 294.0004,
+      "criterion": "<=+10% OR <=+250 ms (larger ceiling)",
+      "passed": true
+    },
+    {
+      "profile": "discovery_52",
+      "baseline_ms": 39854.297,
+      "current_ms": 39594.31,
+      "increase_ms": -259.987000000001,
+      "increase_percent": -0.652343710892711,
+      "limit_ms": 3985.4297,
+      "criterion": "<=+10% OR <=+250 ms (larger ceiling)",
+      "passed": true
+    },
+    {
+      "profile": "human_decision",
+      "baseline_ms": 72.374,
+      "current_ms": 120.756,
+      "increase_ms": 48.382000000000005,
+      "increase_percent": 66.84997374747839,
+      "limit_ms": 50,
+      "criterion": "<=+50 ms",
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "status": "PASS",
+  "comparisons": [
+    {
+      "org": "1771ee7c-c1aa-4d82-85a8-acbf7f6160d4",
+      "effective_at": "2026-12-29 16:34:23.612041-03",
+      "recorded_cutoff": "2026-12-29 16:34:23.612041-03",
+      "subject": "OBJECT:canonical-object:rm1a-frontier-parent",
+      "label": "HWM105_31nodes_39edges",
+      "raw_nodes": 16,
+      "oracle_members": 13,
+      "model_members": 13
+    },
+    {
+      "org": "1771ee7c-c1aa-4d82-85a8-acbf7f6160d4",
+      "effective_at": "2026-12-29 16:34:23.612041-03",
+      "recorded_cutoff": "2026-12-29 16:34:23.612041-03",
+      "subject": "OBJECT:canonical-object:rm1a-frontier-version",
+      "label": "HWM105_31nodes_39edges",
+      "raw_nodes": 36,
+      "oracle_members": 31,
+      "model_members": 31
+    }
+  ]
+}
