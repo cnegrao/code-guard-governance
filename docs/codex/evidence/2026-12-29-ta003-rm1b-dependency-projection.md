@@ -42,7 +42,8 @@ draining deferred projection rolls back nodes, dependencies and ledger together.
 | Receipt chain | Exact dependency successor; prior receipts unchanged; edit/omission/reorder/nonfile/unknown append rejection tests | Canonical chain tests |
 | Typecheck and affected contract integration | PASS, including dashboard typecheck and S3A/B/C/B1/D allowances | Integration run1c7bc989-abf5-4e14-b2bb-6f2ac2466468 |
 | Write cost | **All three profiles PASS**, one 18-sample matrix below | Cost acceptance, no repeated/tuned matrix |
-| Final frozen-boundary checks / PR CI | Pending at this checkpoint | No remote PASS claimed |
+| Final frozen-boundary checks | **33/33 PASS**, W-V1/S4 pins unchanged; **62/62 chain tests PASS**, including exact successor tamper guards | Final run c91591f3-e7c9-4bc1-87cc-9897bea6a755, once on committed candidate99744c6 |
+| PR CI | Pending publication/checks at this checkpoint | No remote PASS claimed |
 
 ## Completeness method
 
