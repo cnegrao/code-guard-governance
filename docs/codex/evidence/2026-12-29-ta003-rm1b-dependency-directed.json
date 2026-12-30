@@ -1,0 +1,105 @@
+{
+  "status": "PASS",
+  "comparisons": [
+    {
+      "org": "4ca48354-06ea-47f7-8d12-dc12bc58ca74",
+      "effective_at": "2026-12-29 16:49:22.02411-03",
+      "recorded_cutoff": "2026-12-29 16:49:22.02411-03",
+      "subject": "OBJECT:canonical-object:dep-version",
+      "label": "mapping_parent_backfill",
+      "raw_nodes": 34,
+      "oracle_members": 29,
+      "model_members": 29
+    },
+    {
+      "org": "4ca48354-06ea-47f7-8d12-dc12bc58ca74",
+      "effective_at": "2026-12-29 16:49:21.02411-03",
+      "recorded_cutoff": "2026-12-29 16:49:22.02411-03",
+      "subject": "OBJECT:canonical-object:dep-version",
+      "label": "effective_-1",
+      "raw_nodes": 34,
+      "oracle_members": 0,
+      "model_members": 0
+    },
+    {
+      "org": "4ca48354-06ea-47f7-8d12-dc12bc58ca74",
+      "effective_at": "2026-12-29 16:49:22.02411-03",
+      "recorded_cutoff": "2026-12-29 16:49:21.02411-03",
+      "subject": "OBJECT:canonical-object:dep-version",
+      "label": "recorded_-1",
+      "raw_nodes": 34,
+      "oracle_members": 0,
+      "model_members": 0
+    },
+    {
+      "org": "4ca48354-06ea-47f7-8d12-dc12bc58ca74",
+      "effective_at": "2026-12-29 16:49:22.02411-03",
+      "recorded_cutoff": "2026-12-29 16:49:22.02411-03",
+      "subject": "OBJECT:canonical-object:dep-version",
+      "label": "effective_0",
+      "raw_nodes": 34,
+      "oracle_members": 29,
+      "model_members": 29
+    },
+    {
+      "org": "4ca48354-06ea-47f7-8d12-dc12bc58ca74",
+      "effective_at": "2026-12-29 16:49:22.02411-03",
+      "recorded_cutoff": "2026-12-29 16:49:22.02411-03",
+      "subject": "OBJECT:canonical-object:dep-version",
+      "label": "recorded_0",
+      "raw_nodes": 34,
+      "oracle_members": 29,
+      "model_members": 29
+    },
+    {
+      "org": "4ca48354-06ea-47f7-8d12-dc12bc58ca74",
+      "effective_at": "2026-12-29 16:49:23.02411-03",
+      "recorded_cutoff": "2026-12-29 16:49:22.02411-03",
+      "subject": "OBJECT:canonical-object:dep-version",
+      "label": "effective_1",
+      "raw_nodes": 34,
+      "oracle_members": 29,
+      "model_members": 29
+    },
+    {
+      "org": "4ca48354-06ea-47f7-8d12-dc12bc58ca74",
+      "effective_at": "2026-12-29 16:49:22.02411-03",
+      "recorded_cutoff": "2026-12-29 16:49:23.02411-03",
+      "subject": "OBJECT:canonical-object:dep-version",
+      "label": "recorded_1",
+      "raw_nodes": 34,
+      "oracle_members": 29,
+      "model_members": 29
+    },
+    {
+      "org": "4ca48354-06ea-47f7-8d12-dc12bc58ca74",
+      "effective_at": "2026-12-29 16:49:23.664696-03",
+      "recorded_cutoff": "2026-12-29 16:49:23.664696-03",
+      "subject": "OBJECT:canonical-object:dep-live",
+      "label": "live_full_closure",
+      "raw_nodes": 16,
+      "oracle_members": 13,
+      "model_members": 13
+    },
+    {
+      "org": "4ca48354-06ea-47f7-8d12-dc12bc58ca74",
+      "effective_at": "2026-12-29 16:49:24.493846-03",
+      "recorded_cutoff": "2026-12-29 16:49:24.493846-03",
+      "subject": "OBJECT:canonical-object:dep-version",
+      "label": "current_run_version_rebind",
+      "raw_nodes": 35,
+      "oracle_members": 29,
+      "model_members": 29
+    },
+    {
+      "org": "4ca48354-06ea-47f7-8d12-dc12bc58ca74",
+      "effective_at": "2026-12-29 16:49:24.989729-03",
+      "recorded_cutoff": "2026-12-29 16:49:24.989729-03",
+      "subject": "OBJECT:canonical-object:dep-version",
+      "label": "profile_version_rebind",
+      "raw_nodes": 37,
+      "oracle_members": 29,
+      "model_members": 29
+    }
+  ]
+}

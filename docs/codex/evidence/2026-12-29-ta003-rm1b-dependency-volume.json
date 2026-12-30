@@ -1,0 +1,52 @@
+{
+  "status": "PASS",
+  "keys": 4000,
+  "reference": "physical source fixture subset selected independently by exact identifiers",
+  "comparisons": [
+    {
+      "label": "typical",
+      "subject": "OBJECT:canonical-object:rm0-admitted-3000",
+      "effective_at": "2026-12-29 16:38:24.587-03",
+      "recorded_cutoff": "2026-12-29 16:38:24.587-03",
+      "raw_nodes": 15,
+      "oracle_members": 13,
+      "model_members": 13
+    },
+    {
+      "label": "largest-with-mapping",
+      "subject": "OBJECT:canonical-object:rm0-admitted-2000-version",
+      "effective_at": "2026-12-29 16:38:24.587-03",
+      "recorded_cutoff": "2026-12-29 16:38:24.587-03",
+      "raw_nodes": 53,
+      "oracle_members": 47,
+      "model_members": 47
+    },
+    {
+      "label": "relationship",
+      "subject": "RELATIONSHIP:dep-volume-relation-state",
+      "effective_at": "2026-12-29 16:38:24.587-03",
+      "recorded_cutoff": "2026-12-29 16:38:24.587-03",
+      "raw_nodes": 53,
+      "oracle_members": 47,
+      "model_members": 47
+    },
+    {
+      "label": "largest-after-valid_to",
+      "subject": "OBJECT:canonical-object:rm0-admitted-2000-version",
+      "effective_at": "2026-12-29 17:37:32.046844-03",
+      "recorded_cutoff": "2026-12-29 16:38:24.587-03",
+      "raw_nodes": 53,
+      "oracle_members": 29,
+      "model_members": 29
+    },
+    {
+      "label": "relationship-at-valid_to",
+      "subject": "RELATIONSHIP:dep-volume-relation-state",
+      "effective_at": "2026-12-29 17:37:32.046844-03",
+      "recorded_cutoff": "2026-12-29 16:38:24.587-03",
+      "raw_nodes": 53,
+      "oracle_members": 0,
+      "model_members": 0
+    }
+  ]
+}

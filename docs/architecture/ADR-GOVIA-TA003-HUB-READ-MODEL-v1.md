@@ -295,3 +295,105 @@ Before BACKFILL, with the 24 source DDL locks held, set-based equality anti-join
 apply the same reference binding, typed relationship-decision and review-finding
 rules as the LIVE guard. Any violation aborts the migration atomically and reports
 only counts by rule, without row identities or source data.
+
+## Addendum — 2026-12-29 — subject shape and dependency projection
+
+The following architect decisions approved by Carlos supersede the original
+RM-1b whole-organisation synchronous-read hypothesis. Historical text above is
+retained. Prior local STOPs and implementations remain preserved in the separate
+reference worktrees/commits; they are not the new dependency candidate.
+
+**DEC-TA-003-HUB-READ-SHAPE:** synchronous TENANT reads are subject-only for
+Passport/drill-down. Start at that subject's membership, traverse indexed stored
+references, then apply both times and coherence. The main organisation reader
+`hub_read_tenant_support_v1` stays exactly unchanged with its RM-0 guard until
+RM-1c. Organisation-wide totals, conservation and audit move to immutable
+asynchronous snapshots with explicit effective_at, recorded_cutoff and ledger_hwm,
+partition totals, set_digest and stable-cursor pages. RUNNING/FAILED means UNKNOWN,
+never zero. Incremental admission intervals (option A) remain discarded for now.
+
+RM-1c logical 3NF MER, **not implemented here**: HUB_SNAPSHOT(snapshot_id PK,
+organisation_id FK, effective_at, recorded_cutoff, ledger_hwm, state, generated_at,
+resolver_digest, set_digest); HUB_SNAPSHOT_PARTITION(snapshot_id + partition_key
+PK/FK, member_count, set_digest); HUB_SNAPSHOT_MEMBER(snapshot_id, partition_key
+and member_key as composite PK, composite partition FK, immutable payload_utf8,
+payload_digest).
+All three are append-only; no header attributes copied into children, no live
+hydration of a sealed member. Status/publication uses immutable receipts rather
+than updating RUNNING into COMPLETE. RM-1c must specify atomic sealing and cursor
+framing. COMMENT ON every future object. No snapshot table/job is created in RM-1b.
+
+**DEC-TA-003-RM1B-CURRENT-VALUE:** mutable runs, reviews and technical profiles use
+the latest source/node values, with the same own-source population filters.
+ledger/HWM does not filter population and receipts do not supply missing temporal
+proof. Historical-value semantics belong to the later temporal receipts ADR.
+
+**DEC-TA-003-RM1B-INTEGRITY-BOUNDARY:** only referential rechecks backed by named
+write constraints may leave the reader, with rejecting-write tests. Semantic
+checks changing UNKNOWN/denial/exclusion remain, including materialised proposal,
+build_reference and decision coherence, expressed by sets/equality or anti-joins.
+No correlated SELECT/EXISTS/ARRAY over CTEs. The removal/retention inventory must
+be explicit; dependency presence is not a coherence or temporal verdict.
+
+**DEC-TA-003-RM1B-SUBJECT-COHERENCE** resolves CONFLICT-TA003-RM1B-002: coherence
+is local to the complete subject closure. Incoherence outside it must not disable
+all subject reads, an availability risk growing with tenant size. Whole-tenant
+UNKNOWN is RM-1c's responsibility. Equivalence is against the unchanged oracle on
+an isolated dataset containing only the closure. Independent A stays valid when
+B's build_reference becomes incoherent; B and A depending on B become UNKNOWN.
+The closure includes all transitive reference/admission and semantic support
+members, not merely the immediate root/dependency IDs.
+
+**DEC-TA-003-RM1B-DEPENDENCY-PROJECTION** resolves CONFLICT-TA003-RM1B-003: add
+`gov_repo.hub_rm_dependency`, separate from admission `hub_rm_edge`:
+
+```text
+HUB_RM_DEPENDENCY
+  organisation_id  PK1
+  dependent_key    PK2, composite FK (organisation_id, dependent_key) -> HUB_RM_NODE
+  required_key     PK3, composite FK (organisation_id, required_key)  -> HUB_RM_NODE
+  dependency_kind  PK4, closed oracle-derived vocabulary
+  ledger_seq       unique per organisation, same ordered-head allocator
+  recorded_at      projection receipt, never source proof
+  receipt_basis    LIVE | BACKFILL
+  INDEX (organisation_id, required_key)
+```
+
+Append-only, UPDATE/DELETE/TRUNCATE guards including owner/replica, postgres owner,
+RLS enabled with no policies, no app grants, COMMENT ON all objects. Extend the
+existing projection functions by a new successor, never edit RM-1a. LIVE appends
+in the same deferred transaction and sorted-head order; changed target versions
+rebind incoming current references. No-op digest remains no-op. A locked-source
+I2 anti-join checks legacy references before a set-based BACKFILL, with count-only
+failure and atomic rollback. Future bulk writes still need set-based projection.
+
+The [closed inventory](../trust-assurance/ta003-rm1b-dependency-inventory-v1.md)
+contains every S3C wire-reference path, semantic support branch and auxiliary
+hydration reference, with 22 dependency kinds. Admission NEVER queries this new
+relation: its independent edges, admitted_by and UNKNOWN propagation stay exactly
+the original S3C/RM-1a computation. Tests must demonstrate this separation.
+
+Mandatory completeness gate: for every S3C fixture subject and volume samples
+(typical, largest, relationships and mappings), compare exact current populated
+wire-member sets to the independent oracle closure, e.g. **29=29**. Retained
+physical versions and non-wire operation/event hydration nodes are reported
+separately, not counted as additional wire members. Any extra/missing member
+fails. The physical traversal restricts scope before time filtering; diagnostic
+population verification is not production-reader SQL.
+
+Write-cost acceptance uses the same existing workloads, alternating order and
+median of three: human decision extra ≤50 ms; discovery extra
+≤max(10% of baseline, 250 ms). A criterion failure stops without tuning/repeating.
+RM-1b-dep may be reviewed in its own PR before the subject-reader PR.
+
+After those gates, the one new subject implementation seeds exclusively from
+`hub_rm_subject_member (organisation_id, subject_key)` and joins stored admission
+and dependency edges by equal keys/organisation. No tenant adjacency or
+source-derived UNION ALL branches, no pre-scope time filtering, and no new source
+index/schema change. Additive hub_rm_* indexes need COMMENT justification. Before
+timing, EXPLAIN ANALYZE/BUFFERS must show touched rows proportional to the closure;
+a node touching ≥1,000 rows for a closure around 30 stops. Then full secured
+typical/largest at 4k/20k, median3 ≤300 ms and T(20k)/T(4k)≤1.5, equivalence,
+forgery-rejecting adapter, exact successor SHA and four CI checks. One new
+implementation and measurement; failure stops without a third implementation.
+No hosted mutation or deployment is authorised by this addendum.

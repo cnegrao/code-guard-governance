@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {rm0Differential} from '../helpers/ta003-rm0-differential';
 import {rm1aDifferential} from '../helpers/ta003-rm1a-differential';
+import {rm1bDependencyDifferential} from '../helpers/ta003-rm1b-dependency-fixtures';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -39,6 +40,7 @@ test('TA-003-S3C PG17: exact evidence/run/profile/reconciliation closure and S3B
   const rm1aActive=process.env.TA003_RM1A_PROJECTION==='1';
   const rm1a=rm1aActive?await rm1aDifferential(c):null;
   if(rm1a)c=rm1a.wrapped;
+  if(process.env.TA003_RM1B_DEPENDENCY==='1')c=(await rm1bDependencyDifferential(c)).wrapped;
   const step=(name:string,body:()=>Promise<void>)=>{rm1a?.setFixture(name);return t.test(name,body);};
   const principal = (a: Actor) => ({ organisationId:a.org,actorUserId:a.id,credentialEpoch:a.epoch,
     issuedAtSeconds:Math.floor(Date.now()/1000)-10,expiresAtSeconds:Math.floor(Date.now()/1000)+3600 });

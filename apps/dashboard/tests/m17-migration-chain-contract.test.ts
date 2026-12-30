@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {REGISTERED_TA003_RM1B_DEPENDENCY,validateCanonicalChainWithTa003Rm1bDependencySuccessor} from './helpers/m17-canonical-migration-chain';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -498,4 +499,25 @@ test('S3E successor: regenerating a historical fixture or extending its horizon 
   rejects(()=>checkS3e(changed,regenerated),/historical migration mutation/);
   const extended=fixture();extended.migrations.push({name:m16Entry().name,sha256_lf:digest(m16Entry().contents!)});extended.document.horizon.through=m16Entry().name;
   rejects(()=>checkS3e(m16Entries(),extended),/fixture mismatch/);
+});
+
+const dependencyEntry=():MigrationEntry=>({name:REGISTERED_TA003_RM1B_DEPENDENCY.name,kind:'file',contents:readFileSync(new URL('../../../supabase/migrations/'+REGISTERED_TA003_RM1B_DEPENDENCY.name,import.meta.url),'utf8')});
+const dependencyEntries=()=>[...graphEntries(),dependencyEntry()];
+const checkDependency=(entries=dependencyEntries())=>validateCanonicalChainWithTa003Rm1bDependencySuccessor(entries,fixture(),approved,approved[0]!.name);
+test('RM-1b dependency successor accepts only exact ordered name/hash and LF/CRLF equivalents',()=>{
+ checkDependency();assert.equal(digest(dependencyEntry().contents!),REGISTERED_TA003_RM1B_DEPENDENCY.sha256_lf);
+ checkDependency(dependencyEntries().map(e=>({...e,contents:e.contents!.replace(/\r?\n/g,'\r\n')})));
+ validateCanonicalChainWithSec01Successor(dependencyEntries(),fixture(),approved,approved[0]!.name);
+});
+test('RM-1b dependency receipt rejects mutation, omission, duplication, reorder, rename, nonfile and unapproved append',()=>{
+ for(let i=0;i<dependencyEntries().length;i++){
+  const edited=dependencyEntries();edited[i]!.contents+='\nSELECT 1;';assert.throws(()=>checkDependency(edited));
+  const missing=dependencyEntries();missing.splice(i,1);assert.throws(()=>checkDependency(missing));
+  const duplicate=dependencyEntries();duplicate.splice(i,0,duplicate[i]!);assert.throws(()=>checkDependency(duplicate));
+  const renamed=dependencyEntries();renamed[i]!.name='20990101000000_unapproved.sql';assert.throws(()=>checkDependency(renamed));
+  if(i<dependencyEntries().length-1){const swapped=dependencyEntries();[swapped[i],swapped[i+1]]=[swapped[i+1]!,swapped[i]!];assert.throws(()=>checkDependency(swapped));}
+ }
+ for(const kind of ['directory','symlink','other'] as const)assert.throws(()=>checkDependency([...graphEntries(),{...dependencyEntry(),kind}]));
+ assert.throws(()=>checkDependency([...dependencyEntries(),{...dependencyEntry(),name:'20990101000000_unapproved.sql'}]));
+ assert.throws(()=>checkDependency([...graphEntries(),{...dependencyEntry(),contents:undefined}]));
 });
